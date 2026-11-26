@@ -1,7 +1,7 @@
 ---
 title: AI Wiki Log
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-11-23
 type: summary
 tags: [meta]
 sources: []
@@ -32,3 +32,95 @@ sources: []
   - `comparisons/.gitkeep`
   - `queries/.gitkeep`
 - No source material or compiled topic pages added; index starts at zero pages.
+
+## [2026-11-20] update | Shared-edit test answered
+
+- Added the answer, Tokyo, beneath the user's question in `edit-test.md`.
+- Preserved the original question; this is an editing test, not a compiled research page.
+- Updated `log.md`; the compiled-content index and page count are unchanged.
+
+## [2026-11-20] delete | Temporary editing and link-test notes removed
+
+- Deleted `edit-test.md` and `test-page.md` from the wiki root.
+- Deleted the associated link-test note at `C:\vaults\inbox\Link - test.md`.
+- Verified all three files are absent. Updated `log.md`; the compiled-content index and page count are unchanged.
+
+## [2026-11-20] create | PDF converted to raw Markdown; wiki compilation deferred
+
+- Source: `C:\vaults\inbox\2609.24974v1.pdf` (left unchanged).
+- Paper: Harness-Zero: Harness Distillation via Agent-as-Harness.
+- Created `raw/papers/2609.24974v1.md`, covering all 25 PDF pages, with local-source provenance and a SHA-256 checksum of the Markdown body.
+- Created linked figure/equation assets:
+  - `raw/papers/2609.24974v1-assets/2609.24974v1.pdf-0003-09.png`
+  - `raw/papers/2609.24974v1-assets/2609.24974v1.pdf-0004-02.png`
+  - `raw/papers/2609.24974v1-assets/2609.24974v1.pdf-0004-08.png`
+  - `raw/papers/2609.24974v1-assets/2609.24974v1.pdf-0004-11.png`
+  - `raw/papers/2609.24974v1-assets/2609.24974v1.pdf-0005-09.png`
+  - `raw/papers/2609.24974v1-assets/2609.24974v1.pdf-0005-11.png`
+- Verified page coverage, body checksum, relative image links, and that the original PDF is unchanged. Visually spot-checked the main diagram and an equation image.
+- Automatic extraction retains a few unsupported text glyphs and complex table-header formatting artifacts; the corresponding displayed equations are preserved as images.
+- No compiled wiki pages created or modified. `SCHEMA.md` and `index.md` were left unchanged, as requested. Updated `log.md` to record the raw conversion only.
+
+## [2026-11-21] create | Separate Marker conversion with HTML tables
+
+- Converted the same unchanged `C:\vaults\inbox\2609.24974v1.pdf` using Marker 2.2.0 in an isolated Python 3.12 environment.
+- Created `raw/papers/2609.24974v1-marker.md`; all 25 PDF pages were processed.
+- Settings: Markdown output, `html_tables_in_markdown: true`, CPU `fast` mode, `use_llm: false`, and pagination enabled. Version, mode, source provenance, and body checksum are recorded in the new file's frontmatter.
+- Verified 15 emitted HTML table elements, balanced table tags, no Markdown pipe-table separators, and the saved body checksum. The HTML count includes layout misclassifications and is not a count of the paper's labeled tables.
+- Marker extracted no image assets in this run. It misclassified the main diagram as an HTML table; table header/grouping and OCR/math artifacts also remain. Preserved the automatic output rather than manually repairing it, for converter-workflow comparison.
+- Spot-checked the generated table markup against a rendered source page.
+- Verified the original PyMuPDF Markdown, its image assets, the source PDF, `SCHEMA.md`, `index.md`, and compiled-content directories are unchanged. No wiki pages were built and no commit was made.
+- Updated `log.md` to record this second raw conversion.
+
+## [2026-11-22] create | Marker accurate-mode conversion and warmed timing comparison
+
+- Source: the same unchanged `C:\vaults\inbox\2609.24974v1.pdf`.
+- Created `raw/papers/2609.24974v1-marker-slow.md` using Marker 2.2.0 `accurate` mode (full-page local Surya OCR), with HTML tables, pagination, CPU execution, and no external LLM postprocessing.
+- Created `raw/papers/2609.24974v1-marker-slow-assets/_page_3_Diagram_2.jpeg` and `raw/papers/2609.24974v1-marker-slow-timings.json`.
+- Runtime: local llama.cpp CPU backend, four threads, one parallel slot, and a 24,576-token context. Model revision and runtime details are recorded in the timings JSON.
+- Measured warmed conversion calls: fast mode 38.01631730000372 seconds; accurate mode 5001.950861499994 seconds (1 hour 23 minutes 22 seconds), excluding download/setup and first-page warm-up.
+- One-time runtime/model preparation: 1967.7430710000044 seconds. Accurate-mode warm-up: 224.74550249997992 seconds. Some initialization-only measurements were not persisted before the export assertion failed and are explicitly null in the timings JSON, not estimated.
+- All 25 full-page OCR requests completed successfully, with no reported inference errors or token-limit truncations. Verified all page metadata, body checksum, image link, and 13 independently parsed HTML table blocks; captions numbered 1 through 11 are present.
+- The first export validator incorrectly parsed mixed Markdown/LaTeX as HTML: `r_{<t}` caused it to overlook a table. Recovered the already-saved native output after correcting the validator; OCR was not rerun and no text, table, equation, or layout errors were manually repaired.
+- Verified the published body matches the native Marker output except for metadata/outer whitespace and the asset-link prefix. The source PDF, existing conversion files/assets, schema, index, and compiled-content directories were left as found; no wiki pages were built and no commit was made.
+- Audit note: the existing PyMuPDF file's current stored body checksum is `da26989f5f72a4a7de9d2125060b57bcda058f1661e9c5b51d5f85c079218a35`, different from the initial historical checksum `144d9f3c43a6dcafc27ecdd5c6abf5b1a0319c4ee1d0e8d5284618a2307bb4ae`. Its modification timestamp is November 20, before this run; it was not reverted or rewritten. The prior Marker fast output still matches its historical checksum.
+- Verified no temporary llama-server process remains running after completion.
+
+## [2026-11-23] lint | Representative accurate-mode table spot-check
+
+- Compared the accurate-mode conversion directly with rendered pages 7, 8, and 25 of the original PDF, not the PyMuPDF copy. The user clarified that Claude repaired one table in that PyMuPDF copy, explaining its earlier checksum change.
+- Confirmed Table 2 has incorrect header spans and an extra blank column, misaligning the Avg. header with its values.
+- Confirmed Table 4 has shifted source-group boundaries: Reload saved workbook is assigned to Middleware instead of Skill; Validate with RDKit is assigned to Skill instead of Tool; Validate the final answer is assigned to Tool instead of Middleware.
+- This was a representative spot-check, not an exhaustive audit. No converted content was repaired or rewritten, and no compiled wiki pages were created.
+
+## [2026-11-23] create | PyMuPDF4LLM native HTML-table conversion
+
+- Created `raw/papers/2609.24974v1-pymupdf-html.md` from the unchanged `C:\vaults\inbox\2609.24974v1.pdf` using the existing PyMuPDF4LLM 2.1 environment and the native `table_output="html"` option.
+- Retained the earlier PyMuPDF workflow's page chunks, PNG image extraction, `force_text: true`, and relative image links; only the requested table-output option and distinct output names were changed.
+- Created the matching image directory `raw/papers/2609.24974v1-pymupdf-html-assets/` containing:
+  - `2609.24974v1.pdf-0003-09.png`
+  - `2609.24974v1.pdf-0004-02.png`
+  - `2609.24974v1.pdf-0004-08.png`
+  - `2609.24974v1.pdf-0004-11.png`
+  - `2609.24974v1.pdf-0005-09.png`
+  - `2609.24974v1.pdf-0005-11.png`
+- Converted all 25 pages. The native conversion call took 24.57848790002754 seconds and emitted 12 opening/closing HTML-table tag pairs and six linked images. These counts do not establish semantic table fidelity.
+- Preserved the native text except outer whitespace, page-boundary comments, and provenance frontmatter; no content, table, equation, or layout errors were manually repaired. Saved native page chunks and a conversion report in scratch for verification.
+- Verified the body checksum, all relative image links, copied image bytes, and before/after hashes of the source PDF, existing conversions/assets, schema, index, and compiled-content files. Existing files were unchanged. No wiki pages were built and no commit was made.
+
+## [2026-11-23] create | Source-reviewed PyMuPDF HTML derivative
+
+- Created the separately named `raw/papers/2609.24974v1-pymupdf-html-checked.md`. The native HTML conversion, source PDF, all earlier conversions/assets, `SCHEMA.md`, and `index.md` remain unchanged.
+- Compared all 12 HTML table blocks, five numbered equations, and garbled symbols against original-PDF page images across all 25 pages. Corrected table structure, literal line wrapping, damaged mathematical fallback, and seven replacement glyphs only; retained literal code, prose, words, and numbers.
+- Recorded all 46 content-change groups and 66 cell-wrap adjustments (72 inserted layout line breaks) in `2609.24974v1-pymupdf-html-checked-changes.md`; the full diff is `2609.24974v1-pymupdf-html-checked.diff`.
+- Added `2609.24974v1-pymupdf-html-checked-assets/icon-calendar.png` and `icon-github.png`, cropped from exact source-page glyphs.
+- Added the standard-library checker `2609.24974v1-pymupdf-html-checked-verify.py`, its tests, `2609.24974v1-pymupdf-html-checked-validation.json`, and the detailed visual-review record `2609.24974v1-pymupdf-html-checked-audit.json`.
+- Independently re-read the published copy and verified all 12 table inventories: 1,783 word tokens and 284 numeric tokens preserved, including duplicate counts. All 35 per-table mutation controls were rejected and all four validator unit tests passed. All 12 rendered table grids passed geometry checks; MathJax rendered five displays without errors. All image links resolve and all 26 protected-file hashes match.
+- Retained out-of-scope extraction defects documented in the change list, including word-fragment splits that could not be joined without altering the requested inventory. No compiled wiki pages were created and no commit was made. Updated `log.md` only.
+
+## [2026-11-23] update | Restore lost word spaces and relocate PDF-test working files
+
+- Inserted 94 missing spaces in `raw/papers/2609.24974v1-pymupdf-html-checked.md`: 17 unmarked word joins and 77 source-reviewed line-break boundaries. Verified that every non-whitespace body character and all numeric values are unchanged; refreshed its body checksum.
+- Moved the six `2609.24974v1-pymupdf-html-checked` working files (`-audit.json`, `-changes.md`, `-validation.json`, `.diff`, `-verify.py`, `-verify-tests.py`) from `raw/papers/` to `C:\vaults\inbox\pdf-tests`. The checked Markdown and its image assets remain in place.
+- Updated the audit, change list, diff and validation record for this authorized spacing follow-up. The relocated checker reverses only the recorded space insertions for comparison with the original conversion, verifies the current body checksum separately, and writes its default report beside itself.
+- All five validator tests pass. The source PDF, native conversion, earlier conversions/assets, schema and index remain unchanged. No compiled wiki pages or commits were created.
