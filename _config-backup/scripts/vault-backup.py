@@ -9,7 +9,7 @@
 
 Prints one line when it committed something, nothing when there was nothing to back up, and
 exits with an error (which Hermes posts as an alert) if anything fails.
-Written by Claude, 2026-11-26.
+Written by Claude, 2026-11-26; hardened 2026-11-27 (waits for Wi-Fi after wake, never hangs on a pop-up).
 """
 import datetime as dt
 import fnmatch
@@ -17,8 +17,10 @@ import glob
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 HERMES = Path(os.environ.get("HERMES_HOME") or Path(os.environ["LOCALAPPDATA"]) / "hermes")
@@ -119,13 +121,42 @@ def find_git() -> str:
     raise RuntimeError("git not found")
 
 
-def git(*args: str) -> str:
+def wait_for_network(host: str, minutes: int = 3) -> None:
+    """Right after the laptop wakes, Wi-Fi can take a minute to come back; wait instead of failing."""
+    deadline = time.monotonic() + minutes * 60
+    while True:
+        try:
+            socket.getaddrinfo(host, 443)
+            return
+        except OSError:
+            if time.monotonic() > deadline:
+                raise RuntimeError(f"no internet connection (couldn't reach {host} for {minutes} minutes)")
+            time.sleep(10)
+
+
+def git(*args: str, timeout: int = 300) -> str:
+    """Run git in C:\\vaults without ever waiting on a pop-up: on a timeout the whole process
+    tree (git plus any credential helper it started) is killed, so the job fails loudly."""
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
-    done = subprocess.run([find_git(), "-C", str(VAULTS), *args], capture_output=True, text=True,
-                          encoding="utf-8", errors="replace", env=env, timeout=300)
-    if done.returncode != 0:
-        raise RuntimeError(f"git {' '.join(args)} failed: {(done.stderr or done.stdout).strip()[:500]}")
-    return done.stdout
+    proc = subprocess.Popen([find_git(), "-C", str(VAULTS), *args], stdin=subprocess.DEVNULL,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                            encoding="utf-8", errors="replace", env=env)
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
+        else:
+            proc.kill()
+        try:
+            proc.communicate(timeout=10)
+        except subprocess.TimeoutExpired:
+            pass
+        raise RuntimeError(f"git {args[0]} gave no answer for {timeout // 60} minutes "
+                           "(probably waiting on a sign-in pop-up) and was stopped")
+    if proc.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)} failed: {(err or out).strip()[:500]}")
+    return out
 
 
 def main() -> None:
@@ -136,10 +167,12 @@ def main() -> None:
     if not changed:
         ahead = git("rev-list", "--count", "@{u}..HEAD").strip()
         if ahead != "0":  # an earlier push failed; try again
+            wait_for_network("github.com")
             git("push")
             print(f"Backup: pushed {ahead} earlier commit(s) to GitHub.")
         return  # nothing new: stay silent
     git("commit", "-m", f"Nightly backup {dt.date.today().isoformat()}")
+    wait_for_network("github.com")
     git("push")
     short = git("rev-parse", "--short", "HEAD").strip()
     print(f"Backup: {len(changed)} file(s) committed and pushed to GitHub ({short}).")
