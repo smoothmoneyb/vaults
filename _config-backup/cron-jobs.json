@@ -1,0 +1,38 @@
+[
+  {
+    "id": "bdb1bed6e9dc",
+    "name": "Heartbeat",
+    "schedule": {
+      "kind": "cron",
+      "expr": "0 9 * * *",
+      "display": "0 9 * * *"
+    },
+    "script": "heartbeat.py",
+    "no_agent": true,
+    "prompt": "",
+    "skills": [],
+    "deliver": "discord",
+    "workdir": null,
+    "model": null,
+    "provider": null,
+    "enabled": true
+  },
+  {
+    "id": "f65039e68350",
+    "name": "Nightly backup",
+    "schedule": {
+      "kind": "cron",
+      "expr": "0 23 * * *",
+      "display": "0 23 * * *"
+    },
+    "script": "vault-backup.py",
+    "no_agent": true,
+    "prompt": "",
+    "skills": [],
+    "deliver": "discord",
+    "workdir": "C:\\vaults",
+    "model": null,
+    "provider": null,
+    "enabled": true
+  }
+]
