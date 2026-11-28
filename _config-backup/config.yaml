@@ -2301,10 +2301,11 @@ display:
 #     shared-metrics directory resets it.
 # See docs/observability/relay-shared-metrics.md (Appendix A) for the full
 # consent, identity, retention, and deletion decisions.
-  show_reasoning: false
+  show_reasoning: true
   platforms:
     cli:
-      show_reasoning: false
+      show_reasoning: true
+  personality: ''
 telemetry:
   shared_metrics:
     enabled: false
