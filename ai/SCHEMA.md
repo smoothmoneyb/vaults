@@ -1,8 +1,8 @@
 ---
 title: AI Wiki Schema
 created: 2026-11-19
-updated: 2026-11-19
-type: summary
+updated: 2026-11-30
+type: meta
 tags: [meta]
 sources: []
 ---
@@ -28,16 +28,26 @@ ai/
 |-- SCHEMA.md             Conventions, domain, and tag taxonomy
 |-- index.md              Sectioned catalog of compiled pages
 |-- log.md                Chronological action log
+|-- AGENTS.md             This vault's behavior rules (not part of the wiki)
+|-- _understanding.md     What Brian has mastered and what's shaky (not part of the wiki)
+|-- _ideas.md             Brian's ideas for this subject (outside the wiki until he asks to ingest one)
 |-- raw/                  Layer 1: immutable source snapshots
 |   |-- articles/         Articles and web clippings
-|   |-- papers/           Research papers and PDFs
+|   |-- papers/           Papers as Markdown, each original PDF beside it
 |   |-- transcripts/      Talks, interviews, and meeting notes
+|   |-- notes/            Brian's ideas, copied here only when he asks to ingest one
 |   `-- assets/           Images and other source attachments
 |-- entities/             Layer 2: people, organizations, products, and models
 |-- concepts/             Layer 2: techniques and topics
 |-- comparisons/          Layer 2: side-by-side analyses
-`-- queries/              Layer 2: substantial saved answers
+|-- summaries/            Layer 2: one page per paper or other long source
+|-- queries/              Layer 2: substantial saved answers
+`-- _archive/             Retired pages, kept at their old relative paths
 ```
+
+The compiled wiki is the five Layer 2 folders. Lint, the index and the page count
+cover all five; lint skips `_archive/`. Files marked "not part of the wiki" are never
+indexed, linted or cited as evidence.
 
 The schema is Layer 3: it governs the agent-maintained compiled wiki.
 Empty leaf directories contain `.gitkeep` files so Git preserves the structure.
@@ -56,12 +66,15 @@ These placeholders are not sources or wiki pages.
 - Check existing pages before creating a new one. Add useful backlinks.
 - Bump `updated` when editing a page; retain its original `created` date.
 - Add every compiled page to the correct index section, alphabetically, with a
-  one-line summary. Count only pages in the four compiled-content directories.
+  one-line summary. Count only pages in the five compiled-content directories.
 - Append an entry to the log for every wiki action, listing files created or changed.
   Log entries are append-only; its frontmatter date may be refreshed.
-- On pages synthesizing three or more sources, append provenance markers such as
-  `^[raw/articles/source-file.md]` to source-specific paragraphs. Single-source
-  pages may rely on their `sources` frontmatter.
+- End every substantive paragraph of a compiled page with a provenance marker
+  naming its source, such as `^[raw/papers/source-file.md]`, even when the page has
+  only one source. Summary pages are the exception: they cover one source, so their
+  `sources:` line is enough. A paragraph that rests on one of Brian's ideas from
+  `raw/notes/` starts with "**Brian's idea:**" and cites the note, so it never reads
+  as evidence.
 - Never fabricate facts, citations, source snapshots, or placeholder topic pages.
 
 ## Compiled-page frontmatter
@@ -82,7 +95,8 @@ confidence: medium
 ```
 
 Required fields: `title`, `created`, `updated`, `type`, `tags`, and `sources`.
-Use the type matching the directory; `summary` is also used by control documents.
+Use the type matching the directory; `summary` is only for pages in `summaries/`.
+Control documents (SCHEMA, index, log) use `type: meta`.
 An empty `sources: []` is appropriate for control documents, not factual research
 pages. `confidence` is `high`, `medium`, or `low`; prefer medium or low for
 single-source, fast-moving, or opinion-heavy claims. High requires corroboration.
@@ -109,28 +123,82 @@ URL and body hash on re-ingest: skip identical content and flag changed content.
 For binary sources, preserve the original bytes and use a neighboring Markdown
 record containing provenance and the binary file's SHA-256; label that hash scope.
 
+A converted paper goes in `raw/papers/` as Markdown, with the original PDF beside it
+under the same name. Its frontmatter adds `converted_with:` (`tex-source`,
+`pymupdf4llm` or `marker`) and, for an arXiv paper, `arxiv:` with the ID and version.
+
+`raw/notes/` holds copies of Brian's ideas, made only when he asks to ingest one.
+Like every raw file, a note is never edited after capture.
+
 ## Tag taxonomy
 
-Add a tag here before using it. The initial vocabulary is:
+Use only tags from this list. If none fits, propose a new tag at the end of the
+ingest, and add it here only with Brian's OK. The vocabulary:
 
 - Models and systems: `model`, `architecture`, `training`, `inference`, `agent`.
 - Techniques and inputs: `optimization`, `fine-tuning`, `data`, `retrieval`, `multimodal`.
 - Evaluation and responsibility: `benchmark`, `evaluation`, `alignment`, `safety`.
 - People and organizations: `person`, `company`, `lab`, `open-source`.
 - Analysis and maintenance: `comparison`, `meta`.
+- Personal relevance: `setup` (Brian's own second-brain setup and the tools in it),
+  `healthcare` (AI in medicine and pharmacy).
 
 ## Page thresholds and page shapes
 
 - Create a page when its subject is central to one source or appears in at least
   two sources. Add to an existing page when the subject is already covered.
+- When it's a close call whether material deserves a new page or belongs on an
+  existing one, ask Brian.
 - Do not create pages for passing mentions or out-of-domain subjects.
 - Entity pages: overview, dated facts, relationships, and sources.
 - Concept pages: definition, supported knowledge, open questions, and related topics.
 - Comparison pages: scope, dimensions in a table, qualified synthesis, and sources.
 - Query pages: the question, a reusable answer, limitations, related pages, and sources.
+- Summary pages: one per paper or other long source worth reading closely, built
+  from a template below. Other pages link to the summary instead of repeating it.
 - Split pages exceeding about 200 lines into linked subtopics.
 - Archive fully superseded pages under `_archive/`, preserving their relative paths;
   remove them from the index, repair inbound links, and log the action.
+
+## Summary templates
+
+Use the clinical template for clinical studies, including AI tools tested on patients
+or clinical data, and the technical template for everything else. Both end with
+"Implications for my setup"; if there are none, say so in a line.
+
+**Technical template**, sections in this order:
+
+1. **Citation:** authors, year, venue or arXiv ID with version, and a link; say
+   whether it's peer reviewed or a preprint.
+2. **In plain English:** two or three sentences on what they did and why it matters.
+3. **Problem:** the gap it addresses.
+4. **Method:** how it works, with jargon explained.
+5. **Results:** the key numbers, what they're compared against, and who ran the
+   evaluation.
+6. **Limitations:** the authors' own plus any you spot, and whether code and weights
+   were released.
+7. **How it connects:** links to related pages, and where it agrees or disagrees
+   with them.
+8. **Implications for my setup.**
+
+**Clinical template**, sections in this order:
+
+1. **Citation:** authors, year, journal or preprint server, and a DOI or link; peer
+   reviewed or not.
+2. **Bottom line:** two or three sentences in plain English.
+3. **Design:** the study type and its place in the evidence hierarchy, plus
+   registration and funding.
+4. **PICO:** population, intervention (or the AI tool), comparison and outcomes.
+   Primary outcome first; flag surrogate endpoints.
+5. **Results:** absolute numbers with confidence intervals. For treatments, absolute
+   risk reduction and NNT; for diagnostic tools, sensitivity, specificity and
+   predictive values at a realistic prevalence.
+6. **Bias and limitations:** risk of bias, conflicts of interest and dropouts; for AI
+   tools, whether it was only tested on data much like what it was trained on.
+7. **Applicability:** who it does and doesn't apply to; for AI tools, whether it was
+   tested in real clinical work or only on past records.
+8. **How it connects.**
+9. **Implications for my setup.**
 
 ## Updates and contradictions
 
@@ -142,7 +210,7 @@ Add a tag here before using it. The initial vocabulary is:
 
 ## Navigation and maintenance
 
-- Index sections: Entities, Concepts, Comparisons, Queries.
+- Index sections: Entities, Concepts, Comparisons, Summaries, Queries.
 - Split a section after 50 entries. After 200 total entries, add `_meta/topic-map.md`.
 - Lint for broken links, orphans, missing index entries, invalid frontmatter or tags,
   source hash drift, low confidence, contradictions, stale content, and large pages.

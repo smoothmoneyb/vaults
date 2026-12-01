@@ -1,8 +1,8 @@
 ---
 title: AI Wiki Log
 created: 2026-11-19
-updated: 2026-11-23
-type: summary
+updated: 2026-11-30
+type: meta
 tags: [meta]
 sources: []
 ---
@@ -124,3 +124,11 @@ sources: []
 - Moved the six `2609.24974v1-pymupdf-html-checked` working files (`-audit.json`, `-changes.md`, `-validation.json`, `.diff`, `-verify.py`, `-verify-tests.py`) from `raw/papers/` to `C:\vaults\inbox\pdf-tests`. The checked Markdown and its image assets remain in place.
 - Updated the audit, change list, diff and validation record for this authorized spacing follow-up. The relocated checker reverses only the recorded space insertions for comparison with the original conversion, verifies the current body checksum separately, and writes its default report beside itself.
 - All five validator tests pass. The source PDF, native conversion, earlier conversions/assets, schema and index remain unchanged. No compiled wiki pages or commits were created.
+
+## [2026-11-30] update | Schema customized and vault rules installed
+
+- Updated `SCHEMA.md`: new `summaries/` page type with technical and clinical summary templates, provenance markers on every substantive paragraph, `raw/notes/` for ideas Brian asks to ingest, `converted_with`/`arxiv` fields for converted papers, tags only from the list (new: `setup`, `healthcare`), the close-call rule, and a Summaries index section. Control documents now use `type: meta`.
+- Updated `index.md` (Summaries section, `type: meta`) and this log's frontmatter.
+- Replaced the placeholder `AGENTS.md` (outside the wiki) with the vault's rules.
+- Added `summaries/` and `raw/notes/`, each with a `.gitkeep`.
+- Installed by Claude during setup at Brian's request. No compiled pages or raw sources changed.

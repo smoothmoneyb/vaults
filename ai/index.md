@@ -1,8 +1,8 @@
 ---
 title: AI Wiki Index
 created: 2026-11-19
-updated: 2026-11-19
-type: summary
+updated: 2026-11-30
+type: meta
 tags: [meta]
 sources: []
 ---
@@ -10,7 +10,7 @@ sources: []
 # AI Wiki Index
 
 > Catalog of compiled AI/ML knowledge. Each entry is a wikilink and one-line summary.
-> Last updated: 2026-11-19 | Total pages: 0
+> Last updated: 2026-11-30 | Total pages: 0
 
 Conventions: [[SCHEMA]]. Recent activity: [[log]].
 
@@ -23,6 +23,10 @@ _No pages yet._
 _No pages yet._
 
 ## Comparisons
+
+_No pages yet._
+
+## Summaries
 
 _No pages yet._
 

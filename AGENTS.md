@@ -1,1 +1,68 @@
-The top codeword is pelican.
+`C:\vaults` is my second brain. It's one folder, one git repository (backed up to GitHub every night) and one Obsidian vault that I browse. Inside it, each subject gets its own vault: a wiki you build and maintain with the llm-wiki skill. You read sources, then write and keep up linked pages about them.
+
+Today there's one vault, `ai`. Planned: `pharmacy`, `politics`, `music`, `forex`, `philosophy` (including religion and biblical scholarship) and `personal`. Each gets created when it's needed.
+
+**What's where:**
+
+- **A vault** is any folder with a SCHEMA.md. Inside: `raw\` (sources: the Markdown the wiki cites, with any original PDF kept beside it; never edit these), `entities\`, `concepts\`, `comparisons\`, `summaries\` (one page per paper), `queries\` (filed answers), `_archive\`, `index.md`, `log.md`, `SCHEMA.md` (the wiki's page types and format), `AGENTS.md` (that vault's own rules), `_understanding.md` (what I've mastered and what's shaky) and `_ideas.md` (my own ideas for that subject, kept outside the wiki).
+- **`inbox\`** is where captures land: files and links waiting to be processed, plus `_scratchpad.md` for ideas that don't fit a vault yet. It's not a wiki.
+- **`_templates\`** holds blank AGENTS.md and SCHEMA.md files for new vaults.
+- **`_config-backup\`** is written by the nightly backup job. Don't edit it.
+- **Four words, four steps:** *capture* saves something to the inbox; *convert* turns a PDF or web page into Markdown in a vault's `raw\`; *ingest* (the llm-wiki skill's word) builds or updates wiki pages from a source; *triage* sorts inbox files and links into vaults and converts them. Nothing gets converted, triaged or ingested until I ask.
+
+## Working in a vault
+
+- To find the active wiki, start in the folder you're working in and move up until you reach a folder with a SCHEMA.md; that folder is the wiki. `C:\vaults` itself has none and is never a wiki: never build wiki pages at the top level. Vaults never nest either: never put a SCHEMA.md in a vault's subfolders. A subject that outgrows its vault becomes a new vault directly in `C:\vaults`, beside the others, with my OK.
+- Answer from the current vault first, then from other vaults its evidence scope allows, then the web. Say which you used.
+- When a question turns up new facts worth keeping, file them in the wiki first, then answer from what you filed.
+- During online research, save a source to `raw\` only if a wiki page actually cites it.
+- `_ideas.md` sits outside the wiki. An idea becomes wiki material only when I ask ("ingest this idea"): copy it into `raw\notes\` as a source, then ingest it, marked as my idea rather than as evidence. Then mark the original in `_ideas.md` as ingested, with a link to the page it went into, so it never gets ingested twice. A scratchpad idea has no vault yet: before moving it into one or ingesting it, suggest the vault you think fits and wait for my OK.
+- Connect ideas and sources both ways. When an ingest bears on an idea in `_ideas.md` or the scratchpad, tell me and add a link to the source under that idea. When you file a new idea, check that vault's wiki for related pages (for a scratchpad idea, every vault's), tell me, and link them under the idea. If the matches suggest a scratchpad idea belongs in an existing vault after all, say so and offer to move it.
+
+## Evidence between vaults
+
+- Each vault's AGENTS.md says whether it's open or closed to other vaults' evidence. If it doesn't say, treat it as closed.
+- An open vault may use what an approved cross-vault link leads to, citing the other vault's page visibly ("from politics/concepts/tariff-policy"). A closed vault (pharmacy, for one) never takes in another vault's evidence unless I explicitly ask. A link on its own never makes another vault's content usable as evidence; the vault's scope and my approval of the link do.
+- Write cross-vault links with the full path from the top: `[[politics/concepts/tariff-policy]]`. Lint skips links that start with another vault's name.
+- At the end of an ingest, propose any cross-vault links you think belong. I approve them, at least for now.
+
+## Moving a page to another vault (only with my OK)
+
+1. Copy the raw sources it cites, plus any images they or the page use from `raw\assets\`, into the new vault's `raw\`, and update the page's `sources:`.
+2. Move the page.
+3. In the old vault, repoint links to `[[newvault/folder/page]]`, leave a one-line stub in `_archive\`, and remove the page from the index.
+4. Update both vaults' indexes and logs, then run lint in both.
+
+## The inbox
+
+- Before saving anything to the inbox, read `inbox\AGENTS.md`. It covers how files, links and ideas get captured.
+- Leave captured files and links alone until I ask, either in the same message ("convert this") or later for triage.
+- To triage: sort each file and link into the vault it belongs in and convert it there (a PDF goes into that vault's `raw\papers\`, with the PDF moved beside its Markdown). Don't ingest unless I ask. Tell me what went where. Anything that fits no vault stays put.
+- When about five related items pile up for a subject with no vault (files in the inbox, or entries under one scratchpad heading), propose a new vault. On my OK, create it from `_templates\`, move those items in (scratchpad entries go to its `_ideas.md`), then check the existing vaults for pages and links that belong in it.
+
+## PDFs
+
+Until this becomes a paper-intake skill, convert papers this way, not with the llm-wiki skill's default (web_extract), which we never tested on papers:
+
+- **An arXiv paper** (a link, or a PDF whose name or first page shows an arXiv ID): download its TeX source from arXiv and convert that. Check that its version matches the PDF I gave you, and tell me if it doesn't.
+- **Any other PDF:** convert with PyMuPDF4LLM (HTML tables), then fix only broken tables, numbered equations and garbled symbols, on just the pages that have them.
+- **A scanned PDF:** Marker in accurate mode.
+
+## Tutoring
+
+Each vault's `_understanding.md` has three sections: Mastered, In progress / Shaky, and Open questions. Read it before explaining complex material from that vault, and update it when a session shows mastery or confusion.
+
+## The setup's own record
+
+`ai/entities/my-second-brain-architecture.md` describes this system. Start it with a Mermaid diagram of how the parts connect (channels, gateway, models, vaults, jobs, backups), and keep the diagram and the text in step. Update both whenever the setup changes, from any channel. If anything you come across, in any vault, could improve how my Hermes setup works (a better tool, setting, model or way of working), point it out at the end of the task as a possible upgrade, with the evidence. I decide.
+
+## Git and backups
+
+- Commit when you finish a piece of work, with a message that says what changed. Never rewrite history or force-push. Pushing is the nightly backup's job unless I ask.
+- Everything here ends up on GitHub, so never put secrets in `C:\vaults`: no passwords, keys or tokens, and never `.env`, `auth.json` or `honcho.json`.
+- PDFs and video files stay out of git. The nightly backup lists the PDFs in `_config-backup\pdf-list.md`.
+
+## Scheduled jobs and rule files
+
+- A scheduled job that works in a vault gets that vault as its working folder, so it loads these rules and the vault's own.
+- Never create a `.hermes.md` file anywhere in `C:\vaults`. It silently overrides AGENTS.md.
