@@ -96,7 +96,7 @@ Profiles use `~/.hermes/profiles/<name>/` with the same layout. When a profile i
 | config.yaml sections, toolsets, voice/STT/TTS | `references/configuration.md` |
 | AGENTS.md / .hermes.md / CLAUDE.md project rules | `references/project-context-files.md` |
 | Secret redaction, PII, approval modes, "reset permissions" | `references/security-privacy.md` |
-| Self-improvement notifications, skill-write audits, delegation, cron, curator, kanban | `references/background-systems.md` |
+| Delegation, cron, curator, kanban | `references/background-systems.md` |
 | `hermes project` workspaces, multi-folder projects, desktop sidebar groups | `references/projects-and-folders.md` |
 | MCP servers (add, catalog, `hermes mcp`) | `references/native-mcp.md` |
 | Webhook routes and event-driven runs | `references/webhooks.md` |
@@ -221,7 +221,6 @@ terminal(command="tmux new-session -d -s resumed 'hermes --resume 20260225_14305
 
 ## Hard Invariants (never violate, regardless of what you loaded)
 
-- **Skill/memory audit boundaries** — honor an active user prohibition on skill or memory writes in review work as well as foreground work; an automatic review is not an excuse to bypass it. For this user's requests to explain or inspect self-improvement edits, inspect read-only: do not revert patches, change approval settings, or save additional lessons without authorization. Distinguish an instruction you followed from a runtime-level guarantee; verify the review mechanism before claiming that background writes are prevented or beyond control. Audit procedure: `references/background-systems.md`.
 - **Never break prompt caching** — don't change past context, toolsets, or the system prompt mid-conversation. The only exception is context compression.
 - **Message role alternation** — never two assistant or two user messages in a row; only `tool` results can repeat.
 - **Secrets in `.env`, settings in `config.yaml`** — never tell a user to put a non-credential setting in `.env`.

@@ -6,7 +6,7 @@ Today there's one vault, `ai`. Planned: `pharmacy`, `politics`, `music`, `forex`
 
 - **A vault** is any folder with a SCHEMA.md. Inside: `raw\` (sources: the Markdown the wiki cites, with any original PDF kept beside it; never edit these), `entities\`, `concepts\`, `comparisons\`, `summaries\` (one page per paper), `queries\` (filed answers), `_archive\`, `index.md`, `log.md`, `SCHEMA.md` (the wiki's page types and format), `AGENTS.md` (that vault's own rules), `_understanding.md` (what I've mastered and what's shaky) and `_ideas.md` (my own ideas for that subject, kept outside the wiki).
 - **`inbox\`** is where captures land: files and links waiting to be processed, plus `_scratchpad.md` for ideas that don't fit a vault yet. It's not a wiki.
-- **`_templates\`** holds blank AGENTS.md and SCHEMA.md files for new vaults.
+- **`_templates\`** holds `vault-AGENTS.md` and `vault-SCHEMA.md`, starter files for new vaults. They're named that way so they never act as rules or as a wiki themselves. Copy them into a new vault as `AGENTS.md` and `SCHEMA.md`, then fill them in.
 - **`_config-backup\`** is written by the nightly backup job. Don't edit it.
 - **Four words, four steps:** *capture* saves something to the inbox; *convert* turns a PDF or web page into Markdown in a vault's `raw\`; *ingest* (the llm-wiki skill's word) builds or updates wiki pages from a source; *triage* sorts inbox files and links into vaults and converts them. Nothing gets converted, triaged or ingested until I ask.
 
@@ -38,7 +38,7 @@ Today there's one vault, `ai`. Planned: `pharmacy`, `politics`, `music`, `forex`
 - Before saving anything to the inbox, read `inbox\AGENTS.md`. It covers how files, links and ideas get captured.
 - Leave captured files and links alone until I ask, either in the same message ("convert this") or later for triage.
 - To triage: sort each file and link into the vault it belongs in and convert it there (a PDF goes into that vault's `raw\papers\`, with the PDF moved beside its Markdown). Don't ingest unless I ask. Tell me what went where. Anything that fits no vault stays put.
-- When about five related items pile up for a subject with no vault (files in the inbox, or entries under one scratchpad heading), propose a new vault. On my OK, create it from `_templates\`, move those items in (scratchpad entries go to its `_ideas.md`), then check the existing vaults for pages and links that belong in it.
+- When about five related items pile up for a subject with no vault (files in the inbox, or entries under one scratchpad heading), propose a new vault. On my OK, create it with the llm-wiki skill, using the files in `_templates\` for its SCHEMA.md and AGENTS.md instead of the skill's own schema template. Move those items in (scratchpad entries go to its `_ideas.md`), then check the existing vaults for pages and links that belong in it.
 
 ## PDFs
 

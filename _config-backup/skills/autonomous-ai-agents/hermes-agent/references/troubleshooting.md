@@ -16,33 +16,6 @@
 3. Check `.env` has the right API key
 4. **GitHub Copilot** (`copilot` / `copilot-acp`) lives in the `github-copilot` labs plugin (`hermes plugins install github-copilot`); sign in with `hermes auth add copilot` — `gh` CLI logins are not read.
 
-### Reconstructing a model switch or failed long turn
-
-Inspect the current profile's `state.db` read-only and correlate the exact session
-ID with `logs/agent.log` and `logs/gateway.log`. `sessions.model` and a delegation
-banner can retain the starting model after failover; successful `API call #...`
-records and `session_model_usage` show the backend actually used. Distinguish
-main-agent, child-agent, and auxiliary-vision fallbacks, and timestamp the explicit
-`Fallback activated` event before inferring a manual switch. A no-stream timeout
-identifies the failover trigger, not whether the underlying cause was the remote
-provider, network, or local client.
-
-Measure a failed attempt from its inbound request to its first terminal failure
-response, not from file modification times or delayed notification delivery. Pair
-approval request IDs with their resolution/timeout timestamps and subtract the
-UNION of overlapping pending intervals, not their sum. Label this as non-approval
-wall time, not productive compute time: other work may have run during approvals.
-Report later automatic-notification retry time separately. A gateway's approval
-`sent` log does not prove an OS popup appeared.
-
-After interrupted delegation, inspect the exact artifact paths even when a child
-reports failure: draft findings can have been saved before the provider quota
-error. Verify them before reuse, and do not label them a completed audit. A
-validator that compared an original file with itself establishes only its
-baseline, never verification of an absent corrected artifact. Preserve original
-hashes, bound retries on a broken visual path, and avoid polling/waiting-message
-loops while background results need the parent turn to end.
-
 ### Changes not taking effect
 - **Tools/skills:** `/reset` starts a new session with updated toolset
 - **Config changes:** In gateway: `/restart`. In CLI: exit and relaunch.

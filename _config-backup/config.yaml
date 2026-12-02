@@ -2547,6 +2547,8 @@ voice:
   voice_chat_mode: chained
 web:
   search_backend: openai-native
+  # web_extract (pages and PDF links): Firecrawl's free tier, no key needed (added 2026-12-01)
+  extract_backend: firecrawl
 checkpoints:
   enabled: true
 platforms:
@@ -2568,7 +2570,7 @@ discord:
     # #ai
     "1574557465431908563": |
       This channel is for the ai vault at C:/vaults/ai.
-      Before anything else, read C:/vaults/ai/AGENTS.md and C:/vaults/ai/SCHEMA.md, and follow them along with the top-level rules.
+      The top-level rules (C:/vaults/AGENTS.md) are already loaded, so don't reread them. Before anything else, read C:/vaults/ai/AGENTS.md and C:/vaults/ai/SCHEMA.md, and follow them along with the top-level rules.
       Unless I say otherwise, work inside C:/vaults/ai.
 webapp:
   # The Webapp: the Desktop workspace in a browser (Phase 5). public_url gets the Tailscale address later.

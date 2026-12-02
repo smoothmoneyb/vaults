@@ -135,20 +135,7 @@ python scripts/pdf_meta.py doc.pdf --list-attachments | --extract-attachments di
 8. **Secure.** Encrypt with distinct user/owner passwords and AES-256. To remove a password you know, `--decrypt` writes an unencrypted copy.
 9. **Verify** (see below) before reporting success.
 
-## Correcting an existing PDF-derived Markdown copy
-
-For this user's fidelity checks, use the following procedure; detailed validation recipes are in `references/ocr-extraction.md` under **Reviewed structure-only corrections in a separate copy**.
-
-1. Record the start time with timezone. Establish the exact input conversion, original PDF, output name, allowed repair classes, and working directory before reading content. Use the original PDF as the reference, not other conversions. For an independent recheck, do not open earlier checked copies, notes, reports, or assets; hash only permitted inputs. Work in the current chat without delegation when requested.
-2. Inventory tables, numbered display equations, and U+FFFD characters from the supplied conversion, then map those regions to PDF pages. Inspect only affected pages and at most two page images at a time; do not render the whole paper by default.
-3. Create a separate corrected copy. Repair only reader-misleading structure, numbered display equations, and identified corrupt symbols. Keep tables as plain HTML without styling. Treat line breaks as spaces during comparison; change no word or number except a PDF-verified line-split word/identifier join. Preserve ordinary prose, code, frontmatter, and already-correct tables verbatim.
-4. Save fresh scripts, page images, staging files, and reports in the requested working directory, never beside the paper. For this user's vault checks, use `C:/vaults/inbox/pdf-tests` unless directed otherwise. Do not update memory or skills during a check when the user forbids it.
-5. Validate both table structure and cell-to-label associations, equation notation, word/number preservation, unchanged-region bytes, and absence of residual U+FFFD characters. Save the derivative and verify its acceptance checks. Finish with the file, a short change list, and actual start/end times with timezone—not a process replay.
-
 ## Pitfalls
-
-- **Research PDF to Markdown**: with `pymupdf4llm.to_markdown`, use `page_chunks=True`, `write_images=True`, `image_path=<relative asset directory>`, and `force_text=True` to retain image-backed equations/figures alongside extractable text. Stage the conversion in the user-specified working directory, or the Hermes scratch directory when none is specified; verify page coverage and every relative image link, and spot-check tables and equation crops before reporting success. Unsupported glyphs can remain in the text fallback even when the equation image is intact; disclose material limitations rather than claiming lossless conversion.
-- **Multi-step execution approvals**: combine inspection, conversion, and mechanical verification into one saved scratch script/run to avoid a sequence of easily missed approval prompts. If execution approval times out or is denied, stop and wait for explicit user authorization before retrying; changing command shape is not a substitute for consent.
 
 - **Scanned PDFs**: empty `extract_text()` plus page images means there is no text layer. Route to `references/ocr-extraction.md`; do not fabricate text.
 - **Flattening limits**: `pdf_fill_form.py --flatten` uses pypdf's flatten support, which converts widget appearances into page content. It is reliable for plain text fields and checkboxes but can drop or misrender exotic widgets (rich text, custom appearance streams, some radio groups). Verify the flattened output visually with `vision_analyze`; for bulletproof flattening use an external renderer (e.g. Ghostscript or `pdftoppm`+reassembly) as a fallback.
