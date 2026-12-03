@@ -42,11 +42,7 @@ Today there's one vault, `ai`. Planned: `pharmacy`, `politics`, `music`, `forex`
 
 ## PDFs
 
-Until this becomes a paper-intake skill, convert papers this way, not with the llm-wiki skill's default (web_extract), which we never tested on papers:
-
-- **An arXiv paper** (a link, or a PDF whose name or first page shows an arXiv ID): download its TeX source from arXiv and convert that. Check that its version matches the PDF I gave you, and tell me if it doesn't.
-- **Any other PDF:** convert with PyMuPDF4LLM (HTML tables), then fix only broken tables, numbered equations and garbled symbols, on just the pages that have them.
-- **A scanned PDF:** Marker in accurate mode.
+Convert papers with the paper-intake skill. Never use web_extract or the pdf skill for papers, and never ingest as part of converting.
 
 ## Tutoring
 

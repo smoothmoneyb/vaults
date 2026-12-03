@@ -18,5 +18,5 @@ This folder is my inbox: a landing spot for anything I want to keep before it ha
 
 ## When I ask for more
 
-- If I say "convert this" (or similar) with a capture, do it right away: pick the vault, follow the PDF rules in `C:\vaults\AGENTS.md`, and tell me where it went.
+- If I say "convert this" (or similar) with a capture, do it right away: pick the vault, convert it with the paper-intake skill, and tell me where it went.
 - Otherwise it waits for triage, which `C:\vaults\AGENTS.md` also covers.

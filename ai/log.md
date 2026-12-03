@@ -1,7 +1,7 @@
 ---
 title: AI Wiki Log
 created: 2026-11-19
-updated: 2026-11-30
+updated: 2026-12-02
 type: meta
 tags: [meta]
 sources: []
@@ -132,3 +132,9 @@ sources: []
 - Replaced the placeholder `AGENTS.md` (outside the wiki) with the vault's rules.
 - Added `summaries/` and `raw/notes/`, each with a `.gitkeep`.
 - Installed by Claude during setup at Brian's request. No compiled pages or raw sources changed.
+
+## [2026-12-02] update | Test conversions moved out of raw/papers
+
+- Brian moved every 2609.24974v1 test conversion and its assets (plain PyMuPDF, Marker, Marker accurate mode, PyMuPDF HTML, and the two checked copies) from `raw/papers/` to `C:\vaults\inbox\pdf-tests`. They were converter experiments, not sources. No compiled page cited them.
+- `raw/papers/` is empty again; restored its `.gitkeep`. The original PDF is still in `C:\vaults\inbox`.
+- Papers now go through the paper-intake skill, which stages work in `inbox\pdf-tests` and files only the finished copy here.
