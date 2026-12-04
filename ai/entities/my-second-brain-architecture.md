@@ -1,0 +1,174 @@
+---
+title: My second brain (architecture)
+created: 2026-12-03
+updated: 2026-12-03
+type: entity
+tags: [setup, agent]
+sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, AGENTS.md, .gitignore]
+confidence: high
+---
+
+# My second brain (architecture)
+
+The map of Brian's Hermes setup: what runs where, what each piece is for, and how they
+connect. Read this before answering a question about the setup or writing "Implications
+for my setup". When it disagrees with the live files, the live files win: say so and fix
+this page. Keep the diagram and the text in step whenever the setup changes.
+
+```mermaid
+flowchart LR
+    phone["Brian's phone<br/>Discord app, Webapp"]
+    pc["Brian at the laptop<br/>Desktop app, Obsidian"]
+    discord["Discord server<br/>#inbox · #ai · #reports"]
+    ts["Tailscale<br/>private https address"]
+    subgraph laptop["Windows laptop · Hermes account"]
+        gw["Hermes gateway<br/>starts at login"]
+        agent["Hermes Agent v0.23.2<br/>main: GPT-6.1 Sol<br/>fallback: Kimi K3.1"]
+        rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
+        skills["Skills<br/>llm-wiki · paper-intake · built-ins"]
+        jobs["Scheduled jobs<br/>Heartbeat 9 AM · Backup 11 PM"]
+        vaults[("C:/vaults<br/>inbox · ai · more planned")]
+    end
+    gh[("GitHub<br/>smoothmoneyb/vaults, private")]
+    phone --> discord --> gw
+    phone --> ts --> gw
+    pc --> gw
+    gw --> agent
+    agent --> rules
+    agent --> skills
+    agent --> vaults
+    jobs --> discord
+    jobs --> vaults
+    vaults -- nightly push --> gh
+```
+
+## In short
+
+Brian's second brain runs on Hermes Agent v0.23.2 from Nous Research, in its own Windows
+account ("Hermes") on his laptop. A gateway process starts when that account logs in and
+connects Hermes to Discord. Brian also works through the Desktop app and the Webapp (the
+Desktop workspace in a browser, reachable from anywhere over Tailscale). Knowledge lives in
+`C:\vaults`: one folder, one git repository backed up to GitHub every night, and one
+Obsidian vault. ^[_config-backup/config.yaml]
+
+## Ways in
+
+- **Discord** (bot: Hermes1977). `#inbox` is for capture and answers without an @mention;
+  its prompt says to read `inbox/AGENTS.md` first. `#ai` is the ai vault's channel; its
+  prompt says to read the ai vault's AGENTS.md and SCHEMA.md. `#reports` is the home
+  channel, where scheduled jobs post. In vault channels, an @mention starts a thread; DMs
+  need no @mention. ^[_config-backup/config.yaml]
+- **Desktop app** (in the Hermes account): the main workspace. Projects, one per vault,
+  start chats inside that vault's folder, so its rules load from the first message.
+  Discord conversations show up there too, but session commands like `/context` only work
+  in chats the Desktop started. `/handoff discord` moves a chat to a new thread under
+  `#reports`. The model picker can lag a turn or two behind a switch, so every reply ends
+  with the name of the model that actually wrote it (a SOUL.md rule). ^[Brian, 2026-12-03]
+  ^[_config-backup/SOUL.md]
+- **Webapp**: served at `127.0.0.1:9120` and published privately as
+  `https://computer.tail989ef5.ts.net` with Tailscale Serve (free Personal plan, runs
+  unattended). It needs a username and password; approvals work there, phone included.
+  ^[_config-backup/config.yaml]
+
+## Models
+
+- **Main:** GPT-6.1 Sol through Brian's ChatGPT sign-in (provider `openai-codex`),
+  reasoning effort extra-high. ^[_config-backup/config.yaml]
+- **Fallback:** Kimi K3.1 (`k3.1-pro`, Kimi coding plan). If Sol fails, the turn carries
+  on with Kimi. Kimi K3.1 isn't in Hermes's built-in model list: choose it with "Custom
+  model…" and type `k3.1-pro`. ^[_config-backup/config.yaml]
+- **Helper jobs:** the background review of skills and memory, chat titles and MCP run on
+  Kimi K3.1; vision, compression, the curator and voice chat run on Sol.
+  ^[_config-backup/config.yaml]
+- **Scheduled jobs** use their own pinned model if they have one, else the main model.
+  A pinned job gets no fallback. Both current jobs are scripts with no model.
+  ^[_config-backup/cron-jobs.json]
+
+## Rule files
+
+| File | Where | Loads | Holds |
+|---|---|---|---|
+| SOUL.md | Hermes folder | every chat | identity, tone, honesty, how to act |
+| USER.md | Hermes folder `memories\` | every chat | who Brian is (1,375-character cap) |
+| MEMORY.md | Hermes folder `memories\` | every chat | Hermes's own notes (2,200 cap; empty so far) |
+| `AGENTS.md` | `C:\vaults` | every chat starting in `C:\vaults` | rules for the whole vault system |
+| `<vault>\AGENTS.md` | each vault | when Hermes works in that vault | that vault's habits and evidence scope |
+| `<vault>\SCHEMA.md` | each vault | at the start of wiki work | folders, page types, tags, citations, templates |
+| `inbox\AGENTS.md` | inbox | when Hermes touches the inbox | capture and idea rules |
+| Channel prompts | `config.yaml` | every message in that channel | pointers to the files above |
+
+New vaults start from `_templates\vault-AGENTS.md` and `_templates\vault-SCHEMA.md`.
+Rule files are never named `.hermes.md`, which would silently override AGENTS.md.
+^[AGENTS.md] ^[_config-backup/SOUL.md]
+
+## Vaults and the inbox
+
+- **ai** is the only vault so far (open evidence scope). Planned, to be built after the
+  Phase 8 tests: pharmacy (closed), politics, music, forex, philosophy (with religion and
+  biblical scholarship) and personal. Vaults never nest. ^[AGENTS.md]
+- **inbox** holds captures waiting for triage, `_scratchpad.md` for ideas with no vault
+  yet, and `pdf-tests\` (git-ignored) for staging and experiments. ^[AGENTS.md]
+- **Four words:** capture (to the inbox), convert (a source into one Markdown file in a
+  vault's `raw\`), ingest (build wiki pages), triage (sort and convert inbox items).
+  Nothing happens until Brian asks. Ideas go to a vault's `_ideas.md` or the scratchpad,
+  with two-way links to related pages. ^[AGENTS.md]
+
+## Skills
+
+- **llm-wiki** (v2.1.0): builds and maintains each vault's wiki. ^[_config-backup/config.yaml]
+- **paper-intake** (v1.2.0, Brian's own): brings papers into `raw\papers\`. TeX source
+  first, otherwise PyMuPDF4LLM plus the lean fix. Never web_extract for papers.
+  ^[_config-backup/skills/research/paper-intake/SKILL.md]
+- **Built-ins** (46 skills in all) stay as Nous ships them, so updates keep arriving;
+  pdf and hermes-agent were reset on 2026-12-01. Lessons about Brian's workflows go into
+  his own skills. Every skill edit and memory write needs Brian's approval.
+  ^[_config-backup/config.yaml] ^[_config-backup/SOUL.md]
+
+## Scheduled jobs
+
+- **Heartbeat:** 9 AM daily, script `heartbeat.py`, posts "Hermes still awake" with the
+  time to `#reports`. It waits up to three minutes for the network after the laptop wakes.
+  ^[_config-backup/cron-jobs.json]
+- **Nightly backup:** 11 PM, script `vault-backup.py`, working folder `C:\vaults`. It
+  mirrors config, SOUL.md, memories, scripts and skills into `_config-backup\` (never
+  secrets), writes `cron-jobs.json` and `pdf-list.md`, then commits and pushes if anything
+  changed. It posts to `#reports` after a push or a failure and stays quiet otherwise.
+  ^[_config-backup/scripts/vault-backup.py]
+- **Missed runs** (laptop asleep) run once when it wakes. ^[_config-backup/config.yaml]
+
+## Backups
+
+- `C:\vaults` → `github.com/smoothmoneyb/vaults` (private, branch master). The push uses a
+  fine-grained token (Contents read/write) through Git Credential Manager; it expires about
+  a year after late November 2026, so renew it before then. ^[Brian, 2026-11-26]
+- Out of git: PDFs and videos (listed in `_config-backup/pdf-list.md`), Obsidian workspace
+  files and `inbox/pdf-tests/`. Never anywhere in `C:\vaults`: `.env`, `auth.json`,
+  `honcho.json`. ^[.gitignore] ^[AGENTS.md]
+- Older rule files and edited skills are kept in the Hermes folder's `backups\`, and
+  `config.yaml.bak-*` copies sit beside config.yaml. ^[Brian, 2026-12-01]
+
+## Web services
+
+- **Search:** OpenAI's built-in search, used by the main model. When a tool-side search
+  is needed instead, Hermes falls back to free public services.
+  ^[_config-backup/config.yaml]
+- **Extract** (reading web pages): Firecrawl's free tier, set 2026-12-01. Good for
+  articles, not papers. ^[_config-backup/config.yaml]
+
+## Safety
+
+- Approvals are manual: every risky action asks first. Plan: switch to smart mode once
+  setup is done. ^[_config-backup/config.yaml]
+- No action on money, accounts or identity without Brian. Secrets live only in Hermes's
+  `.env`. The Webapp is private (Tailscale) and password-protected.
+  ^[_config-backup/SOUL.md] ^[AGENTS.md]
+
+## Not set up yet
+
+Honcho (memory plugin), GBrain and Graphify, the Claude subscription plugin, other model
+API keys, an AI council, the nightly news job, the remaining vaults, smart approvals, the
+PDF converter bake-off (MinerU, Docling, Marker balanced), the Desktop from Brian's own
+account, and possibly a small always-on server. Update this page as each one lands.
+^[Brian, 2026-12-03]
+
+Related: [[index]], [[SCHEMA]], [[log]]

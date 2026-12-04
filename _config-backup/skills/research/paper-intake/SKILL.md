@@ -18,7 +18,7 @@ original PDF beside it, ready for the llm-wiki skill to ingest. Two routes:
 
 - **TeX first:** whenever the paper's LaTeX source is available (almost every arXiv paper,
   sometimes elsewhere), use it: the authors' own text, tables and equations. Nothing is
-  converted; the files are merged into one.
+  reworded; the files are just merged into one.
 - **Otherwise:** PyMuPDF4LLM, then the lean fix.
 
 This skill converts; it never ingests. Ingesting happens only when Brian asks.

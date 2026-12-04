@@ -1,7 +1,7 @@
 ---
 title: AI Wiki Log
 created: 2026-11-19
-updated: 2026-12-02
+updated: 2026-12-03
 type: meta
 tags: [meta]
 sources: []
@@ -138,3 +138,13 @@ sources: []
 - Brian moved every 2609.24974v1 test conversion and its assets (plain PyMuPDF, Marker, Marker accurate mode, PyMuPDF HTML, and the two checked copies) from `raw/papers/` to `C:\vaults\inbox\pdf-tests`. They were converter experiments, not sources. No compiled page cited them.
 - `raw/papers/` is empty again; restored its `.gitkeep`. The original PDF is still in `C:\vaults\inbox`.
 - Papers now go through the paper-intake skill, which stages work in `inbox\pdf-tests` and files only the finished copy here.
+
+## [2026-12-03] create | Setup architecture page
+
+- Created `entities/my-second-brain-architecture.md`: a Mermaid diagram plus how the setup fits together (ways in, models, rule files, vaults, skills, scheduled jobs, backups, web services, safety, what's not set up yet). Drafted by Claude from the setup conversation and the live config, at Brian's request.
+- Updated `SCHEMA.md`: that page may cite `_config-backup/` files, the rule files and Brian's decisions instead of raw snapshots; both summary templates now say to read it before writing "Implications for my setup".
+- Updated `index.md` (first entry; total pages 1).
+
+## [2026-12-03] update | Setup page: helper models
+
+- Updated `entities/my-second-brain-architecture.md`: Brian switched the title and MCP helper jobs from Kimi K3 to K3.1, so that open question is closed.

@@ -8,7 +8,7 @@ Today there's one vault, `ai`. Planned: `pharmacy`, `politics`, `music`, `forex`
 - **`inbox\`** is where captures land: files and links waiting to be processed, plus `_scratchpad.md` for ideas that don't fit a vault yet. It's not a wiki.
 - **`_templates\`** holds `vault-AGENTS.md` and `vault-SCHEMA.md`, starter files for new vaults. They're named that way so they never act as rules or as a wiki themselves. Copy them into a new vault as `AGENTS.md` and `SCHEMA.md`, then fill them in.
 - **`_config-backup\`** is written by the nightly backup job. Don't edit it.
-- **Four words, four steps:** *capture* saves something to the inbox; *convert* turns a PDF or web page into Markdown in a vault's `raw\`; *ingest* (the llm-wiki skill's word) builds or updates wiki pages from a source; *triage* sorts inbox files and links into vaults and converts them. Nothing gets converted, triaged or ingested until I ask.
+- **Four words, four steps:** *capture* saves something to the inbox; *convert* turns a source (a PDF, a paper's TeX, a web page) into the one Markdown file a vault's `raw\` keeps; *ingest* (the llm-wiki skill's word) builds or updates wiki pages from a source; *triage* sorts inbox files and links into vaults and converts them. Nothing gets converted, triaged or ingested until I ask.
 
 ## Working in a vault
 
@@ -50,7 +50,7 @@ Each vault's `_understanding.md` has three sections: Mastered, In progress / Sha
 
 ## The setup's own record
 
-`ai/entities/my-second-brain-architecture.md` describes this system. Start it with a Mermaid diagram of how the parts connect (channels, gateway, models, vaults, jobs, backups), and keep the diagram and the text in step. Update both whenever the setup changes, from any channel. If anything you come across, in any vault, could improve how my Hermes setup works (a better tool, setting, model or way of working), point it out at the end of the task as a possible upgrade, with the evidence. I decide.
+`ai/entities/my-second-brain-architecture.md` describes this system; when I say "my setup page" or "the architecture page", I mean this file. Start it with a Mermaid diagram of how the parts connect (channels, gateway, models, vaults, jobs, backups), and keep the diagram and the text in step. Update both whenever the setup changes, from any channel. If anything you come across, in any vault, could improve how my Hermes setup works (a better tool, setting, model or way of working), point it out at the end of the task as a possible upgrade, with the evidence. I decide.
 
 ## Git and backups
 

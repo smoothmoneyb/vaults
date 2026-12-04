@@ -1,7 +1,7 @@
 ---
 title: AI Wiki Index
 created: 2026-11-19
-updated: 2026-11-30
+updated: 2026-12-03
 type: meta
 tags: [meta]
 sources: []
@@ -10,13 +10,13 @@ sources: []
 # AI Wiki Index
 
 > Catalog of compiled AI/ML knowledge. Each entry is a wikilink and one-line summary.
-> Last updated: 2026-11-30 | Total pages: 0
+> Last updated: 2026-12-03 | Total pages: 1
 
 Conventions: [[SCHEMA]]. Recent activity: [[log]].
 
 ## Entities
 
-_No pages yet._
+- [[entities/my-second-brain-architecture]]: how Brian's Hermes second brain is put together; updated whenever the setup changes.
 
 ## Concepts
 

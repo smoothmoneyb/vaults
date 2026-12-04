@@ -2306,6 +2306,8 @@ display:
     cli:
       show_reasoning: true
   personality: ''
+  runtime_footer:
+    enabled: true
 telemetry:
   shared_metrics:
     enabled: false
@@ -2525,11 +2527,11 @@ auxiliary:
     model: gpt-6.1-sol
   mcp:
     provider: kimi-coding
-    model: kimi-k3
+    model: k3.1-pro
     reasoning_effort: max
   title_generation:
     provider: kimi-coding
-    model: kimi-k3
+    model: k3.1-pro
     reasoning_effort: high
   review:
     provider: kimi-coding

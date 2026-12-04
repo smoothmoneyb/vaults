@@ -1,7 +1,7 @@
 ---
 title: AI Wiki Schema
 created: 2026-11-19
-updated: 2026-11-30
+updated: 2026-12-03
 type: meta
 tags: [meta]
 sources: []
@@ -75,6 +75,11 @@ These placeholders are not sources or wiki pages.
   `sources:` line is enough. A paragraph that rests on one of Brian's ideas from
   `raw/notes/` starts with "**Brian's idea:**" and cites the note, so it never reads
   as evidence.
+- One exception: `entities/my-second-brain-architecture.md` describes Brian's live
+  setup, so it cites the nightly copies in `C:\vaults\_config-backup\` and the rule
+  files by their path from `C:\vaults` (for example `^[_config-backup/config.yaml]`), or
+  Brian's own decisions as `^[Brian, YYYY-MM-DD]`, instead of raw snapshots. Lint
+  doesn't flag those markers.
 - Never fabricate facts, citations, source snapshots, or placeholder topic pages.
 
 ## Compiled-page frontmatter
@@ -179,7 +184,7 @@ or clinical data, and the technical template for everything else. Both end with
    were released.
 7. **How it connects:** links to related pages, and where it agrees or disagrees
    with them.
-8. **Implications for my setup.**
+8. **Implications for my setup:** read `entities/my-second-brain-architecture.md` first.
 
 **Clinical template**, sections in this order:
 
@@ -198,7 +203,7 @@ or clinical data, and the technical template for everything else. Both end with
 7. **Applicability:** who it does and doesn't apply to; for AI tools, whether it was
    tested in real clinical work or only on past records.
 8. **How it connects.**
-9. **Implications for my setup.**
+9. **Implications for my setup:** read `entities/my-second-brain-architecture.md` first.
 
 ## Updates and contradictions
 
