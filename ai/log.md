@@ -158,3 +158,14 @@ sources: []
 - Verified the working copy differs from the native TeX merge only by that bibliography section. Accepted that single, source-verified addition during finalization; no prose, table, equation or symbol repairs were needed, and no replacement characters or broken image links were reported.
 - Original PDF SHA-256 (entire binary file): `bf0331faa974d446aa360d7ac8bf9bb0cb44363a4fcebc06aea52c6cfcc8101f`.
 - Conversion only: no ingestion, summary or compiled wiki pages; `index.md` and `SCHEMA.md` are unchanged. Staging remains in `C:\vaults\inbox\pdf-tests\2609.24974v1`.
+
+## [2026-12-04] convert | Harness-Zero v1 re-converted with cited-only references
+
+- Re-converted `raw/papers/2609.24974v1.md` using the approved automatic BibTeX fallback, replacing the first attempt's complete database with only the references actually cited. No paper ingestion was performed.
+- Preserved the first attempt: renamed its staging folder to `inbox/pdf-tests/2609.24974v1-first-try/` (relative to `C:\vaults`) and moved the published Markdown and assets there. To avoid overwriting same-named staging outputs, retained those as `2609.24974v1-working.md` and `2609.24974v1-staging-assets/`. Verified all 33 original staging files and all five published files by hash after the moves.
+- Ran `tex 2609.24974v1 --name 2609.24974v1 --pdf C:/vaults/ai/raw/papers/2609.24974v1.pdf`, then `finalize 2609.24974v1 --vault C:/vaults/ai` without `--move-pdf` or `--accept`.
+- Made only the authorized small `finalize` guard change: skip copying/moving the PDF when source and destination are the same file; existing different PDFs, Markdown and asset directories remain protected from overwrite. Reproduced the existing-PDF refusal before the fix, then successfully finalized this paper after it. No helper agents or new test suite were used for this fix.
+- PASS: 59 bibliography entries included for 59 cited keys; zero missing keys and no conversion warnings. Report: `main.bib (59 of 148 entries, cited only)`.
+- PASS: the LaTeX block is byte-for-byte identical to the archived first try: 117,028 bytes; SHA-256 `c07962d7fa1757d1c12d37193649d28199e32d9111030931e8f02a423873c61a`.
+- Verified identical native/working output, the final Markdown body checksum and all four image links. The PDF remained in `raw/papers/`, with unchanged bytes and modification time; SHA-256 remains `bf0331faa974d446aa360d7ac8bf9bb0cb44363a4fcebc06aea52c6cfcc8101f`.
+- Updated the setup page's diagram/text and index date to reflect the installed bibliography fallback and same-PDF reuse. The approved `SKILL.md` documentation/version update is still staged in the skill-approval queue (`06b6ce00`); live metadata remains v1.2.0 until that approval is applied.
