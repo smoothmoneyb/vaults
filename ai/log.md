@@ -1,7 +1,7 @@
 ---
 title: AI Wiki Log
 created: 2026-11-19
-updated: 2026-12-03
+updated: 2026-12-04
 type: meta
 tags: [meta]
 sources: []
@@ -148,3 +148,13 @@ sources: []
 ## [2026-12-03] update | Setup page: helper models
 
 - Updated `entities/my-second-brain-architecture.md`: Brian switched the title and MCP helper jobs from Kimi K3 to K3.1, so that open question is closed.
+
+## [2026-12-04] convert | Harness-Zero: Harness Distillation via Agent-as-Harness
+
+- Created `raw/papers/2609.24974v1.md` from the exact-version arXiv LaTeX source, merging the main file and included sections without changing the paper's text, tables or equations.
+- Verified the original 25-page PDF's arXiv stamp matches `2609.24974v1`; moved it from `C:\vaults\inbox\2609.24974v1.pdf` to `raw/papers/2609.24974v1.pdf`.
+- Created `raw/papers/2609.24974v1-assets/` with four source graphics rendered to PNG; no missing figures were reported.
+- Fixed one conversion omission: the archive supplies `main.bib` but no compiled `.bbl`. Included the authors' original BibTeX database verbatim in a separate section of the same Markdown file, explicitly noting that it can contain uncited entries. The formatted reference list remains in the PDF.
+- Verified the working copy differs from the native TeX merge only by that bibliography section. Accepted that single, source-verified addition during finalization; no prose, table, equation or symbol repairs were needed, and no replacement characters or broken image links were reported.
+- Original PDF SHA-256 (entire binary file): `bf0331faa974d446aa360d7ac8bf9bb0cb44363a4fcebc06aea52c6cfcc8101f`.
+- Conversion only: no ingestion, summary or compiled wiki pages; `index.md` and `SCHEMA.md` are unchanged. Staging remains in `C:\vaults\inbox\pdf-tests\2609.24974v1`.
