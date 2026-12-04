@@ -25,7 +25,7 @@ flowchart LR
         gw["Hermes gateway<br/>starts at login"]
         agent["Hermes Agent v0.23.2<br/>main: GPT-6.1 Sol<br/>fallback: Kimi K3.1"]
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
-        skills["Skills<br/>llm-wiki · paper-intake · built-ins<br/>papers: cited BibTeX · same-PDF reuse"]
+        skills["Skills<br/>llm-wiki · paper-intake v1.3.0 · built-ins<br/>papers: cited BibTeX · same-PDF reuse"]
         jobs["Scheduled jobs<br/>Heartbeat 9 AM · Backup 11 PM"]
         vaults[("C:/vaults<br/>inbox · ai · more planned")]
     end
@@ -116,13 +116,12 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
 ## Skills
 
 - **llm-wiki** (v2.1.0): builds and maintains each vault's wiki. ^[_config-backup/config.yaml]
-- **paper-intake** (v1.2.0, Brian's own): brings papers into `raw\papers\`. TeX source
+- **paper-intake** (v1.3.0, Brian's own): brings papers into `raw\papers\`. TeX source
   first, otherwise PyMuPDF4LLM plus the lean fix. Never web_extract for papers.
-  ^[_config-backup/skills/research/paper-intake/SKILL.md]
-  The approved converter update installed on 2026-12-04 automatically retains only
+  The converter update installed on 2026-12-04 automatically retains only
   cited BibTeX entries when a compiled bibliography is absent, and leaves the PDF
-  untouched when it is already the same file in `raw\papers\`. Its v1.3.0 documentation
-  update is still pending skill approval; live metadata remains v1.2.0. ^[Brian, 2026-12-04]
+  untouched when it is already the same file in `raw\papers\`. The documentation/version
+  update was approved and verified in the live skill on the same date. ^[Brian, 2026-12-04]
 - **Built-ins** (46 skills in all) stay as Nous ships them, so updates keep arriving;
   pdf and hermes-agent were reset on 2026-12-01. Lessons about Brian's workflows go into
   his own skills. Every skill edit and memory write needs Brian's approval.

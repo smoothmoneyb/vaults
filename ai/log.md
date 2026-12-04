@@ -169,3 +169,9 @@ sources: []
 - PASS: the LaTeX block is byte-for-byte identical to the archived first try: 117,028 bytes; SHA-256 `c07962d7fa1757d1c12d37193649d28199e32d9111030931e8f02a423873c61a`.
 - Verified identical native/working output, the final Markdown body checksum and all four image links. The PDF remained in `raw/papers/`, with unchanged bytes and modification time; SHA-256 remains `bf0331faa974d446aa360d7ac8bf9bb0cb44363a4fcebc06aea52c6cfcc8101f`.
 - Updated the setup page's diagram/text and index date to reflect the installed bibliography fallback and same-PDF reuse. The approved `SKILL.md` documentation/version update is still staged in the skill-approval queue (`06b6ce00`); live metadata remains v1.2.0 until that approval is applied.
+
+## [2026-12-04] update | Paper-intake v1.3.0 documentation approval verified
+
+- Verified the live default-profile `paper-intake/SKILL.md` now declares v1.3.0 and contains the approved automatic cited-only BibTeX fallback instructions. The previously pending documentation update has applied.
+- Updated `entities/my-second-brain-architecture.md` (diagram and text) to show v1.3.0 and remove the obsolete approval-pending status. No converter code or paper source changed in this confirmation step.
+- Brian reported that approval failed in Discord and its mirrored Desktop chat but succeeded from a new thread. The cause has not been investigated; this records his observation, not a general limitation.
