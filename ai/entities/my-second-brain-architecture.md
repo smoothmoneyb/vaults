@@ -24,7 +24,8 @@ flowchart LR
     subgraph laptop["Windows laptop · Hermes account"]
         gw["Hermes gateway<br/>starts at login"]
         agent["Hermes Agent v0.23.6<br/>main: GPT-6.1 Sol<br/>fallback: Kimi K3.1"]
-        logo["Desktop appearance<br/>Classic Hermes Logo v1.0.0<br/>working · Brian confirmed"]
+        logo["Desktop appearance<br/>Classic Hermes Logo v1.1.0<br/>classic default · optional PNG"]
+        logoAssets["Private plugin image folder<br/>logo.png optional<br/>classic PNG copies saved"]
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
         skills["Skills<br/>llm-wiki · paper-intake v1.3.0 · built-ins<br/>papers: cited BibTeX · same-PDF reuse"]
         jobs["Scheduled jobs<br/>Heartbeat 9 AM · Backup 11 PM"]
@@ -35,6 +36,7 @@ flowchart LR
     phone --> ts --> gw
     pc --> gw
     pc --> logo
+    logo --> logoAssets
     gw --> agent
     agent --> rules
     agent --> skills
@@ -75,24 +77,30 @@ Obsidian vault. The installed source checkout and Desktop reported v0.23.6 on
 
 ### Desktop appearance
 
-**Classic Hermes Logo v1.0.0** was installed on 2026-12-04 in
+**Classic Hermes Logo v1.1.0** is installed in
 `C:\Users\Hermes\AppData\Local\hermes\desktop-plugins\classic-hermes-logo\` at Brian's
-request. It replaces only the normal new-chat wing with the original **HERMES AGENT**
-lettering, using the original Collapse Bold font embedded locally. It adds one scoped
-stylesheet, makes no network or gateway calls, and leaves Hermes source code, settings,
-chat content and React-owned markup unchanged. ^[Brian, 2026-12-04]
+request (updated 2026-12-04). The default remains the original **HERMES AGENT** lettering
+using the embedded Collapse Bold font. An optional local PNG can replace it without
+editing code; the plugin uses the supported, scoped `ctx.files` API and makes no network
+or gateway calls. Hermes source, settings and React-owned markup are unchanged.
+^[Brian, 2026-12-04]
 
-Disable it under **Capabilities → Plugins → Classic Hermes Logo** to restore the wing;
-the stylesheet is removed on disable. **Settings → Appearance → General → Intro Splash**
-must be on for either logo to appear. The installed copy passed both automated tests,
-including real Chromium checks in light/dark modes at three widths, offline operation,
-composer typing, new drafts and pixel-identical rollback; an independent review found
-no security concerns or logic errors. **Brian confirmed it works in the running Desktop
-app** after turning Intro Splash back on in Settings; the earlier automated on-screen
-check had been blocked by an approval timeout. This is user-confirmed live verification,
-not an automated UI readback. Its folder includes the source, README and repeatable
-tests. The current logo is font-rendered text embedded in the plugin, not a separate
-replaceable image file. ^[Brian, 2026-12-04]
+Images live in `C:\Users\Hermes\AppData\Roaming\Hermes\plugin-files\data\classic-hermes-logo\`.
+Save a PNG as **logo.png**, then run **Reload desktop plugins** from the command palette
+(normally Ctrl+K), or restart Hermes. Rename/remove **logo.png** and reload to return to
+the theme-adaptive classic lettering. PNGs are bounded by Hermes' 16 MiB file-read limit;
+missing, damaged, invalid or unreadable files retain classic mode. **No logo.png was
+installed**, so Brian's classic default is preserved. The folder contains a short README
+and personal-use transparent exports, **classic-logo.png** (light lettering) and
+**classic-logo-dark.png** (dark lettering), both 2400 × 322 pixels. ^[Brian, 2026-12-04]
+
+Keep **Settings → Appearance → General → Intro Splash** on. Disabling **Capabilities →
+Plugins → Classic Hermes Logo** removes its styles and restores Hermes' blue wing, not
+the classic lettering. Brian confirmed v1.0.0 worked in Desktop after re-enabling the
+splash. The installed v1.1.0 passed four automated tests, including real Chromium and
+upstream file-door checks, classic pixel parity, wide/square/tall PNGs, fallbacks and
+late-read cleanup; no new live Desktop UI readback was performed. Its source folder
+contains the tests, instructions and a hash-verified v1.0.0 backup. ^[Brian, 2026-12-04]
 
 ## Models
 

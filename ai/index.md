@@ -16,7 +16,7 @@ Conventions: [[SCHEMA]]. Recent activity: [[log]].
 
 ## Entities
 
-- [[entities/my-second-brain-architecture]]: how Brian's Hermes second brain is put together; Hermes v0.23.6 and the working classic-logo plugin (Brian confirmed).
+- [[entities/my-second-brain-architecture]]: how Brian's Hermes second brain is put together; Hermes v0.23.6 and classic-logo v1.1.0 (classic default, optional replaceable PNG).
 
 ## Concepts
 
