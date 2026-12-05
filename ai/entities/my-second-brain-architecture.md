@@ -220,4 +220,6 @@ PDF converter bake-off (MinerU, Docling, Marker balanced), the Desktop from Bria
 account, and possibly a small always-on server. Update this page as each one lands.
 ^[Brian, 2026-12-03]
 
-Related: [[index]], [[SCHEMA]], [[log]]
+Related: [[index]], [[SCHEMA]], [[log]], [[concepts/agent-harnesses]],
+[[summaries/harness-zero-2609-24974v1]] (research relevant to possible guided review;
+not an installed feature).

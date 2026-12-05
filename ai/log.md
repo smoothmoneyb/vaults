@@ -1,7 +1,7 @@
 ---
 title: AI Wiki Log
 created: 2026-11-19
-updated: 2026-12-04
+updated: 2026-12-05
 type: meta
 tags: [meta]
 sources: []
@@ -209,3 +209,27 @@ sources: []
 - Manual run `606fd16ce07b` completed successfully. Read back its output at `C:\Users\Hermes\AppData\Local\hermes\cron\output\606fd16ce07b\2026-12-05_02-30-11.md`: "Nothing is waiting in either the skill or memory approval queue." Independently read both pending directories and confirmed each contains zero entries.
 - Read back the job's `last_status: ok`, null delivery error/unverified fields, unchanged `discord,inbox` targets and next run of 2026-12-06 at 11 AM Eastern. Its canonical completion `5fef708023624566b393675bea133a06` is recorded as `delivered` with no error in `cron\deliveries.db`; this verifies the scheduler's delivery receipt, not a separate visual check of Discord or Desktop.
 - Updated this log only. No approval-queue item was changed.
+
+## [2026-12-05] ingest | Harness-Zero: Harness Distillation via Agent-as-Harness (2609.24974v1)
+
+- Read the complete preserved TeX-source conversion, including methods, experimental tables, implementation details and appendices. This is the first research-source ingest in the AI wiki; no conversion was rerun and no new outside sources were captured.
+- Created four compiled pages:
+  - `summaries/harness-zero-2609-24974v1.md` — technical-template summary, with author-reported results, evaluation design, caveats and implications for Brian's setup.
+  - `concepts/agent-harnesses.md` — external execution systems versus model parameters and learned behaviors.
+  - `concepts/agent-as-harness.md` — guided pass-or-replace review before actions execute.
+  - `concepts/harness-distillation.md` — target-compatible demonstrations followed by weight training.
+- Updated `index.md`: cataloged the new pages, verified five compiled pages in total, and replaced the obsolete no-sources-ingested introduction.
+- Updated `entities/my-second-brain-architecture.md`: related-research backlinks only. No live setup or diagram change was needed because no feature was installed or configured.
+- Updated `_ideas.md`: linked the raw source, summary and review concept under Brian's captured second-agent-review idea. Preserved its not-implemented/not-ingested status; did not copy the idea into raw notes or present it as evidence. The shared inbox scratchpad had no ideas to connect.
+- Preserved the distinction between inference-time guided review and subsequent fine-tuning, between pre-execution review and final-answer checking, and between three separately trained domain models and a hypothetical shared model.
+- Evidence remains single-source preprint evidence, with medium confidence. Code, data and trained-weight release availability are explicitly unverified; the manuscript's repository link alone does not establish a release. No benchmark was independently reproduced.
+- Possible setup upgrade: evaluate a rubric-guided reviewer rather than a generic second opinion, measuring harmful edits and latency as well as correctness. This is a research-motivated proposal, not an implementation or verified Hermes capability. No cross-vault links or new tags proposed.
+- Files created or changed: the four new pages above, `index.md`, `entities/my-second-brain-architecture.md`, `_ideas.md`, and `log.md`. Rules, schema, skills and immutable raw sources were not changed.
+
+## [2026-12-05] lint | Harness-Zero ingest checks
+
+- Programmatic checks passed with zero errors: five compiled pages match five index entries; required frontmatter fields, page types, dates and allowed tags are valid; all compiled wikilinks and source paths resolve; all pages have at least two outbound links and a compiled-page backlink; new concept paragraphs have source-provenance markers; and the summary follows the technical template's eight sections.
+- Verified the paper's saved body checksum, every linked source image, and unchanged SHA-256 hashes for all six protected source files: Markdown, PDF and four PNG figures. Recomputed the main reported gains and behavior-recovery mean from the preserved results.
+- No low-confidence, explicit-contestation or source-date-staleness flags were found. Semantic review retained the paper's important exceptions and limitations; lint is not independent scientific replication.
+- One size warning remains: the pre-existing setup architecture page is over 200 lines (225 after adding related links). It was already oversized before this ingest; restructuring it is outside this task. The log is below its rotation threshold.
+- Updated `log.md` to record the ingest and verification; no raw-source drift was found or repaired.

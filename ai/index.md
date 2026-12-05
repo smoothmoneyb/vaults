@@ -10,7 +10,7 @@ sources: []
 # AI Wiki Index
 
 > Catalog of compiled AI/ML knowledge. Each entry is a wikilink and one-line summary.
-> Last updated: 2026-12-05 | Total pages: 1
+> Last updated: 2026-12-05 | Total pages: 5
 
 Conventions: [[SCHEMA]]. Recent activity: [[log]].
 
@@ -20,7 +20,9 @@ Conventions: [[SCHEMA]]. Recent activity: [[log]].
 
 ## Concepts
 
-_No pages yet._
+- [[concepts/agent-as-harness]]: guided review that passes or replaces proposed responses before execution; benefits depend on reviewer capability and procedural guidance.
+- [[concepts/agent-harnesses]]: the external tools, execution controls, skills and memory around a model; learned behavior is not an enforced guard.
+- [[concepts/harness-distillation]]: transferring harness-induced behavior into model weights through demonstrations compatible with the deployment interface.
 
 ## Comparisons
 
@@ -28,14 +30,14 @@ _No pages yet._
 
 ## Summaries
 
-_No pages yet._
+- [[summaries/harness-zero-2609-24974v1]]: Harness-Zero v1 preprint; domain-specific fine-tuning retains harness gains, with limits on transfer, review overhead and behavior recovery.
 
 ## Queries
 
 _No pages yet._
 
-## Getting started
+## Using this wiki
 
-Provide an AI/ML article, paper, transcript, URL, or local document to ingest.
-Preserve the source under `raw/`, compile supported pages, then update this catalog
-and the action log. No sources have been ingested yet.
+Start with a paper's summary, then follow its linked concepts. The first research source
+is Harness-Zero v1; its reported results are not independent replications. New sources
+stay under `raw/`, with supported synthesis in the compiled pages above.
