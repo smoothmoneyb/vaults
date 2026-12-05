@@ -233,3 +233,13 @@ sources: []
 - No low-confidence, explicit-contestation or source-date-staleness flags were found. Semantic review retained the paper's important exceptions and limitations; lint is not independent scientific replication.
 - One size warning remains: the pre-existing setup architecture page is over 200 lines (225 after adding related links). It was already oversized before this ingest; restructuring it is outside this task. The log is below its rotation threshold.
 - Updated `log.md` to record the ingest and verification; no raw-source drift was found or repaired.
+
+## [2026-12-05] query | Reviewer conditions and the limits of the short-rubric suggestion
+
+- Brian asked what the reviewer could access, how each condition compared with no review, which models reviewed, and whether the proposed source/requirements/verification rubric was actually supported.
+- Rechecked the preserved v1's inference-time comparison, supervision ablation, full review protocol, component inventory and weak-model analysis. Used the local primary source only; no new external source or benchmark run.
+- Updated `summaries/harness-zero-2609-24974v1.md`: the empty-reference control already has structured review instructions covering missed requirements, unsupported conclusions and missing verification. The proposed short rubric is closer to that control than to the full failure-derived domain library; it was not independently tested and should be described only as an experiment, not an evidence-backed upgrade.
+- Kept inference-time scores separate from training-collection success and the later distilled student's test performance. Recorded the weaker-model comparators accurately: guided review can beat the minimal baseline while losing to an evolved code harness, and the experiments change student and reviewer together.
+- Updated `concepts/agent-as-harness.md` with the same comparator and generic-versus-domain-guidance distinctions. No new page was needed; existing navigation remains valid.
+- Files changed: the summary, the concept page and this log. No changes to the setup, architecture page, captured idea, rules, skills or immutable sources.
+- Verification passed: five compiled pages still match the index; required fields, wikilinks and concept paragraph provenance resolve; the source Markdown's full-file hash is unchanged; only the three intended paths differ; and `git diff --check` reports no whitespace errors.

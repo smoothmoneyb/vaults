@@ -24,7 +24,11 @@ The intervention policy is to make the smallest coherent correction, not replace
 
 In six training-free benchmark–model settings, the authors report 81.1% average performance with guided review, versus 78.1% with the evolved code harness and 69.2% with review given no evolved guidance. The same underlying model fills both roles in these experiments. The result supports the importance of usable procedural guidance in this setting; it does not show that merely adding another agent reliably helps. See [[summaries/harness-zero-2609-24974v1]] for metrics and exceptions. ^[raw/papers/2609.24974v1.md]
 
+The minimal no-review baseline is 68.6%. “No evolved guidance” means an empty private reference library, not an absence of review instructions: the common protocol already calls for catching missed requirements, unsupported conclusions and missing verification. A generic quality checklist is therefore closer to this control than to the successful full-guidance condition, although a different checklist's effect is not measured. The latter condition also supplies domain-specific failure patterns, workflows, executable-action recipes and triggered checks. ^[raw/papers/2609.24974v1.md]
+
 Reviewer capability and overhead limit the method. On USPTO, Qwen3.6-35B-A3B playing both roles scores 36.0% with guided review versus 48.0% with the evolved code harness; unguided review also falls below its minimal baseline. The reported mean USPTO runtime rises from 100.1 to 237.2 seconds with guided review. These are author-run measurements, not independently reproduced results. ^[raw/papers/2609.24974v1.md]
+
+The weakest model's guided result still exceeds its 16.0% minimal baseline; it loses to the 48.0% enforced-harness baseline, not to every no-review condition. Because the capability experiments change the student and reviewer together, they are not a controlled test of a cheaper reviewer supervising a fixed stronger student. ^[raw/papers/2609.24974v1.md]
 
 ## Boundaries and open questions
 
