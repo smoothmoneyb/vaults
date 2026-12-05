@@ -182,3 +182,9 @@ sources: []
 - Verified the exact installed copy with Node syntax checking and two passing automated tests. Real Chromium checks covered original-font loading, light/dark modes at widths 320/800/1200, no overflow, untouched prompt and unrelated logo, composer typing, new drafts, zero HTTP requests and pixel-identical rollback. Independent review passed with no security concerns or logic errors.
 - Final on-screen verification and live plugin enabled-state readback remain pending: approval to inspect Desktop UI elements timed out. Do not treat installed files or passing fixture tests as proof that the running app is displaying the replacement.
 - Updated `entities/my-second-brain-architecture.md` and its Mermaid diagram with the installed plugin, rollback path and verification limit; corrected the recorded Hermes version to the locally verified v0.23.6. Updated the `index.md` description. No paper sources or skills changed.
+
+## [2026-12-04] update | Brian confirmed the classic logo works
+
+- Brian confirmed the restored logo appears in the running Desktop app after turning Intro Splash back on in Settings. This closes the pending live-rendering check through user confirmation, not an automated UI readback.
+- Updated `entities/my-second-brain-architecture.md` (diagram and text) and `index.md` to replace the pending status with Brian's confirmation. Clarified that the current plugin renders embedded font-based text rather than loading a separate image.
+- No plugin code, settings or skills were changed in this follow-up.

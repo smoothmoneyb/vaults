@@ -24,7 +24,7 @@ flowchart LR
     subgraph laptop["Windows laptop · Hermes account"]
         gw["Hermes gateway<br/>starts at login"]
         agent["Hermes Agent v0.23.6<br/>main: GPT-6.1 Sol<br/>fallback: Kimi K3.1"]
-        logo["Desktop appearance<br/>Classic Hermes Logo v1.0.0<br/>installed · live check pending"]
+        logo["Desktop appearance<br/>Classic Hermes Logo v1.0.0<br/>working · Brian confirmed"]
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
         skills["Skills<br/>llm-wiki · paper-intake v1.3.0 · built-ins<br/>papers: cited BibTeX · same-PDF reuse"]
         jobs["Scheduled jobs<br/>Heartbeat 9 AM · Backup 11 PM"]
@@ -87,10 +87,12 @@ the stylesheet is removed on disable. **Settings → Appearance → General → 
 must be on for either logo to appear. The installed copy passed both automated tests,
 including real Chromium checks in light/dark modes at three widths, offline operation,
 composer typing, new drafts and pixel-identical rollback; an independent review found
-no security concerns or logic errors. Final verification in the running Desktop app is
-**pending**: approval to inspect its UI timed out. The plugin is set to enable by default,
-but its live enabled/rendering state has not been read back. Its folder includes the
-source, README and repeatable tests. ^[Brian, 2026-12-04]
+no security concerns or logic errors. **Brian confirmed it works in the running Desktop
+app** after turning Intro Splash back on in Settings; the earlier automated on-screen
+check had been blocked by an approval timeout. This is user-confirmed live verification,
+not an automated UI readback. Its folder includes the source, README and repeatable
+tests. The current logo is font-rendered text embedded in the plugin, not a separate
+replaceable image file. ^[Brian, 2026-12-04]
 
 ## Models
 
