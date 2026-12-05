@@ -203,3 +203,9 @@ sources: []
 - Verified the persisted job in `C:\Users\Hermes\AppData\Local\hermes\cron\jobs.json`: `deliver: discord,inbox`, file toolset only, no script, no model pin, no response wrapper. Checked the live Discord home channel is `Hermes / #reports` (`1574684269547225099`); the second target is the Desktop/Web sidebar Inbox, not Discord's `#inbox`.
 - Triggered one extra manual run through `cronjob_manage`; dispatch returned background handle `deleg_beae15ed`. Dispatch is not confirmation of successful completion or delivery; its result will be reported separately.
 - Updated `entities/my-second-brain-architecture.md` (diagram and scheduled-job/model text), `index.md`, and this log. No pending skill or memory item was approved, rejected or changed by this setup work.
+
+## [2026-12-05] update | Approval digest test completed and delivery confirmed
+
+- Manual run `606fd16ce07b` completed successfully. Read back its output at `C:\Users\Hermes\AppData\Local\hermes\cron\output\606fd16ce07b\2026-12-05_02-30-11.md`: "Nothing is waiting in either the skill or memory approval queue." Independently read both pending directories and confirmed each contains zero entries.
+- Read back the job's `last_status: ok`, null delivery error/unverified fields, unchanged `discord,inbox` targets and next run of 2026-12-06 at 11 AM Eastern. Its canonical completion `5fef708023624566b393675bea133a06` is recorded as `delivered` with no error in `cron\deliveries.db`; this verifies the scheduler's delivery receipt, not a separate visual check of Discord or Desktop.
+- Updated this log only. No approval-queue item was changed.
