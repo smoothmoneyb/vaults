@@ -247,6 +247,254 @@ def _merge(path, src, seen, warnings, depth=0):
     return "\n".join(out)
 
 
+
+def _bibtex_blocks(text, filename, warnings):
+    """Read balanced BibTeX blocks, retaining each block's exact source text."""
+    blocks, pos = [], 0
+    header = re.compile(r"@([A-Za-z]+)\s*([({])")
+    while pos < len(text):
+        if text[pos] == "%":
+            end = text.find("\n", pos)
+            pos = len(text) if end < 0 else end + 1
+            continue
+        match = header.match(text, pos)
+        if not match:
+            pos += 1
+            continue
+        start, body_start = pos, match.end()
+        closing = "}" if match.group(2) == "{" else ")"
+        braces, quoted = 0, False
+        pos = body_start
+        while pos < len(text):
+            char = text[pos]
+            if char == "\\":
+                pos += 2
+                continue
+            if char == '"' and braces == 0:
+                quoted = not quoted
+            elif char == "{":
+                braces += 1
+            elif char == "}" and braces:
+                braces -= 1
+            elif char == closing and not braces and not quoted:
+                break
+            pos += 1
+        if pos >= len(text):
+            warnings.append(f"unterminated BibTeX block in {filename}")
+            break
+        payload = text[body_start:pos]
+        blocks.append((match.group(1).lower(), payload.split(",", 1)[0].strip(),
+                       text[start:pos + 1], payload))
+        pos += 1
+    return blocks
+
+
+
+def _tex_group(text, pos):
+    """Read a braced/optional argument without splitting nested groups."""
+    if pos >= len(text) or text[pos] not in "{[":
+        return None, pos
+    opening = text[pos]
+    closing = "}" if opening == "{" else "]"
+    start = pos + 1
+    braces, brackets = 0, 0
+    pos = start
+    while pos < len(text):
+        char = text[pos]
+        if char == "\\":
+            pos += 2
+            continue
+        if char == "{":
+            braces += 1
+        elif char == "}" and braces:
+            braces -= 1
+        elif opening == "[" and char == "[" and not braces:
+            brackets += 1
+        elif char == closing and not braces:
+            if brackets:
+                brackets -= 1
+            else:
+                return text[start:pos], pos + 1
+        pos += 1
+    return None, pos
+
+
+
+def _tex_live(text):
+    """Ignore comments and literal code when finding bibliography commands."""
+    live, pos = [], 0
+    token = re.compile(r"%|\\([A-Za-z]+|.)", re.S)
+    literal_envs = {"verbatim", "verbatim*", "Verbatim", "BVerbatim", "LVerbatim", "lstlisting", "minted", "comment"}
+    while match := token.search(text, pos):
+        live.append(text[pos:match.start()])
+        if match.group() == "%":
+            end = text.find("\n", match.end())
+            pos = len(text) if end < 0 else end
+            continue
+        end = match.end()
+        if match.group(1) == "begin":
+            argument_pos = end
+            while argument_pos < len(text) and text[argument_pos].isspace():
+                argument_pos += 1
+            environment, body_start = _tex_group(text, argument_pos)
+            if environment in literal_envs:
+                closing = "\\end{" + environment + "}"
+                literal_end = text.find(closing, body_start)
+                if literal_end >= 0:
+                    pos = literal_end + len(closing)
+                    continue
+        elif match.group(1) == "verb":
+            delimiter_pos = end + (text[end:end + 1] == "*")
+            if delimiter_pos < len(text) and not (text[delimiter_pos].isalpha() or text[delimiter_pos].isspace()):
+                literal_end = text.find(text[delimiter_pos], delimiter_pos + 1)
+                if literal_end >= 0:
+                    pos = literal_end + 1
+                    continue
+        live.append(match.group())
+        pos = end
+    live.append(text[pos:])
+    return "".join(live)
+
+
+def _citation_keys(live):
+    keys, include_all = set(), False
+    commands = re.compile(r"cite[A-Za-z]*|(?:text|paren|auto)cite|nocite", re.I)
+    for match in re.finditer(r"\\([A-Za-z]+|.)", live, re.S):
+        command = match.group(1)
+        if not commands.fullmatch(command) or command.lower() in ("citetext", "citestyle", "citereset"):
+            continue
+        pos = match.end()
+        if pos < len(live) and live[pos] == "*":
+            pos += 1
+        while True:
+            while pos < len(live) and live[pos].isspace():
+                pos += 1
+            if pos >= len(live) or live[pos] != "[":
+                break
+            argument, pos = _tex_group(live, pos)
+            if argument is None:
+                break
+        argument, _ = _tex_group(live, pos)
+        if argument is not None:
+            values = {key.strip() for key in argument.split(",") if key.strip()}
+            if command.lower() == "nocite" and "*" in values:
+                include_all = True
+                values.discard("*")
+            keys.update(values)
+    return keys, include_all
+
+
+
+def _bib_value_names(text):
+    """Find string macros in values, not field names or quoted/braced literals."""
+    names, pos = set(), 0
+    identifier = re.compile(r"[A-Za-z][A-Za-z0-9_:./-]*")
+    while pos < len(text):
+        char = text[pos]
+        if char == "%":
+            end = text.find("\n", pos)
+            pos = len(text) if end < 0 else end + 1
+        elif char == "{":
+            _, pos = _tex_group(text, pos)
+        elif char == '"':
+            pos += 1
+            while pos < len(text):
+                if text[pos] == "\\":
+                    pos += 2
+                elif text[pos] == "{":
+                    _, pos = _tex_group(text, pos)
+                elif text[pos] == '"':
+                    pos += 1
+                    break
+                else:
+                    pos += 1
+        else:
+            match = identifier.match(text, pos)
+            if not match:
+                pos += 1
+                continue
+            pos = match.end()
+            rest = text[pos:].lstrip()
+            if not rest.startswith("="):
+                names.add(match.group().lower())
+    return names
+
+
+def _bibtex_fallback(merged, src, main, warnings):
+    """Return cited BibTeX entries when no compiled bibliography is available."""
+    live = _tex_live(merged)
+    cited, include_all = _citation_keys(live)
+    names, has_bibliography = [], False
+    for match in re.finditer(r"\\([A-Za-z]+|.)", live, re.S):
+        command = match.group(1)
+        if command == "printbibliography":
+            has_bibliography = True
+        elif command == "bibliography":
+            pos = match.end()
+            while pos < len(live) and live[pos].isspace():
+                pos += 1
+            if live[pos:pos + 1] != "{":
+                continue
+            argument, _ = _tex_group(live, pos)
+            if argument is not None:
+                has_bibliography = True
+                names.extend(name.strip() for name in argument.split(",") if name.strip())
+    if not cited and not include_all and not has_bibliography:
+        return "", None
+    files, root = [], src.resolve()
+    if names:
+        for name in dict.fromkeys(names):
+            name = name if name.lower().endswith(".bib") else name + ".bib"
+            candidates = [(base / name).resolve() for base in (main.parent, src)]
+            found = next((p for p in candidates if root in p.parents and p.is_file()), None)
+            if found is None:
+                warnings.append(f"bibliography file not found inside source archive: {name}")
+            elif found not in files:
+                files.append(found)
+    else:
+        available = sorted(src.rglob("*.bib"))
+        if len(available) == 1:
+            files = available
+        else:
+            warnings.append("no .bbl and no unambiguous .bib file in the source archive")
+    databases, definitions, needed = [], {}, set()
+    for path in files:
+        rel = path.relative_to(root).as_posix()
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError) as exc:
+            warnings.append(f"could not read bibliography file {rel}: {exc}")
+            continue
+        blocks = _bibtex_blocks(text, rel, warnings)
+        entries = [b for b in blocks if b[0] not in ("string", "preamble", "comment")]
+        selected = [b for b in entries if include_all or b[1] in cited]
+        databases.append((rel, blocks, entries, selected))
+        for block in blocks:
+            if block[0] == "string":
+                name, _, value = block[3].partition("=")
+                definitions.setdefault(name.strip().lower(), []).append(value)
+        for block in selected:
+            needed.update(_bib_value_names(block[3].partition(",")[2]))
+    pending = list(needed)
+    while pending:
+        name = pending.pop()
+        for value in definitions.get(name, []):
+            dependencies = _bib_value_names(value) - needed
+            needed.update(dependencies)
+            pending.extend(dependencies)
+    available_keys = {block[1] for _, _, entries, _ in databases for block in entries}
+    for key in sorted(cited - available_keys):
+        warnings.append(f"cited bibliography key not found: {key}")
+    kept, labels = [], []
+    for rel, blocks, entries, selected in databases:
+        for block in blocks:
+            is_string = block[0] == "string" and block[3].partition("=")[0].strip().lower() in needed
+            if block in selected or is_string:
+                kept.append(block[2])
+        labels.append(f"{rel} ({len(selected)} of {len(entries)} entries, cited only)")
+    return "\n\n".join(kept), "; ".join(labels) or None
+
+
 def tex(a):
     if a.arxiv_id and not ARXIV_RE.match(a.arxiv_id):
         fail("give the arXiv ID with its version, e.g. 2609.24974v1")
@@ -288,15 +536,17 @@ def tex(a):
     warnings = []
     merged = _merge(main, src, {main.resolve()}, warnings)
 
+    bibtex, bibliography = "", None
     bbl = main.with_suffix(".bbl")
     if not bbl.is_file():
         bbls = list(src.rglob("*.bbl"))
         bbl = bbls[0] if len(bbls) == 1 else None
     if bbl is not None and BIB_RE.search(merged):
+        bibliography = bbl.name
         bib_text = bbl.read_text(encoding="utf-8", errors="replace")
         merged = BIB_RE.sub(lambda _m: f"% ---- bibliography from {bbl.name} ----\n" + bib_text, merged, count=1)
-    elif BIB_RE.search(merged):
-        warnings.append("no .bbl file: references are cited but not included")
+    elif bbl is None:
+        bibtex, bibliography = _bibtex_fallback(merged, src, main, warnings)
 
     # Figures: copy into NAME-assets; render PDF figures to PNG so Obsidian and vision can show them.
     assets = stage / f"{a.name}-assets"
@@ -339,6 +589,9 @@ def tex(a):
              + (f", bibliography from `{bbl.name}`" if bbl is not None else "") + ". "
              "Custom commands are defined near the top. Figures are listed at the end.", "",
              fence + "latex", merged.strip("\n"), fence, ""]
+    if bibtex:
+        bib_fence = "`" * max(4, max((len(r) for r in re.findall(r"`+", bibtex)), default=0) + 1)
+        lines += ["## References (BibTeX, cited entries only)", "", bib_fence + "bibtex", bibtex, bib_fence, ""]
     if figs:
         lines += ["## Figures", ""] + [f"- `{g}`: ![{Path(g).name}]({link})" for g, link in figs] + [""]
     md_text = "\n".join(lines)
@@ -352,7 +605,7 @@ def tex(a):
     (stage / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     report = {"ok": True, "staging": str(stage), "working_copy": str(stage / f"{a.name}.md"),
               "archive": kind, "main_file": main.relative_to(src).as_posix(), "version_check": version_check,
-              "bibliography": bbl.name if bbl is not None else None, "chars": len(merged),
+              "bibliography": bibliography, "chars": len(merged),
               "figures": len(figs), "figures_missing": missing_figs, "warnings": warnings,
               "note": "No lean fix needed for TeX. Skim the warnings, then finalize."}
     (stage / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
@@ -442,10 +695,11 @@ def finalize(a):
     dest_md = papers / f"{a.name}.md"
     dest_assets = papers / f"{a.name}-assets"
     dest_pdf = papers / f"{a.name}.pdf"
-    for p in (dest_md, dest_assets, dest_pdf):
-        if p.exists():
-            fail(f"already exists, raw sources are never overwritten: {p}")
     src_pdf = Path(meta["pdf"])
+    same_pdf = dest_pdf.is_file() and src_pdf.is_file() and dest_pdf.samefile(src_pdf)
+    for p in (dest_md, dest_assets, dest_pdf):
+        if p.exists() and not (p == dest_pdf and same_pdf):
+            fail(f"already exists, raw sources are never overwritten: {p}")
     if not src_pdf.is_file():
         fail(f"original PDF has moved or gone: {src_pdf}")
 
@@ -472,14 +726,14 @@ def finalize(a):
 
     if (stage / f"{a.name}-assets").is_dir():
         shutil.copytree(stage / f"{a.name}-assets", dest_assets)
-    if a.move_pdf:
+    if a.move_pdf and not same_pdf:
         shutil.move(str(src_pdf), str(dest_pdf))
-    else:
+    elif not same_pdf:
         shutil.copy2(src_pdf, dest_pdf)
 
     out({"ok": True, "markdown": str(dest_md), "pdf": str(dest_pdf),
          "assets": str(dest_assets) if dest_assets.exists() else None,
-         "pdf_moved": bool(a.move_pdf), **summary,
+         "pdf_moved": bool(a.move_pdf and not same_pdf), **summary,
          "staging_left_in_place": str(stage)})
 
 

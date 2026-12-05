@@ -1,7 +1,7 @@
 ---
 name: paper-intake
 description: "Bring a research paper (a PDF file or an arXiv link) into a vault's raw/papers folder as one clean source file: the arXiv TeX source when there is one, otherwise PyMuPDF4LLM plus the lean fix for tables, equations and symbols. Use this, not the pdf skill or web_extract, for any paper headed into a vault."
-version: 1.2.0
+version: 1.3.0
 author: Brian (written with Claude, 2026-12-02)
 platforms: [windows]
 metadata:
@@ -37,10 +37,26 @@ This skill converts; it never ingests. Ingesting happens only when Brian asks.
 
 1. **Pick the vault and a name.** arXiv paper: its ID with version (`2609.24974v1`).
    Anything else: lowercase with hyphens, `firstauthor-year-short-title`.
-2. **Check `raw/papers/`** for the same name or arXiv ID. If it's there, stop and tell Brian.
+2. **Check `raw/papers/`** for the same name or arXiv ID. If it's there, stop and tell Brian
+   unless he explicitly requested a re-conversion. For a requested re-conversion, follow
+   `references/reconversion.md`: preserve the first attempt before clearing its output paths.
 3. **arXiv paper:** find the ID and version (from the link, the file name, or the stamp on
    the PDF's first page). Go to Step 1a.
 4. **Run each step below as one command**, so Brian gets one approval prompt, not ten.
+
+**When maintaining this skill:** match verification to the requested change. If Brian
+asks for a few-line fix and a real-paper demonstration, keep that scope: use a focused
+execution of the requested path rather than introducing a helper-agent pipeline or a
+new test framework. Broader parser changes can use the existing regression checks.
+When a preview is requested, prepare and test in scratch, show the exact diff, and
+wait for approval before changing installed files.
+
+**Check approval status before claiming a skill edit is saved.** If `skill_manage`
+returns `staged: true`, give Brian `/skills approve <pending-id>` immediately and
+wait for the explicit approval action. Another natural-language yes does not apply
+that queued edit. Do not approve your own proposal, disable the gate, or repeatedly
+submit the same pending change. Report installed code and pending documentation
+separately, so a partly applied update is never described as complete.
 
 The converter's Python, built and reused by Hermes (PowerShell):
 
@@ -70,6 +86,29 @@ listed at the end. Custom commands stay defined near the top: look them up there
 
 There's no version stamp to check outside arXiv, so make sure yourself that the source and
 the PDF are the same version.
+
+**Bibliography fallback is automatic in the `tex` step.** A compiled `.bbl` is still
+preferred. If there is none, read the `.bib` file(s) named by `\bibliography{...}`;
+if no databases are named, use the archive's only `.bib`. Never guess between
+multiple unnamed databases or substitute an unrelated file for a missing named one.
+
+Collect citation keys from the merged TeX, including `\cite` variants (`\citet`,
+`\citep`, `\citeauthor`, `\citeyear`, `\citealp`, `\Citet`, `\textcite`,
+`\parencite`, `\autocite`, `\nocite`), starred forms, optional `[...]` arguments
+and comma-separated keys. Ignore comments and literal verbatim/listing examples.
+`\nocite{*}` selects every reference entry in the selected databases.
+
+Copy only selected entries verbatim, in database/file order, plus the `@string`
+definitions they use (including indirect dependencies). Put them after the LaTeX
+block under `## References (BibTeX, cited entries only)`, in a `bibtex` code fence
+longer than any backtick run inside. Write the same complete output to `native.md`
+and the working copy, so the fallback needs no manual edits or `--accept`.
+
+`report.json` records the file and count, for example
+`main.bib (59 of 148 entries, cited only)`. Check its warnings for missing cited
+keys, unreadable/missing databases, ambiguous unnamed databases or malformed blocks;
+never invent missing references. This extracts source; it does not run TeX or expand
+custom citation macros.
 
 No lean fix is needed. Skim `report.json` (warnings, missing figures), then go to Step 3.
 If arXiv has no TeX source for the paper, it says so: use Step 1b with the PDF instead.
@@ -119,8 +158,10 @@ This compares the working copy with `native.md`: prose words outside tables and
 equations must be unchanged, and each table must keep the same numbers. Then it writes
 `raw/papers/<name>.md` with the raw-source frontmatter (`source_url`, `ingested`,
 `sha256`, `converted_with`, `arxiv`, `source_pdf`), copies the images, and puts the PDF
-beside it. It refuses to overwrite anything. Use `--move-pdf` when the PDF came from the
-inbox, so it moves instead of being copied.
+beside it. It refuses existing Markdown and asset destinations, and refuses an existing
+PDF unless it is the exact same source file. For that same-file case it skips the PDF
+transfer entirely, leaving the PDF untouched. Use `--move-pdf` when the PDF came from
+the inbox; omit it when the PDF is already in `raw/papers/`.
 
 If it lists differences (exit code 2), check each against the PDF. Fix real mistakes in
 the working copy. If every remaining difference is a correct fix (a joined word, an
@@ -143,6 +184,10 @@ Commit, following the top-level rules. The staging folder stays until Brian clea
 A few lines: where it went, what you fixed, anything you left and why, and anything that
 looks wrong but you couldn't check. Don't ingest unless Brian asked.
 
+For a bibliography-only re-conversion, explicitly report the included/missing reference
+counts and whether the LaTeX block is byte-for-byte identical to the archived first
+attempt; a successful `finalize` alone does not establish those two checks.
+
 ## Scanned PDFs
 
 Scanned PDFs (no real text layer) are rare and slow. Stop and tell Brian first; go ahead
@@ -152,6 +197,19 @@ sandbox), the settings for HTML tables, and how accurate mode runs on this lapto
 Warn him before any large model download. Do the lean fix and the final placement by
 hand under the same rules: `converted_with: marker` in the frontmatter, the PDF beside
 the Markdown, a log entry and a short report.
+
+## When modifying the converter
+
+Run the offline bibliography regression tests with the converter's Python:
+
+```powershell
+& $PY "$env:LOCALAPPDATA\hermes\skills\research\paper-intake\scripts\test_paper_intake_bib.py"
+```
+
+They use generated PDFs/source archives in Hermes's scratch folder, make no network
+calls, and cover cited-only selection, citation variants, string dependencies,
+missing keys, safe paths, verbatim entries, safe fences and finalization without
+`--accept`. These are development checks, not an extra step for every conversion.
 
 ## Not yet
 
