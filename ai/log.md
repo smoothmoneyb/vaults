@@ -175,3 +175,10 @@ sources: []
 - Verified the live default-profile `paper-intake/SKILL.md` now declares v1.3.0 and contains the approved automatic cited-only BibTeX fallback instructions. The previously pending documentation update has applied.
 - Updated `entities/my-second-brain-architecture.md` (diagram and text) to show v1.3.0 and remove the obsolete approval-pending status. No converter code or paper source changed in this confirmation step.
 - Brian reported that approval failed in Discord and its mirrored Desktop chat but succeeded from a new thread. The cause has not been investigated; this records his observation, not a general limitation.
+
+## [2026-12-04] update | Classic Hermes Logo plugin installed; live verification pending
+
+- At Brian's request, installed `Classic Hermes Logo v1.0.0` under the default Hermes home's `desktop-plugins/classic-hermes-logo/`, outside the vault and outside the upstream Hermes checkout. Its source embeds the original Collapse Bold font and adds only a splash-scoped stylesheet with cleanup on disable; no core application or configuration files were edited.
+- Verified the exact installed copy with Node syntax checking and two passing automated tests. Real Chromium checks covered original-font loading, light/dark modes at widths 320/800/1200, no overflow, untouched prompt and unrelated logo, composer typing, new drafts, zero HTTP requests and pixel-identical rollback. Independent review passed with no security concerns or logic errors.
+- Final on-screen verification and live plugin enabled-state readback remain pending: approval to inspect Desktop UI elements timed out. Do not treat installed files or passing fixture tests as proof that the running app is displaying the replacement.
+- Updated `entities/my-second-brain-architecture.md` and its Mermaid diagram with the installed plugin, rollback path and verification limit; corrected the recorded Hermes version to the locally verified v0.23.6. Updated the `index.md` description. No paper sources or skills changed.

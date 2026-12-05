@@ -23,7 +23,8 @@ flowchart LR
     ts["Tailscale<br/>private https address"]
     subgraph laptop["Windows laptop · Hermes account"]
         gw["Hermes gateway<br/>starts at login"]
-        agent["Hermes Agent v0.23.2<br/>main: GPT-6.1 Sol<br/>fallback: Kimi K3.1"]
+        agent["Hermes Agent v0.23.6<br/>main: GPT-6.1 Sol<br/>fallback: Kimi K3.1"]
+        logo["Desktop appearance<br/>Classic Hermes Logo v1.0.0<br/>installed · live check pending"]
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
         skills["Skills<br/>llm-wiki · paper-intake v1.3.0 · built-ins<br/>papers: cited BibTeX · same-PDF reuse"]
         jobs["Scheduled jobs<br/>Heartbeat 9 AM · Backup 11 PM"]
@@ -33,6 +34,7 @@ flowchart LR
     phone --> discord --> gw
     phone --> ts --> gw
     pc --> gw
+    pc --> logo
     gw --> agent
     agent --> rules
     agent --> skills
@@ -44,12 +46,13 @@ flowchart LR
 
 ## In short
 
-Brian's second brain runs on Hermes Agent v0.23.2 from Nous Research, in its own Windows
+Brian's second brain runs on Hermes Agent v0.23.6 from Nous Research, in its own Windows
 account ("Hermes") on his laptop. A gateway process starts when that account logs in and
 connects Hermes to Discord. Brian also works through the Desktop app and the Webapp (the
 Desktop workspace in a browser, reachable from anywhere over Tailscale). Knowledge lives in
 `C:\vaults`: one folder, one git repository backed up to GitHub every night, and one
-Obsidian vault. ^[_config-backup/config.yaml]
+Obsidian vault. The installed source checkout and Desktop reported v0.23.6 on
+2026-12-04, after Brian's upgrade. ^[_config-backup/config.yaml] ^[Brian, 2026-12-04]
 
 ## Ways in
 
@@ -69,6 +72,25 @@ Obsidian vault. ^[_config-backup/config.yaml]
   `https://computer.tail989ef5.ts.net` with Tailscale Serve (free Personal plan, runs
   unattended). It needs a username and password; approvals work there, phone included.
   ^[_config-backup/config.yaml]
+
+### Desktop appearance
+
+**Classic Hermes Logo v1.0.0** was installed on 2026-12-04 in
+`C:\Users\Hermes\AppData\Local\hermes\desktop-plugins\classic-hermes-logo\` at Brian's
+request. It replaces only the normal new-chat wing with the original **HERMES AGENT**
+lettering, using the original Collapse Bold font embedded locally. It adds one scoped
+stylesheet, makes no network or gateway calls, and leaves Hermes source code, settings,
+chat content and React-owned markup unchanged. ^[Brian, 2026-12-04]
+
+Disable it under **Capabilities → Plugins → Classic Hermes Logo** to restore the wing;
+the stylesheet is removed on disable. **Settings → Appearance → General → Intro Splash**
+must be on for either logo to appear. The installed copy passed both automated tests,
+including real Chromium checks in light/dark modes at three widths, offline operation,
+composer typing, new drafts and pixel-identical rollback; an independent review found
+no security concerns or logic errors. Final verification in the running Desktop app is
+**pending**: approval to inspect its UI timed out. The plugin is set to enable by default,
+but its live enabled/rendering state has not been read back. Its folder includes the
+source, README and repeatable tests. ^[Brian, 2026-12-04]
 
 ## Models
 
