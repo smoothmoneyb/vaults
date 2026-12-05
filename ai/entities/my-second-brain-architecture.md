@@ -1,7 +1,7 @@
 ---
 title: My second brain (architecture)
 created: 2026-12-03
-updated: 2026-12-04
+updated: 2026-12-05
 type: entity
 tags: [setup, agent]
 sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, AGENTS.md, .gitignore]
@@ -28,7 +28,8 @@ flowchart LR
         logoAssets["Private plugin image folder<br/>logo.png optional<br/>classic PNG copies saved"]
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
         skills["Skills<br/>llm-wiki · paper-intake v1.3.0 · built-ins<br/>papers: cited BibTeX · same-PDF reuse"]
-        jobs["Scheduled jobs<br/>Heartbeat 9 AM · Backup 11 PM"]
+        jobs["Scheduled jobs<br/>Heartbeat 9 AM · Backup 11 PM<br/>Approval queue digest Sun 11 AM Eastern"]
+        desktopInbox["Desktop/Web Inbox<br/>approval digest results · not Discord #inbox"]
         vaults[("C:/vaults<br/>inbox · ai · more planned")]
     end
     gh[("GitHub<br/>smoothmoneyb/vaults, private")]
@@ -42,6 +43,7 @@ flowchart LR
     agent --> skills
     agent --> vaults
     jobs --> discord
+    jobs -- approval digest --> desktopInbox
     jobs --> vaults
     vaults -- nightly push --> gh
 ```
@@ -113,8 +115,9 @@ contains the tests, instructions and a hash-verified v1.0.0 backup. ^[Brian, 202
   Kimi K3.1; vision, compression, the curator and voice chat run on Sol.
   ^[_config-backup/config.yaml]
 - **Scheduled jobs** use their own pinned model if they have one, else the main model.
-  A pinned job gets no fallback. Both current jobs are scripts with no model.
-  ^[_config-backup/cron-jobs.json]
+  A pinned job gets no fallback. Heartbeat and Nightly backup are scripts with no model;
+  Approval queue digest is agent-backed with no per-job model pin.
+  ^[_config-backup/cron-jobs.json] ^[Brian, 2026-12-05]
 
 ## Rule files
 
@@ -169,6 +172,17 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
   secrets), writes `cron-jobs.json` and `pdf-list.md`, then commits and pushes if anything
   changed. It posts to `#reports` after a push or a failure and stays quiet otherwise.
   ^[_config-backup/scripts/vault-backup.py]
+- **Approval queue digest** (`606fd16ce07b`): Sundays at 11 AM in `America/New_York`,
+  first scheduled for 2026-12-06. Delivers to Discord's home channel `#reports` and the
+  Desktop/Web sidebar Inbox (`deliver: discord,inbox`), never Discord's `#inbox`.
+  Brian's prompt is stored verbatim: use `read_file` only to inspect every file under
+  `C:\Users\Hermes\AppData\Local\hermes\pending\skills` and `pending\memory`; report
+  each item's ID, affected skill or memory, chat versus after-chat self-review origin,
+  proposed change and rationale in complete plain-English sentences, then recommend
+  approve or reject with a one-line reason. Flag built-in skill edits because they
+  stop receiving Nous's updates. Report only: never apply an approval, rejection or
+  edit; if empty, report that in one line. Only the file toolset is enabled (no
+  terminal), no response wrapper, no model pin. ^[Brian, 2026-12-05]
 - **Missed runs** (laptop asleep) run once when it wakes. ^[_config-backup/config.yaml]
 
 ## Backups

@@ -196,3 +196,10 @@ sources: []
 - Preserved the original plugin byte-for-byte at `desktop-plugins/classic-hermes-logo/backup/plugin-v1.0.0.js` under the Hermes home; SHA-256 `4cb64dc2febd33a1d6ca708e0a0f64d655f45d6d88f87def4dd06a6e244575bf`.
 - PASS: four tests plus Node syntax checking on the installed copy. Tests exercised the real upstream `createPluginFiles` implementation against actual files, including the deployed asset location, classic pixel parity with v1.0.0, wide/square/tall PNGs, light/dark and narrow/wide layouts, missing/corrupt/non-PNG/oversized fallbacks, disposal after late reads, preserved prompt/composer and zero HTTP requests. No new live Desktop UI readback was performed.
 - Updated the plugin README and added repeatable image tests and an export script outside the vault. Updated `entities/my-second-brain-architecture.md` (diagram and text) and `index.md` with the image folder, default, restore instructions and verification boundary. No Hermes core files, configuration or skills changed.
+
+## [2026-12-05] update | Weekly approval queue digest scheduled
+
+- Created default-profile job `Approval queue digest` (`606fd16ce07b`) with Brian's exact prompt, `0 11 * * 0`, timezone `America/New_York`, and indefinite recurrence. Its next scheduled run is 2026-12-06 at 11 AM Eastern.
+- Verified the persisted job in `C:\Users\Hermes\AppData\Local\hermes\cron\jobs.json`: `deliver: discord,inbox`, file toolset only, no script, no model pin, no response wrapper. Checked the live Discord home channel is `Hermes / #reports` (`1574684269547225099`); the second target is the Desktop/Web sidebar Inbox, not Discord's `#inbox`.
+- Triggered one extra manual run through `cronjob_manage`; dispatch returned background handle `deleg_beae15ed`. Dispatch is not confirmation of successful completion or delivery; its result will be reported separately.
+- Updated `entities/my-second-brain-architecture.md` (diagram and scheduled-job/model text), `index.md`, and this log. No pending skill or memory item was approved, rejected or changed by this setup work.
