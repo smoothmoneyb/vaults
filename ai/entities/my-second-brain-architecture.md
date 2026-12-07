@@ -1,7 +1,7 @@
 ---
 title: My second brain (architecture)
 created: 2026-12-03
-updated: 2026-12-05
+updated: 2026-12-07
 type: entity
 tags: [setup, agent]
 sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, AGENTS.md, .gitignore]
@@ -29,6 +29,8 @@ flowchart LR
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
         skills["Skills<br/>llm-wiki · paper-intake v1.3.0 · built-ins<br/>papers: cited BibTeX · same-PDF reuse"]
         jobs["Scheduled jobs<br/>Heartbeat 9 AM · Backup 11 PM<br/>Approval queue digest Sun 11 AM Eastern"]
+        pending["Pending skill edits and memory notes<br/>manual approval only"]
+        reviewScript["pending_review.py<br/>read-only approval digest pre-run"]
         desktopInbox["Desktop/Web Inbox<br/>approval digest results · not Discord #inbox"]
         vaults[("C:/vaults<br/>inbox · ai · more planned")]
     end
@@ -42,6 +44,9 @@ flowchart LR
     agent --> rules
     agent --> skills
     agent --> vaults
+    jobs -- digest pre-run --> reviewScript
+    pending --> reviewScript
+    reviewScript -- Script Output --> agent
     jobs --> discord
     jobs -- approval digest --> desktopInbox
     jobs --> vaults
@@ -173,16 +178,20 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
   changed. It posts to `#reports` after a push or a failure and stays quiet otherwise.
   ^[_config-backup/scripts/vault-backup.py]
 - **Approval queue digest** (`606fd16ce07b`): Sundays at 11 AM in `America/New_York`,
-  first scheduled for 2026-12-06. Delivers to Discord's home channel `#reports` and the
+  unchanged by the 2026-12-07 edit. Delivers to Discord's home channel `#reports` and the
   Desktop/Web sidebar Inbox (`deliver: discord,inbox`), never Discord's `#inbox`.
-  Brian's prompt is stored verbatim: use `read_file` only to inspect every file under
-  `C:\Users\Hermes\AppData\Local\hermes\pending\skills` and `pending\memory`; report
-  each item's ID, affected skill or memory, chat versus after-chat self-review origin,
-  proposed change and rationale in complete plain-English sentences, then recommend
-  approve or reject with a one-line reason. Flag built-in skill edits because they
-  stop receiving Nous's updates. Report only: never apply an approval, rejection or
-  edit; if empty, report that in one line. Only the file toolset is enabled (no
-  terminal), no response wrapper, no model pin. ^[Brian, 2026-12-05]
+  Pre-run script `scripts\pending_review.py` under the Hermes home reads the pending
+  skill and memory JSON files and unpacks their payloads as Script Output. Brian's
+  replacement prompt is stored verbatim: use that output rather than open the queue
+  files; report each item's ID, target and chat versus after-chat self-review origin;
+  explain its change and rationale in one or two plain-English sentences; compare
+  coverage by SOUL.md, `C:\vaults\AGENTS.md`, and the ai vault's AGENTS.md and SCHEMA.md;
+  then recommend approve or reject with a one-line reason. Flag built-in edits because
+  they stop receiving Nous's updates. Report only; never apply an approval, rejection
+  or edit. Only the file toolset remains enabled (no agent terminal), no response
+  wrapper or model pin; `no_agent: false` keeps the AI review after the script.
+  The script is unchanged: fields above 12,000 characters are cut with an omission
+  notice, despite its "unpacked in full" heading. ^[Brian, 2026-12-07]
 - **Missed runs** (laptop asleep) run once when it wakes. ^[_config-backup/config.yaml]
 
 ## Backups

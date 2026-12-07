@@ -16,7 +16,7 @@ Conventions: [[SCHEMA]]. Recent activity: [[log]].
 
 ## Entities
 
-- [[entities/my-second-brain-architecture]]: how Brian's Hermes second brain is put together; Hermes v0.23.6, classic-logo v1.1.0 and the Sunday approval digest to #reports and the Desktop Inbox.
+- [[entities/my-second-brain-architecture]]: Brian's Hermes second brain; Hermes v0.23.6, classic-logo v1.1.0 and the script-backed Sunday approval digest to #reports and the Desktop Inbox.
 
 ## Concepts
 
