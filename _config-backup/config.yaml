@@ -2394,7 +2394,7 @@ auxiliary:
     provider: openai-codex
     model: gpt-6.1-sol
 approvals:
-  mode: manual
+  mode: smart
 voice:
   voice_chat_mode: chained
 web:

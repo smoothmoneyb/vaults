@@ -34,5 +34,24 @@
     "model": null,
     "provider": null,
     "enabled": true
+  },
+  {
+    "id": "606fd16ce07b",
+    "name": "Approval queue digest",
+    "schedule": {
+      "kind": "cron",
+      "expr": "0 11 * * 0",
+      "display": "0 11 * * 0"
+    },
+    "script": null,
+    "no_agent": false,
+    "prompt": "Use read_file only, no terminal commands. Read every file in C:\\Users\\Hermes\\AppData\\Local\\hermes\\pending\\skills and C:\\Users\\Hermes\\AppData\\Local\\hermes\\pending\\memory. For each waiting item, give its ID, which skill or memory it touches, and whether it came from the after-chat self-review or from a chat. Explain in complete, plain-English sentences what it would change and why. Then recommend approve or reject, with a one-line reason. Flag any edit to a built-in skill, per my SOUL rule. Don't approve, reject or change anything; just report. If nothing is waiting, post one line saying so.",
+    "skills": [],
+    "deliver": "discord,inbox",
+    "workdir": null,
+    "model": null,
+    "provider": null,
+    "enabled": true,
+    "catch_up": true
   }
 ]
