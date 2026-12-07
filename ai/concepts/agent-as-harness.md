@@ -1,7 +1,7 @@
 ---
 title: Agent-as-harness
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-07
 type: concept
 tags: [agent, architecture, evaluation]
 sources: [raw/papers/2609.24974v1.md]
@@ -18,11 +18,11 @@ confidence: medium
 
 The reviewer has a private reference harness adapted from the original tools, middleware, skills, and memory. It sees the student's accepted history and current unexecuted proposal, but cannot privately inspect the student sandbox or hidden task solutions. If it needs evidence, it must put an inspection or verification action into the accepted student response; the resulting observation then becomes visible to the student. ^[raw/papers/2609.24974v1.md]
 
-The intervention policy is to make the smallest coherent correction, not replace the student with an unconstrained problem solver. Only accepted responses and their observations enter the student's trajectory. Rejected proposals and private review exchanges remain outside it. This produces demonstrations usable for [[concepts/harness-distillation]] under the deployment interface. ^[raw/papers/2609.24974v1.md]
+The intervention policy is to make the smallest coherent correction, not replace the student with an unconstrained problem solver. Replacements are budgeted: at most **5, 3 or 1 per trial** in the SpreadsheetBench and AppWorld collection settings, and consistently **5** for USPTO. Every proposal is still reviewed; this cap limits replacements, not review calls. Only accepted responses and their observations enter the student's trajectory. Rejected proposals and private review exchanges remain outside it. This produces demonstrations usable for [[concepts/harness-distillation]] under the deployment interface. ^[raw/papers/2609.24974v1.md]
 
 ## What the study supports
 
-In six training-free benchmark–model settings, the authors report 81.1% average performance with guided review, versus 78.1% with the evolved code harness and 69.2% with review given no evolved guidance. The same underlying model fills both roles in these experiments. The result supports the importance of usable procedural guidance in this setting; it does not show that merely adding another agent reliably helps. See [[summaries/harness-zero-2609-24974v1]] for metrics and exceptions. ^[raw/papers/2609.24974v1.md]
+In six training-free benchmark–model settings, the authors report 81.1% average performance with guided review, versus 78.1% with the evolved code harness and 69.2% with review given no evolved guidance. The code harness was evolved on **Qwen3.5-9B and reused on the frontier models**, rather than separately re-evolved for each. These are **single-run evaluations**, not averages over repeated runs. The same underlying model fills both student and reviewer roles in these experiments. The result supports the importance of usable procedural guidance in this setting; it does not show that merely adding another agent reliably helps. See [[summaries/harness-zero-2609-24974v1]] for metrics and exceptions. ^[raw/papers/2609.24974v1.md]
 
 The minimal no-review baseline is 68.6%. “No evolved guidance” means an empty private reference library, not an absence of review instructions: the common protocol already calls for catching missed requirements, unsupported conclusions and missing verification. A generic quality checklist is therefore closer to this control than to the successful full-guidance condition, although a different checklist's effect is not measured. The latter condition also supplies domain-specific failure patterns, workflows, executable-action recipes and triggered checks. ^[raw/papers/2609.24974v1.md]
 

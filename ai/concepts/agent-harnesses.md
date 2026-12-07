@@ -1,7 +1,7 @@
 ---
 title: Agent harnesses
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-07
 type: concept
 tags: [agent, architecture]
 sources: [raw/papers/2609.24974v1.md]
@@ -20,7 +20,7 @@ The paper's evolved harnesses organize guidance into four components: **tools** 
 
 An external mechanism and a learned habit are not identical. A spreadsheet middleware guard can directly reject an output that overwrote pre-filled cells; a model can instead learn to preserve those cells and run a comparison before finishing. The second behavior can be demonstrated through ordinary tool actions, but a measured tendency to perform it is not the same guarantee as an enforced guard. ^[raw/papers/2609.24974v1.md]
 
-Harness usefulness is model- and task-dependent in the authors' tests. For Qwen3.5-9B, their domain-evolved harness raises the reported three-domain macro-average from 23.3% to 41.7%, while their tested DeepAgents and Claude Code configurations score below the minimal baseline. This is evidence about those configurations, not a general ranking of the frameworks. Full experimental context is in [[summaries/harness-zero-2609-24974v1]]. ^[raw/papers/2609.24974v1.md]
+Harness usefulness is model- and task-dependent in the authors' tests. For Qwen3.5-9B, their domain-evolved harness raises the reported three-domain macro-average from 23.3% to 41.7%, while their tested DeepAgents and Claude Code configurations score below the minimal baseline **on the macro-average**, not in every domain. On SpreadsheetBench, **DeepAgents scores 35.0% versus the minimal baseline's 31.0%, while Claude Code ties at 31.0%** (Table 2). This is evidence about those configurations, not a general ranking of the frameworks. Full experimental context is in [[summaries/harness-zero-2609-24974v1]]. ^[raw/papers/2609.24974v1.md]
 
 The target harness in this study is minimal at the model-facing interface—one Bash `execute` tool—but still relies on a Linux sandbox, files, installed software, and optional single-level subagent delegation. The authors explicitly retain that target harness after training and note that some context-management mechanisms do not translate into ordinary student responses. “Harness distillation” therefore does not mean a model needs no execution infrastructure. ^[raw/papers/2609.24974v1.md]
 

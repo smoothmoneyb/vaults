@@ -1,7 +1,7 @@
 ---
 title: AI Wiki Log
 created: 2026-11-19
-updated: 2026-12-05
+updated: 2026-12-07
 type: meta
 tags: [meta]
 sources: []
@@ -243,3 +243,14 @@ sources: []
 - Updated `concepts/agent-as-harness.md` with the same comparator and generic-versus-domain-guidance distinctions. No new page was needed; existing navigation remains valid.
 - Files changed: the summary, the concept page and this log. No changes to the setup, architecture page, captured idea, rules, skills or immutable sources.
 - Verification passed: five compiled pages still match the index; required fields, wikilinks and concept paragraph provenance resolve; the source Markdown's full-file hash is unchanged; only the three intended paths differ; and `git diff --check` reports no whitespace errors.
+
+## [2026-12-07] update | Harness-Zero review corrections
+
+- Applied Brian's five requested fixes after checking the preserved v1's experimental setup, Tables 1–3, supervision discussion, review-protocol appendix and authors' limitations. No helper agents or outside research were used; no new page was needed.
+- Qualified the 81.1% versus 78.1% comparison in the summary and `concepts/agent-as-harness.md`: the code harness was evolved on Qwen3.5-9B and reused on frontier models, and the reported evaluations are single runs rather than repeated-run means.
+- Added the plain GPT-5.6 Sol teacher control and the authors' student-trajectory explanation to `concepts/harness-distillation.md` and the summary: 52.0% collection success leaves the trained student at its 12.0% base test result, so unavailable-tool calls are not the whole explanation.
+- Corrected `concepts/agent-harnesses.md`: DeepAgents and Claude Code fall below the minimal baseline on the macro-average, not every domain; on SpreadsheetBench DeepAgents scores 35.0% versus 31.0%, while Claude Code ties at 31.0%.
+- Added the scope of the stronger-teacher control to the distillation discussion: the alternative-supervision ablation is USPTO-only; the training-free tests separately use the same model in both roles. Added replacement budgets to the summary and agent-as-harness page: at most 5, 3 or 1 per trial in SpreadsheetBench/AppWorld collection, consistently 5 in USPTO. These cap replacements, not the number of reviewed proposals.
+- Labeled each summary limitation as the authors' limitation, my assessment or my verification limit, with my extra qualifications explicitly separated inside mixed points. Refreshed edited-page dates and the index date; catalog entries and page count are unchanged.
+- Files changed: `summaries/harness-zero-2609-24974v1.md`, `concepts/agent-as-harness.md`, `concepts/harness-distillation.md`, `concepts/agent-harnesses.md`, `index.md`, and `log.md`. No raw sources, setup/architecture pages, captured ideas, rules or skills were changed.
+- Validation passed: all five requested-fix checks; five compiled pages match the index; frontmatter, tags, source paths, wikilinks and concept paragraph provenance are valid; the six protected source files and saved Markdown body checksum are unchanged; only the six intended files differ; and `git diff --check` is clean. The existing architecture-page size warning remains unchanged.
