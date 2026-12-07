@@ -191,7 +191,10 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
   or edit. Only the file toolset remains enabled (no agent terminal), no response
   wrapper or model pin; `no_agent: false` keeps the AI review after the script.
   The script is unchanged: fields above 12,000 characters are cut with an omission
-  notice, despite its "unpacked in full" heading. ^[Brian, 2026-12-07]
+  notice, despite its "unpacked in full" heading. The 2026-12-07 test completed and its
+  scheduler receipt confirmed delivery, but the report could not verify rule-file
+  overlap or built-in ownership: those inputs are not included in Script Output.
+  Adding them is a proposed improvement, not an applied change. ^[Brian, 2026-12-07]
 - **Missed runs** (laptop asleep) run once when it wakes. ^[_config-backup/config.yaml]
 
 ## Backups
