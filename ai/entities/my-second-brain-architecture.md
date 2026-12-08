@@ -1,7 +1,7 @@
 ---
 title: My second brain (architecture)
 created: 2026-12-03
-updated: 2026-12-07
+updated: 2026-12-08
 type: entity
 tags: [setup, agent]
 sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, AGENTS.md, .gitignore]
@@ -28,9 +28,10 @@ flowchart LR
         logoAssets["Private plugin image folder<br/>logo.png optional<br/>classic PNG copies saved"]
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
         skills["Skills<br/>llm-wiki · paper-intake v1.3.0 · built-ins<br/>papers: cited BibTeX · same-PDF reuse"]
-        jobs["Scheduled jobs<br/>Heartbeat 9 AM · Backup 11 PM<br/>Approval queue digest Sun 11 AM Eastern"]
+        jobs["Scheduled jobs<br/>Heartbeat 9 AM · Setup check 10:30 PM · Backup 11 PM<br/>Approval queue digest Sun 11 AM Eastern"]
         pending["Pending skill edits and memory notes<br/>manual approval only"]
         reviewScript["pending_review.py<br/>read-only approval digest pre-run"]
+        setupScript["setup_check.py<br/>compares setup with last completed check"]
         desktopInbox["Desktop/Web Inbox<br/>approval digest results · not Discord #inbox"]
         vaults[("C:/vaults<br/>inbox · ai · more planned")]
     end
@@ -47,6 +48,8 @@ flowchart LR
     jobs -- digest pre-run --> reviewScript
     pending --> reviewScript
     reviewScript -- Script Output --> agent
+    jobs -- setup check pre-run --> setupScript
+    setupScript -- setup changes --> agent
     jobs --> discord
     jobs -- approval digest --> desktopInbox
     jobs --> vaults
@@ -121,8 +124,8 @@ contains the tests, instructions and a hash-verified v1.0.0 backup. ^[Brian, 202
   ^[_config-backup/config.yaml]
 - **Scheduled jobs** use their own pinned model if they have one, else the main model.
   A pinned job gets no fallback. Heartbeat and Nightly backup are scripts with no model;
-  Approval queue digest is agent-backed with no per-job model pin.
-  ^[_config-backup/cron-jobs.json] ^[Brian, 2026-12-05]
+  Approval queue digest and Setup page check are agent-backed with no per-job model pin.
+  ^[_config-backup/cron-jobs.json] ^[Brian, 2026-12-08]
 
 ## Rule files
 
@@ -195,6 +198,13 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
   scheduler receipt confirmed delivery, but the report could not verify rule-file
   overlap or built-in ownership: those inputs are not included in Script Output.
   Adding them is a proposed improvement, not an applied change. ^[Brian, 2026-12-07]
+- **Setup page check:** daily at 10:30 PM Eastern, working folder `C:\vaults\ai`.
+  `setup_check.py` compares settings, jobs, rules, prompts, scripts, skills and plugins
+  with the last completed check. Hermes updates only this page and `ai/log.md`, keeps
+  the diagram in step, and posts a short summary to `#reports`; no page change means
+  no post. An unchanged setup prints no report, but currently still invokes the AI.
+  Agent-backed,
+  llm-wiki skill, file tools only, no model pin. ^[Brian, 2026-12-08]
 - **Missed runs** (laptop asleep) run once when it wakes. ^[_config-backup/config.yaml]
 
 ## Backups

@@ -1,7 +1,7 @@
 ---
 title: AI Wiki Log
 created: 2026-11-19
-updated: 2026-12-07
+updated: 2026-12-08
 type: meta
 tags: [meta]
 sources: []
@@ -269,3 +269,9 @@ sources: []
 - Verified the job's `last_status: ok`, no execution or delivery error/unverified field, unchanged Sunday 11 AM Eastern schedule, `discord,inbox` delivery and next scheduled run of 2026-12-13 at 11 AM. Matched canonical completion `0f9e691895e7477bbc477cf75da3a0c8` to `status: delivered` with no error in `cron\deliveries.db`. This confirms the scheduler receipt, not a separate visual check of either destination.
 - Content limitation: the report explicitly marks existing-rule coverage unverified because Script Output does not contain the four named rule files. It also cannot establish built-in ownership from the script data, so the built-in warning is conditional. Execution and delivery succeeded; these review criteria were not fully verified.
 - Proposed follow-up only: supply current rule-file contents and reliable built-in ownership metadata in the read-only script output. Do not change the script or prompt without Brian's approval. Updated the architecture page with the verified result and limitations; no pending proposal was approved, rejected or changed.
+
+## [2026-12-08] update | Setup page check added to the architecture map
+
+- Checked the live scheduled-job record and `setup_check.py`; updated `entities/my-second-brain-architecture.md` (diagram, model routing and scheduled jobs) with the daily 10:30 PM Eastern check, its page-and-log-only scope, file tools, llm-wiki skill and quiet/report behavior. The YAML-reader import fix is implementation-only and needs no map change.
+- Changed only the setup page and this log; no settings, jobs, skills, scripts, rules or approvals changed. Git commit unavailable with this run's file-only tools.
+- Parent verification: the YAML-reader regression and actual cron-launcher checks passed, followed by a successful rerun and scheduler-confirmed #reports delivery (`4bff01b03e524022909eb022037fd6f8`). Corrected the new entry's quiet-run wording: empty script output still invokes the AI; emitting `{"wakeAgent": false}` would be a separate, unapplied fix. Job settings and Brian's pre-existing rule edits remain unchanged.
