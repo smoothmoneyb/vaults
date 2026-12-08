@@ -15,3 +15,11 @@ Brian's ideas for exploration. These are outside the compiled wiki until he asks
 - **Status:** Captured for later exploration; not implemented or ingested.
 - **Related wiki pages:** [[concepts/agent-as-harness]] — the review-before-action concept; [[entities/my-second-brain-architecture]] — the current skills and approval-review workflow.
 - **Related idea:** [[_ideas#2026-12-05 — Second-agent review before answers are shown]] — a separate review target: skill edits rather than answers.
+
+## 2026-12-08 — Explore icm-architect for Hermes
+
+- **Idea:** Explore different ways of incorporating `RinDig/icm-architect` into Brian's current Hermes setup.
+- **Repository:** https://github.com/RinDig/icm-architect
+- **Link capture:** [[inbox/2026-12-08-icm-architect]].
+- **Related wiki pages:** [[entities/my-second-brain-architecture]] — the current setup to compare against; [[concepts/agent-harnesses]] — external structure and guidance around an agent.
+- **Status:** Captured for later exploration; integration options and compatibility have not been evaluated. Not installed, implemented or ingested.
