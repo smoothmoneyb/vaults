@@ -63,8 +63,7 @@ account ("Hermes") on his laptop. A gateway process starts when that account log
 connects Hermes to Discord. Brian also works through the Desktop app and the Webapp (the
 Desktop workspace in a browser, reachable from anywhere over Tailscale). Knowledge lives in
 `C:\vaults`: one folder, one git repository backed up to GitHub every night, and one
-Obsidian vault. The installed source checkout and Desktop reported v0.23.6 on
-2026-12-04, after Brian's upgrade. ^[_config-backup/config.yaml] ^[Brian, 2026-12-04]
+Obsidian vault. ^[_config-backup/config.yaml] ^[Brian, 2026-12-04]
 
 ## Ways in
 
@@ -88,29 +87,29 @@ Obsidian vault. The installed source checkout and Desktop reported v0.23.6 on
 ### Desktop appearance
 
 **Classic Hermes Logo v1.1.0** is installed in
-`C:\Users\Hermes\AppData\Local\hermes\desktop-plugins\classic-hermes-logo\` at Brian's
-request (updated 2026-12-04). The default remains the original **HERMES AGENT** lettering
+`C:\Users\Hermes\AppData\Local\hermes\desktop-plugins\classic-hermes-logo\`.
+The default is the original **HERMES AGENT** lettering
 using the embedded Collapse Bold font. An optional local PNG can replace it without
 editing code; the plugin uses the supported, scoped `ctx.files` API and makes no network
-or gateway calls. Hermes source, settings and React-owned markup are unchanged.
+or gateway calls. It leaves Hermes source, settings and React-owned markup alone.
 ^[Brian, 2026-12-04]
 
 Images live in `C:\Users\Hermes\AppData\Roaming\Hermes\plugin-files\data\classic-hermes-logo\`.
 Save a PNG as **logo.png**, then run **Reload desktop plugins** from the command palette
 (normally Ctrl+K), or restart Hermes. Rename/remove **logo.png** and reload to return to
 the theme-adaptive classic lettering. PNGs are bounded by Hermes' 16 MiB file-read limit;
-missing, damaged, invalid or unreadable files retain classic mode. **No logo.png was
-installed**, so Brian's classic default is preserved. The folder contains a short README
+missing, damaged, invalid or unreadable files retain classic mode. **No logo.png is
+present**, so Brian sees the classic default. The folder contains a short README
 and personal-use transparent exports, **classic-logo.png** (light lettering) and
 **classic-logo-dark.png** (dark lettering), both 2400 × 322 pixels. ^[Brian, 2026-12-04]
 
 Keep **Settings → Appearance → General → Intro Splash** on. Disabling **Capabilities →
 Plugins → Classic Hermes Logo** removes its styles and restores Hermes' blue wing, not
-the classic lettering. Brian confirmed v1.0.0 worked in Desktop after re-enabling the
-splash. The installed v1.1.0 passed four automated tests, including real Chromium and
-upstream file-door checks, classic pixel parity, wide/square/tall PNGs, fallbacks and
-late-read cleanup; no new live Desktop UI readback was performed. Its source folder
-contains the tests, instructions and a hash-verified v1.0.0 backup. ^[Brian, 2026-12-04]
+the classic lettering. ^[Brian, 2026-12-04]
+
+The source folder contains four automated tests, instructions and a hash-verified v1.0.0
+backup. The tests cover real Chromium and upstream file-door checks, classic pixel parity,
+wide/square/tall PNGs, fallbacks and late-read cleanup. ^[Brian, 2026-12-04]
 
 ## Models
 
@@ -165,8 +164,8 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
   cited BibTeX entries when a compiled bibliography is absent, and leaves the PDF
   untouched when it is already the same file in `raw\papers\`. The documentation/version
   update was approved and verified in the live skill on the same date. ^[Brian, 2026-12-04]
-- **Built-ins** (46 skills in all) stay as Nous ships them, so updates keep arriving;
-  pdf and hermes-agent were reset on 2026-12-01. Lessons about Brian's workflows go into
+- **Built-ins** (46 skills in all), including pdf and hermes-agent, stay as Nous ships
+  them so updates keep arriving. Lessons about Brian's workflows go into
   his own skills. Every skill edit and memory write needs Brian's approval.
   ^[_config-backup/config.yaml] ^[_config-backup/SOUL.md]
 
@@ -223,7 +222,7 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
 - **Search:** OpenAI's built-in search, used by the main model. When a tool-side search
   is needed instead, Hermes falls back to free public services.
   ^[_config-backup/config.yaml]
-- **Extract** (reading web pages): Firecrawl's free tier, set 2026-12-01. Good for
+- **Extract** (reading web pages): Firecrawl's free tier. Good for
   articles, not papers. ^[_config-backup/config.yaml]
 
 ## Safety
