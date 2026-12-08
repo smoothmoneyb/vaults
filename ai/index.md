@@ -1,7 +1,7 @@
 ---
 title: AI Wiki Index
 created: 2026-11-19
-updated: 2026-12-07
+updated: 2026-12-08
 type: meta
 tags: [meta]
 sources: []
@@ -10,7 +10,7 @@ sources: []
 # AI Wiki Index
 
 > Catalog of compiled AI/ML knowledge. Each entry is a wikilink and one-line summary.
-> Last updated: 2026-12-07 | Total pages: 5
+> Last updated: 2026-12-08 | Total pages: 6
 
 Conventions: [[SCHEMA]]. Recent activity: [[log]].
 
@@ -34,7 +34,7 @@ _No pages yet._
 
 ## Queries
 
-_No pages yet._
+- [[queries/scripts-tools-determinism-and-model-weights]]: scripts and callable tools; determinism versus binary decisions; learned parameters, training methods and context-only changes.
 
 ## Using this wiki
 

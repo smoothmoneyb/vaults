@@ -1,7 +1,7 @@
 ---
 title: Agent harnesses
 created: 2026-12-05
-updated: 2026-12-07
+updated: 2026-12-08
 type: concept
 tags: [agent, architecture]
 sources: [raw/papers/2609.24974v1.md]
@@ -32,6 +32,7 @@ Which components should remain deterministic controls rather than learned behavi
 
 - [[concepts/agent-as-harness]] — interprets harness guidance through a separate reviewing agent.
 - [[concepts/harness-distillation]] — transfers demonstrated behavior into model parameters.
+- [[queries/scripts-tools-determinism-and-model-weights]] — foundational distinctions between scripts, tools, deterministic checks, model parameters and training.
 - [[summaries/harness-zero-2609-24974v1]] — methods, results, and study limitations.
 - [[entities/my-second-brain-architecture]] — local setup map for practical comparison, not evidence of experimental replication.
 
