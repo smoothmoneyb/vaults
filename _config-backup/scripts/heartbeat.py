@@ -6,6 +6,8 @@ heartbeat, Wi-Fi can take a moment to reconnect, and Discord delivery would fail
 
 Also reports skill edits and memory notes waiting in Hermes's approval queue, which
 never announce themselves. (Added by Claude, 2026-12-05.)
+Also copies any waiting proposals into the proposals archive (proposal_archive.py) before
+they can be approved or rejected. (Added by Claude, 2026-12-07.)
 """
 
 import os
@@ -54,6 +56,11 @@ def main():
     waiting = pending_line()
     if waiting:
         print(waiting)
+    try:  # never let the archive break the heartbeat
+        from proposal_archive import archive_pending
+        archive_pending()
+    except Exception:
+        pass
 
 
 if __name__ == "__main__":

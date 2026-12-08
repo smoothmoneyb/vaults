@@ -151,6 +151,31 @@ def _download(url, target):
         shutil.copyfileobj(r, f)
 
 
+def _newer_arxiv_version(arxiv_id):
+    """Ask arXiv's API for the paper's latest version. Returns (latest_id, date) when it is
+    newer than arxiv_id, None when it isn't. Raises when arXiv can't be checked.
+    (Newer-version check added by Claude, 2026-12-07.)"""
+    import urllib.request
+    import xml.etree.ElementTree as ET
+    m = ARXIV_RE.match(arxiv_id)
+    base, version = m.group(1), int(m.group(2))
+    req = urllib.request.Request(f"https://export.arxiv.org/api/query?id_list={base}&max_results=1",
+                                 headers={"User-Agent": "hermes-paper-intake/1.0 (personal research use)"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        root = ET.fromstring(r.read())
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    entry = root.find("a:entry", ns)
+    if entry is None:
+        raise ValueError("arXiv returned no entry")
+    latest = (entry.findtext("a:id", default="", namespaces=ns) or "").strip().rsplit("/abs/", 1)[-1]
+    lm = ARXIV_RE.match(latest)
+    if not lm or lm.group(1) != base:
+        raise ValueError(f"unexpected arXiv answer: {latest!r}")
+    if int(lm.group(2)) <= version:
+        return None
+    return latest, (entry.findtext("a:updated", default="", namespaces=ns) or "")[:10]
+
+
 def _unpack(archive, dest):
     """Unpack an arXiv e-print (gzipped tar, plain tar, gzipped single file or bare .tex). Returns a message."""
     import gzip
@@ -536,6 +561,19 @@ def tex(a):
     warnings = []
     merged = _merge(main, src, {main.resolve()}, warnings)
 
+    # Is there a newer version on arXiv? Report it; never block the conversion.
+    newer = None
+    if a.arxiv_id:
+        try:
+            found_newer = _newer_arxiv_version(a.arxiv_id)
+        except Exception:
+            warnings.append("could not check arXiv for a newer version")
+        else:
+            if found_newer:
+                newer = f"{found_newer[0]} (updated {found_newer[1]})" if found_newer[1] else found_newer[0]
+                warnings.append(f"arXiv has a newer version: {newer}. This conversion is {a.arxiv_id}, "
+                                "the version requested. Ask Brian whether he wants the newer one.")
+
     bibtex, bibliography = "", None
     bbl = main.with_suffix(".bbl")
     if not bbl.is_file():
@@ -605,7 +643,7 @@ def tex(a):
     (stage / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     report = {"ok": True, "staging": str(stage), "working_copy": str(stage / f"{a.name}.md"),
               "archive": kind, "main_file": main.relative_to(src).as_posix(), "version_check": version_check,
-              "bibliography": bibliography, "chars": len(merged),
+              "bibliography": bibliography, "newer_version": newer, "chars": len(merged),
               "figures": len(figs), "figures_missing": missing_figs, "warnings": warnings,
               "note": "No lean fix needed for TeX. Skim the warnings, then finalize."}
     (stage / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

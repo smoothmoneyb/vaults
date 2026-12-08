@@ -1,7 +1,7 @@
 ---
 name: paper-intake
 description: "Bring a research paper (a PDF file or an arXiv link) into a vault's raw/papers folder as one clean source file: the arXiv TeX source when there is one, otherwise PyMuPDF4LLM plus the lean fix for tables, equations and symbols. Use this, not the pdf skill or web_extract, for any paper headed into a vault."
-version: 1.3.0
+version: 1.4.0
 author: Brian (written with Claude, 2026-12-02)
 platforms: [windows]
 metadata:
@@ -77,6 +77,8 @@ version he wants. It merges the main file, every `\input`/`\include`, any listin
 and the bibliography into one LaTeX block in `<name>.md` (each piece marked
 `% ---- begin/end <file> ----`), and turns the figures into PNGs in `<name>-assets\`,
 listed at the end. Custom commands stay defined near the top: look them up there.
+It also asks arXiv whether a newer version exists. If one does, `report.json` names it
+(`newer_version`) and adds a warning: it never blocks the conversion.
 
 **TeX from somewhere else** (an author's site, a journal supplement, a zip Brian gives you):
 
@@ -183,6 +185,8 @@ Commit, following the top-level rules. The staging folder stays until Brian clea
 
 A few lines: where it went, what you fixed, anything you left and why, and anything that
 looks wrong but you couldn't check. Don't ingest unless Brian asked.
+If `report.json` names a newer arXiv version, say so in one line and ask whether he
+wants it converted instead.
 
 For a bibliography-only re-conversion, explicitly report the included/missing reference
 counts and whether the LaTeX block is byte-for-byte identical to the archived first

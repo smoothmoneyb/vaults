@@ -10,6 +10,8 @@
 Prints one line when it committed something, nothing when there was nothing to back up, and
 exits with an error (which Hermes posts as an alert) if anything fails.
 Written by Claude, 2026-11-26; hardened 2026-11-27 (waits for Wi-Fi after wake, never hangs on a pop-up).
+2026-12-07: also copies waiting skill edits and memory notes into _config-backup\\proposals
+(proposal_archive.py), which keeps them after they're approved or rejected.
 """
 import datetime as dt
 import fnmatch
@@ -161,6 +163,11 @@ def git(*args: str, timeout: int = 300) -> str:
 
 def main() -> None:
     backup_hermes_files()
+    try:  # the proposals archive must never break the backup
+        from proposal_archive import archive_pending
+        archive_pending(HERMES, DEST / "proposals")
+    except Exception:
+        pass
     write_pdf_list()
     git("add", "-A")
     changed = [line for line in git("status", "--porcelain").splitlines() if line.strip()]

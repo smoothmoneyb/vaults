@@ -1,0 +1,47 @@
+{
+  "id": "978216ff",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(5 ops: patch, patch, patch, patch, patch) on hermes-agent",
+  "origin": "background_review",
+  "created_at": 1796456056.908641,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "## Spawning Additional Hermes Instances\n",
+        "new_string": "## Scheduled-report workflow\n\nPreserve a user-supplied job prompt verbatim; put timing, routing and tool restrictions in the job configuration rather than rewriting the instructions. For report-only approval digests, recommend decisions without applying them. Treat persisted configuration, completed output and confirmed delivery as separate completion gates, and keep the final report brief: schedule, destinations, test result and any remaining uncertainty. Use the ordered creation/test/receipt procedure in `references/background-systems.md`.\n\n## Spawning Additional Hermes Instances\n"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/background-systems.md",
+        "old_string": "Durable scheduler — `cron/jobs.py` + `cron/scheduler.py`. Drive it via\nthe `cronjob` tool, the `hermes cron` CLI (`list`, `add`, `edit`,\n`pause`, `resume`, `run`, `remove`), or the `/cron` slash command.",
+        "new_string": "Durable scheduler — `cron/jobs.py` + `cron/scheduler.py`. Drive it via\nthe `cronjob_manage` tool with action-style operations, the `hermes cron`\nCLI, or the `/cron` slash command. Load the live tool schema before building\na payload; tool and CLI operation names are not interchangeable."
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/background-systems.md",
+        "old_string": "- **Per-job knobs:** `skills`, `model`/`provider` override, `script`\n  (pre-run data collection; `no_agent=True` makes the script the whole\n  job), `context_from` (chain job A's output into job B), `workdir`\n  (run in a specific dir with its `AGENTS.md` / `CLAUDE.md` loaded),\n  multi-platform delivery.",
+        "new_string": "- **Per-job knobs:** `skills`, user-owned model pins, `script`\n  (pre-run data collection; `no_agent=True` makes the script the whole\n  job), `context_from` (chain job A's output into job B), `workdir`\n  (run in a specific dir with its `AGENTS.md` / `CLAUDE.md` loaded),\n  timezone, toolset restrictions and multi-platform delivery. Do not treat\n  CLI model/provider flags as fields the agent tool can set; use only\n  the controls exposed by its live schema."
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/background-systems.md",
+        "old_string": "- **Invariants:** 3-minute hard interrupt per run, `.tick.lock` file\n  prevents duplicate ticks across processes, cron sessions pass\n  `skip_memory=True` by default, and cron deliveries are framed with a\n  header/footer instead of being mirrored into the target gateway\n  session (keeps role alternation intact).",
+        "new_string": "- **Execution and presentation:** `.tick.lock` prevents duplicate ticks\n  across processes and cron sessions pass `skip_memory=True` by default.\n  Check live timeout settings rather than assuming one hard duration for\n  agent and script jobs. Delivery wrapping and conversation attachment\n  are configurable; they are not invariants."
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/background-systems.md",
+        "old_string": "User docs: https://hermes-agent.nousresearch.com/docs/user-guide/features/cron\n\n### Curator (skill lifecycle)",
+        "new_string": "User docs: https://hermes-agent.nousresearch.com/docs/user-guide/features/cron\n\n#### Create, test and verify a scheduled report\n\n1. **Resolve the contract before writing.** Load the live cron schema and list\n   jobs once to avoid near-duplicates. Use the user's supplied prompt unchanged.\n   For a wall-clock recurrence, set an explicit IANA timezone when the intended\n   zone is known; do not substitute a fixed UTC offset that shifts across DST.\n2. **Configure routing and capability separately from the prompt.** For Discord's\n   configured home channel plus the Desktop/Web sidebar Inbox, use\n   `deliver=\"discord,inbox\"`. Confirm the home channel through a targeted lookup\n   of `config.yaml`'s Discord `home_channel` block rather than reading credentials.\n   Do not use `all` for two named destinations because it can reach unrelated\n   connected platforms. For a file-inspection report with no shell access, use\n   `enabled_toolsets=[\"file\"]`; retain an explicit `read_file`-only instruction\n   because the file toolset also contains write-capable tools. Use\n   `wrap_response=\"off\"` when a literal short response is required, so the\n   scheduler does not add a header/footer. Leave the model unpinned unless asked.\n3. **Create or update, then verify persistence.** Read back the exact job in the\n   active profile's `cron/jobs.json`. Check the full prompt, schedule, timezone,\n   destinations, enabled state, toolset restriction and computed next run; the\n   list view's prompt preview cannot prove verbatim preservation. Run this check\n   before dispatching the test so configuration errors are caught before a send.\n4. **Test once through the scheduler.** Call\n   `cronjob_manage(action=\"run\", job_id=...)` rather than reproducing the report\n   manually; only the scheduler test exercises the configured delivery route.\n   After an asynchronous dispatch, finish independent recordkeeping and report\n   that the run is underway. Do not poll for completion or dispatch again merely\n   because delivery has not appeared yet; a second fire can duplicate messages.\n5. **Verify the completed result and its receipt.** After the completion event,\n   read the exact run document under `cron/output/<job_id>/` and the job's updated\n   execution/delivery fields. Match its `canonical_completions` execution ID to\n   the `deliveries` table in `cron/deliveries.db`; `read_file` can extract SQLite\n   tables without a shell. Require `status=\"delivered\"` with no error before\n   claiming scheduler-confirmed delivery. Distinguish this receipt from a\n   separate visual or API readback of the destination. Read the report itself:\n   engine success alone does not establish that its content satisfies the task.\n6. **Close out without conflating the gates.** Report whether creation, execution\n   and delivery each succeeded. Keep the regular next run intact after the manual\n   test. Update any required setup record with the verified outcome, not just the\n   dispatch handle; do not expand a scheduling task into unrelated repairs.\n\n#### Read-only approval digests\n\nUse `read_file` on each pending directory to enumerate its entries, then read every\nlisted file, following pagination and nested directories if present. An empty queue\nis established by empty directory listings, not by a search that found no matches.\nKeep recommendations separate from approvals: report the target, proposal origin,\nchange, rationale and approve/reject recommendation without applying a decision.\nFlag built-in skill changes and their update consequence. When both directories\nare empty, deliver the requested empty-state line rather than suppressing the run;\nan explicit empty-state report is part of the task.\n\n### Curator (skill lifecycle)"
+      }
+    ]
+  }
+}
