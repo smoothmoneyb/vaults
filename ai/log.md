@@ -280,3 +280,9 @@ sources: []
 
 - Rewrote only historical wording in `entities/my-second-brain-architecture.md`: the upgrade report, logo installation/customization narrative, old UI confirmation and test-run report, built-in resets and web-extraction setup date. Kept current versions, paths, defaults, instructions, limits, test coverage, backup artifacts and citations; the diagram and other current-state sections are unchanged. Added this entry to `log.md`; no index, rule, setting, job, script or skill changes.
 - Historical evidence retained here rather than on the map: the installed source checkout and Desktop reported Hermes v0.23.6 on 2026-12-04 after Brian's upgrade; Classic Hermes Logo v1.1.0 was updated at Brian's request on 2026-12-04; Brian confirmed v1.0.0 worked after re-enabling Intro Splash; v1.1.0 passed four automated tests, without a new live Desktop UI readback. The pdf and hermes-agent skills were reset on 2026-12-01, and Firecrawl's free tier was set that day.
+
+## [2026-12-08] query | Agent-as-harness versus code-as-harness
+
+- Answered from `concepts/agent-as-harness.md`, `concepts/agent-harnesses.md` and the Harness-Zero v1 summary; cross-checked the paper's primary HTML and the authors' repository README online.
+- Explained direct execution of a specialized software harness versus a guided reviewer that passes or replaces proposals before execution through the target harness. Kept software enforcement, reviewer judgment and subsequent weight training distinct; any vault example is illustrative, not a claim about live Hermes enforcement.
+- No new knowledge page or raw snapshot: the existing concept pages already cover the substantive distinction. No settings, rules, skills, immutable sources or setup pages were changed. `_understanding.md` is absent; this initial question alone does not establish mastery or a misconception.
