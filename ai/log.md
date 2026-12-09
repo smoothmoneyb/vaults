@@ -315,3 +315,8 @@ sources: []
 ## [2026-12-08] update | Setup map reflects AI-and-tech scope and backup-owned commit
 
 - Updated `entities/my-second-brain-architecture.md`: diagram and vault description now show ai's AI-and-tech scope and creation of planned vaults when needed; Setup page check leaves its git commit to Nightly backup. Checked the live AGENTS.md files and SCHEMA.md against the supplied changes. Changed only the setup page and this `log.md`; no commit or settings, jobs, skills, scripts, rules or approval changes.
+
+## [2026-12-09] update | Web snapshots moved to the archive (edited by Claude)
+
+- At Brian's request, moved the 11 web pages saved on 2026-12-08 for [[queries/scripts-tools-determinism-and-model-weights]] from `raw/articles/` to `_archive/raw/articles/` (same file names). They were fetched to support one chat answer, not sources Brian chose to ingest. The query page's citations now point to the archived copies.
+- Renamed the new tag `programming` to `coding` at Brian's request, before any page used it.

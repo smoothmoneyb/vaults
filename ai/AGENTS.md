@@ -1,4 +1,4 @@
-This is my **ai** vault, for AI and tech: AI and machine learning (research, models, agents and tools), general technology (computers, phones, software, networks and the internet), and the record of this second-brain setup. The wiki's folders, page types and templates are in this vault's SCHEMA.md, and the rules for all vaults are in `C:\vaults\AGENTS.md`. This file adds what's specific to AI.
+This is my **ai** vault, for AI and tech: AI and machine learning (research, models, agents and tools), general technology (computers, phones, software, coding, networks and the internet), and the record of this second-brain setup. The wiki's folders, page types and templates are in this vault's SCHEMA.md, and the rules for all vaults are in `C:\vaults\AGENTS.md`. This file adds what's specific to this vault.
 
 ## Evidence scope
 

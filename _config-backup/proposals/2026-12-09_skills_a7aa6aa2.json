@@ -1,0 +1,47 @@
+{
+  "id": "a7aa6aa2",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(5 ops: patch, patch, patch, patch, patch) on hermes-agent",
+  "origin": "background_review",
+  "created_at": 1796802362.4888937,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "name": "hermes-agent",
+        "action": "patch",
+        "old_string": "## Spawning Additional Hermes Instances",
+        "new_string": "## Desktop customization for Brian\n\n- Prefer supported desktop plugins over changing app source or maintaining a fork. When a supported extension point is insufficient, explain the smallest SDK addition needed before recommending core changes.\n- Keep feasibility assessments read-only: inspect documentation and source, then distinguish documented support, source-based inference, and runtime verification. Explain the verdict and compromises in plain English; qualify effort estimates rather than presenting them as delivery promises.\n- For response annotations, prefer exact selected text paired with Brian's note, editable comments collected beside the ordinary draft, and one user-controlled send for the whole batch. Include screenshots only when visual information is needed, not as the default way to quote prose.\n- Treat quote collection, automatic source-message identification, native inline controls, and reload-persistent highlights as separate acceptance criteria; a useful text-only first version need not implement all four.\n\nFor the assessment sequence, supported composer calls, and selection-boundary checks, read `references/desktop-plugins.md` before designing a chat extension.\n\n## Spawning Additional Hermes Instances"
+      },
+      {
+        "name": "hermes-agent",
+        "action": "patch",
+        "file_path": "references/desktop-plugins.md",
+        "old_string": "## How to Run\n\n1. Create",
+        "new_string": "## Assess feasibility before installing\n\n1. Read the current official Desktop Plugin SDK and the catalog's public-surface rules; follow the documentation index for their URLs rather than guessing routes. Resolve the actual desktop source checkout separately from the Python runtime, because they may be installed in different locations.\n2. Split the request into independently checkable capabilities: capture a selection, identify its message/session, render review controls, modify the draft, submit once, and restore saved state. Check each against SDK exports and the core code that consumes the extension; a nearby feature name does not establish the same scope.\n3. Inspect the demonstrated payload alongside the screenshot. For prose feedback, distinguish exact text already supplied in HTML from image-only context; a page-element selector and computed styles serve visual/source editing, not necessarily a partial-text quote workflow. Keep the user's note distinct from generated boilerplate.\n4. Investigate standard selection APIs separately from private app markup. `ctx.addEventListener` supports tracked listeners on window/document/nodes, and `window.getSelection()?.toString()` is a candidate for plain selected-text capture without private selectors. Classify this as source-based feasibility until exercised; it does not establish which assistant message owns the selection, that the selection is in the intended chat, or catalog acceptance.\n5. Check context-menu scope explicitly. A composer-selection contract concerns the input box; do not assume it extends the transcript. Likewise, model-authored transcript directives are not evidence of arbitrary text-range decoration support. Recheck current SDK exports before reporting a missing hook rather than preserving an absence as a permanent product limitation.\n6. Prefer supported composer calls and plugin-owned review controls. If the exact native interaction needs a missing hook, describe the plugin-only compromise and the smallest SDK seam separately; do not patch core markup, internal stores, or prototypes to make an assessment look successful.\n7. Report a verdict per acceptance criterion and label evidence as documentation, source inspection, or an exercised prototype. Do not install or submit a prototype during a read-only assessment: writing into a watched plugin directory executes code immediately. Keep approved experiments outside watched roots until installation is authorized.\n\nUseful implementation points to locate in the current checkout: `apps/desktop/src/sdk/composer.ts`, `src/contrib/plugin.ts`, `src/contrib/runtime-loader.ts`, and `src/app/chat/composer/contrib.ts` (the latter three relative to `apps/desktop/`). Use these to trace public contracts to their consumers, not as a fixed list of files every release must retain.\n\n## How to Run\n\n1. Create"
+      },
+      {
+        "name": "hermes-agent",
+        "action": "patch",
+        "file_path": "references/desktop-plugins.md",
+        "old_string": "- `host.request(method, params)` — gateway JSON-RPC (sessions, config,\n  skills, cron — everything the app uses).",
+        "new_string": "- Composer changes: use `host.composer`, not editor DOM queries or synthetic\n  input events. Read the target with `getDraft(sessionId)`, add text with\n  `insertText(sessionId, text, { mode: 'block' })`, and check the returned\n  acknowledgement. Use `setDraft` only for an intentional whole-draft replacement;\n  `focus` restores typing focus and `submit` sends immediately. Pass a captured\n  session address for session-bound work rather than relying on whichever chat\n  is focused after an asynchronous operation.\n- Composer review UI: contribute plugin-owned cards through `COMPOSER_AREAS`\n  render slots. Do not equate these cards with native editor chips; check the\n  actual attachment/token extension contract before promising custom inline chips.\n  For quote-note batches, serialize into the ordinary draft and leave Send to\n  the user. If middleware is used instead, check its actual context and the\n  native empty-draft gate; notes stored only in plugin state may not enable Send.\n- `host.request(method, params)` — gateway JSON-RPC (sessions, config,\n  skills, cron — everything the app uses)."
+      },
+      {
+        "name": "hermes-agent",
+        "action": "patch",
+        "file_path": "references/desktop-plugins.md",
+        "old_string": "5. Write the file with your file tools, then ask the user to run\n   **Reload desktop plugins** from ⌘K.",
+        "new_string": "5. After installation is authorized, write the file with your file tools and\n   check that the watcher loads it. Use **Reload desktop plugins** from the\n   command palette only if hot reload does not take effect; do not require a\n   manual reload after every save."
+      },
+      {
+        "name": "hermes-agent",
+        "action": "patch",
+        "file_path": "references/desktop-plugins.md",
+        "old_string": "## Verification\n\n- The plugin's UI appears after **Reload desktop plugins**.",
+        "new_string": "## Verification\n\n- The plugin's UI appears after hot reload, or after **Reload desktop plugins**\n  when that fallback is needed.\n- For composer extensions, test selection capture before focus moves, exact quote\n  preservation across formatting, multiple editable quote-note pairs, ordinary\n  draft preservation, annotation-only sends, and one final submission. Exercise\n  chat/tile switching to detect cross-session leakage; fail closed when the\n  intended destination is no longer available.\n- For saved annotations, verify persisted quote-note data separately from\n  restored highlights. Do not infer a durable message identity from matching\n  quote text alone, because repeated passages make that association ambiguous."
+      }
+    ]
+  }
+}

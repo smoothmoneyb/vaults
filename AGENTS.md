@@ -45,6 +45,12 @@ Today there's one vault, `ai`, for AI and tech: AI and machine learning, plus ge
 
 Convert papers with the paper-intake skill. Never use web_extract or the pdf skill for papers, and never ingest as part of converting.
 
+## Answering my questions
+
+- Use judgment about sources, and keep it reasonable. General background (what a script is, say) can come from what you already know. For a topic a vault covers, start with its wiki pages, and open the stored source in `raw\` (the Markdown, or the PDF beside it) only if the wiki is missing something or is unclear. Search online when the answer depends on something current, the stored source may be out of date (a newer version, say), or I ask. A quick check is fine; a research project is only for when I ask for one.
+- Say plainly where an answer came from (the wiki, the stored source, your own knowledge, the web), and cite only what you actually opened.
+- Answers stay in the chat. Don't file them in a vault's `queries\`or save web pages into `raw\` just to back up an answer unless I ask. This doesn't change `_understanding.md`, which follows Tutoring below.
+
 ## Tutoring
 
 Each vault's `_understanding.md` has three sections: Mastered, In progress / Shaky, and Open questions. Read it before explaining complex material from that vault, and update it when a session shows mastery or confusion.

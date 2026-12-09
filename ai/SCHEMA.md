@@ -148,7 +148,7 @@ ingest, and add it here only with Brian's OK. The vocabulary:
 - Analysis and maintenance: `comparison`, `meta`.
 - General tech: `hardware` (computers, phones, devices), `software` (apps and operating
   systems), `networking` (the internet, Wi-Fi, home networks), `security` (privacy and
-  cybersecurity), `programming`.
+  cybersecurity), `coding` (programming, scripts and code).
 - Personal relevance: `setup` (Brian's own second-brain setup and the tools in it),
   `healthcare` (AI in medicine and pharmacy).
 
