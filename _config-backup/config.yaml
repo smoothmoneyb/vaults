@@ -76,6 +76,9 @@ plugins:
 # Model Configuration
 # =============================================================================
   auto_apply: true
+  enabled:
+    - hermes-mobile-app-connector
+  disabled: []
 model:
   # Default model to use (can be overridden with --model flag)
   # Both "default" and "model" work as the key name here.
@@ -800,7 +803,6 @@ compression:
   # the server compacts first. Invalid values use this automatic behavior. If
   # the local trigger is unavailable, automatic mode uses 200000.
   codex_responses_compact_threshold:
-
   # Number of non-system messages to protect at the head of the transcript, in
   # ADDITION to the system prompt (which is always implicitly protected).
   # Head messages are NEVER summarized — they survive every compression
@@ -921,7 +923,6 @@ memory:
 # local runtime lease registry cannot be read or locked.
   write_approval: true
 max_concurrent_sessions:
-
 # When true, group/channel chats use one session per participant when the platform
 # provides a user ID. This is the secure default and prevents users in the same
 # room from sharing context, interrupts, and token costs. Set false only if you
@@ -2463,3 +2464,5 @@ known_builtin_toolsets:
     - vision
     - web
     - x_search
+_default_plugins_installed:
+  - hermes-mobile-app-connector

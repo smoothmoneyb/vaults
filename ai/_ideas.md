@@ -1,4 +1,4 @@
-# AI ideas
+# AI and tech ideas
 
 Brian's ideas for exploration. These are outside the compiled wiki until he asks to ingest them.
 

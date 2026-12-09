@@ -1,6 +1,6 @@
 `C:\vaults` is my second brain. It's one folder, one git repository (backed up to GitHub every night) and one Obsidian vault that I browse. Inside it, each subject gets its own vault: a wiki you build and maintain with the llm-wiki skill. You read sources, then write and keep up linked pages about them.
 
-Today there's one vault, `ai`. Planned: `pharmacy`, `politics`, `music`, `forex`, `philosophy` (including religion and biblical scholarship) and `personal`. Each gets created when it's needed.
+Today there's one vault, `ai`, for AI and tech: AI and machine learning, plus general technology (computers, phones, software, networks and the internet). Planned: `pharmacy`, `politics`, `music`, `forex`, `philosophy` (including religion and biblical scholarship) and `personal`. Each gets created when it's needed.
 
 **What's where:**
 
@@ -51,7 +51,7 @@ Each vault's `_understanding.md` has three sections: Mastered, In progress / Sha
 
 ## The setup's own record
 
-`ai/entities/my-second-brain-architecture.md` describes this system; when I say "my setup page" or "the architecture page", I mean this file. Start it with a Mermaid diagram of how the parts connect (channels, gateway, models, vaults, jobs, backups), and keep the diagram and the text in step. Update both whenever the setup changes, from any channel. If anything you come across, in any vault, could improve how my Hermes setup works (a better tool, setting, model or way of working), point it out at the end of the task as a possible upgrade, with the evidence. I decide.
+`ai/entities/my-second-brain-architecture.md` describes this system; when I say "my setup page" or "the architecture page", I mean this file. Start it with a Mermaid diagram of how the parts connect (channels, gateway, models, vaults, jobs, backups), and keep the diagram and the text in step. Update both whenever the setup changes, from any channel. Write it as a map of how things work now, not a history: when something changes, rewrite the lines it affects so they describe the current state, and leave dates, test results and what changed to git and log.md. Keep each item to a few lines. If anything you come across, in any vault, could improve how my Hermes setup works (a better tool, setting, model or way of working), point it out at the end of the task as a possible upgrade, with the evidence. I decide.
 
 ## Git and backups
 

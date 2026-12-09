@@ -1,18 +1,19 @@
 ---
-title: AI Wiki Schema
+title: AI and Tech Wiki Schema
 created: 2026-11-19
-updated: 2026-12-03
+updated: 2026-12-08
 type: meta
 tags: [meta]
 sources: []
 ---
 
-# AI Wiki Schema
+# AI and Tech Wiki Schema
 
 ## Domain and location
 
-AI and machine learning: research, models, agents, techniques, evaluations,
-organizations, and practical applications. Refine this initial scope as sources arrive.
+AI and tech. AI and machine learning: research, models, agents, techniques, evaluations,
+organizations, and practical applications. General technology: computers, phones,
+software, networks and the internet. Refine this scope as sources arrive.
 
 - Wiki root: `C:\vaults\ai`.
 - Git repository: `C:\vaults`; the repository root is not the wiki root.
@@ -145,6 +146,9 @@ ingest, and add it here only with Brian's OK. The vocabulary:
 - Evaluation and responsibility: `benchmark`, `evaluation`, `alignment`, `safety`.
 - People and organizations: `person`, `company`, `lab`, `open-source`.
 - Analysis and maintenance: `comparison`, `meta`.
+- General tech: `hardware` (computers, phones, devices), `software` (apps and operating
+  systems), `networking` (the internet, Wi-Fi, home networks), `security` (privacy and
+  cybersecurity), `programming`.
 - Personal relevance: `setup` (Brian's own second-brain setup and the tools in it),
   `healthcare` (AI in medicine and pharmacy).
 

@@ -6,14 +6,15 @@
       "identifier": "official/research/llm-wiki",
       "trust_level": "builtin",
       "scan_verdict": "caution",
-      "content_hash": "sha256:39cea7fa9481cfea",
+      "content_hash": "sha256:c85d99628bde978d",
       "install_path": "research/llm-wiki",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "references\\typed-graph.md"
       ],
       "metadata": {},
       "scan_provenance": {
-        "bundle_hash": "sha256:39cea7fa9481cfeae0df7c6041aaa22e3d175bec92d0c792d41802eca5fb89e1",
+        "bundle_hash": "sha256:c85d99628bde978d0c4663141fa5c78db424fea5189f65ec5e06cc9705c59ec0",
         "scanner_version": "skills-guard-v16",
         "source": "official",
         "source_url": "official/research/llm-wiki",
@@ -25,7 +26,7 @@
             "severity": "medium",
             "category": "persistence",
             "file": "SKILL.md",
-            "line": 451,
+            "line": 462,
             "match": "# ~/.config/systemd/user/obsidian-wiki-sync.service",
             "description": "references or enables systemd service"
           },
@@ -34,7 +35,7 @@
             "severity": "medium",
             "category": "supply_chain",
             "file": "SKILL.md",
-            "line": 430,
+            "line": 441,
             "match": "npm install -g obsidian-headless",
             "description": "npm install without version pinning"
           },
@@ -43,7 +44,7 @@
             "severity": "high",
             "category": "privilege_escalation",
             "file": "SKILL.md",
-            "line": 471,
+            "line": 482,
             "match": "sudo loginctl enable-linger $USER",
             "description": "uses sudo (privilege escalation)"
           }
@@ -53,12 +54,12 @@
           "systemd_service",
           "unpinned_npm_install"
         ],
-        "scanned_at": "2026-11-19T10:15:33.649010+00:00",
+        "scanned_at": "2026-12-08T04:03:13.175398+00:00",
         "summary": "llm-wiki: caution — 3 finding(s) in persistence, privilege_escalation, supply_chain",
         "fresh": true
       },
-      "installed_at": "2026-11-19T10:15:33.692705+00:00",
-      "updated_at": "2026-11-19T10:15:33.692705+00:00"
+      "installed_at": "2026-12-08T04:03:13.238307+00:00",
+      "updated_at": "2026-12-08T04:03:13.238307+00:00"
     }
   }
 }

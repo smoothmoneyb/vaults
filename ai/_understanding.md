@@ -1,4 +1,4 @@
-# AI: understanding tracker
+# AI and tech: understanding tracker
 
 ## Mastered
 

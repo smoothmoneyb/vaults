@@ -53,5 +53,25 @@
     "provider": null,
     "enabled": true,
     "catch_up": true
+  },
+  {
+    "id": "0fb5a9815eb1",
+    "name": "Setup page check",
+    "schedule": {
+      "kind": "cron",
+      "expr": "30 22 * * *",
+      "display": "30 22 * * *"
+    },
+    "script": "setup_check.py",
+    "no_agent": false,
+    "prompt": "The Script Output above lists changes to my Hermes setup since my setup page was last brought up to date: settings as \"was X, now Y\", plus line-by-line differences for scripts, rule files and prompts. Bring C:/vaults/ai/entities/my-second-brain-architecture.md up to date with them.\n\nBefore editing, read the section \"The setup's own record\" in C:/vaults/AGENTS.md, then C:/vaults/ai/AGENTS.md and C:/vaults/ai/SCHEMA.md, and follow them. The page is a map of how things work now, not a history.\n\nFor each change that affects something the page describes or should describe, rewrite the lines it affects (and the diagram, if it shows that part) so they describe the current state. Leave the page alone for changes that don't affect it, such as a reworded comment in a script. When the Script Output isn't enough, read the live file it names. Never open .env, auth.json or honcho.json.\n\nChange only the setup page and the ai vault's log.md (one short entry). Leave the git commit to the nightly backup. Don't change settings, jobs, skills, scripts or rule files, and don't approve or reject anything.\n\nThen reply in two to four plain-English lines saying what changed on the page. If nothing on the page needed changing, reply with exactly [SILENT].",
+    "skills": [
+      "llm-wiki"
+    ],
+    "deliver": "discord",
+    "workdir": "C:\\vaults\\ai",
+    "model": null,
+    "provider": null,
+    "enabled": true
   }
 ]

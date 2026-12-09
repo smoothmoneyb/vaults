@@ -4,7 +4,7 @@ created: 2026-12-03
 updated: 2026-12-08
 type: entity
 tags: [setup, agent]
-sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, AGENTS.md, .gitignore]
+sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, AGENTS.md, .gitignore]
 confidence: high
 ---
 
@@ -27,9 +27,10 @@ flowchart LR
         logo["Desktop appearance<br/>Classic Hermes Logo v1.1.0<br/>classic default · optional PNG"]
         logoAssets["Private plugin image folder<br/>logo.png optional<br/>classic PNG copies saved"]
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
-        skills["Skills<br/>llm-wiki · paper-intake v1.3.0 · built-ins<br/>papers: cited BibTeX · same-PDF reuse"]
+        skills["Skills<br/>llm-wiki v2.2.0 · paper-intake v1.4.0 · built-ins<br/>papers: cited BibTeX · same-PDF reuse · newer-version check"]
         jobs["Scheduled jobs<br/>Heartbeat 9 AM · Setup check 10:30 PM · Backup 11 PM<br/>Approval queue digest Sun 11 AM Eastern"]
         pending["Pending skill edits and memory notes<br/>manual approval only"]
+        archive[("Proposals archive<br/>_config-backup/proposals<br/>dated copies, never deleted")]
         reviewScript["pending_review.py<br/>read-only approval digest pre-run"]
         setupScript["setup_check.py<br/>compares setup with last completed check"]
         desktopInbox["Desktop/Web Inbox<br/>approval digest results · not Discord #inbox"]
@@ -47,6 +48,7 @@ flowchart LR
     agent --> vaults
     jobs -- digest pre-run --> reviewScript
     pending --> reviewScript
+    pending -- copied by heartbeat and backup --> archive
     reviewScript -- Script Output --> agent
     jobs -- setup check pre-run --> setupScript
     setupScript -- setup changes --> agent
@@ -118,9 +120,12 @@ wide/square/tall PNGs, fallbacks and late-read cleanup. ^[Brian, 2026-12-04]
 - **Fallback:** Kimi K3.1 (`k3.1-pro`, Kimi coding plan). If Sol fails, the turn carries
   on with Kimi. Kimi K3.1 isn't in Hermes's built-in model list: choose it with "Custom
   model…" and type `k3.1-pro`. ^[_config-backup/config.yaml]
-- **Helper jobs:** the background review of skills and memory, chat titles and MCP run on
-  Kimi K3.1; vision, compression, the curator and voice chat run on Sol.
-  ^[_config-backup/config.yaml]
+- **Helper jobs:** chat titles, MCP and the `/review` command's reviewer (the `review`
+  entry in config.yaml) run on Kimi K3.1; vision, compression, the curator and voice chat
+  run on Sol. The after-chat self-review (Hermes's look back after a chat for skill edits
+  and memory notes to propose) is a different job: its setting, `background_review`, isn't
+  in config.yaml, so it runs on its default, the main model (Sol).
+  ^[_config-backup/config.yaml] ^[Brian, 2026-12-07]
 - **Scheduled jobs** use their own pinned model if they have one, else the main model.
   A pinned job gets no fallback. Heartbeat and Nightly backup are scripts with no model;
   Approval queue digest and Setup page check are agent-backed with no per-job model pin.
@@ -157,13 +162,16 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
 
 ## Skills
 
-- **llm-wiki** (v2.1.0): builds and maintains each vault's wiki. ^[_config-backup/config.yaml]
-- **paper-intake** (v1.3.0, Brian's own): brings papers into `raw\papers\`. TeX source
-  first, otherwise PyMuPDF4LLM plus the lean fix. Never web_extract for papers.
-  The converter update installed on 2026-12-04 automatically retains only
-  cited BibTeX entries when a compiled bibliography is absent, and leaves the PDF
-  untouched when it is already the same file in `raw\papers\`. The documentation/version
-  update was approved and verified in the live skill on the same date. ^[Brian, 2026-12-04]
+- **llm-wiki** (v2.2.0, from Nous's skill catalog): builds and maintains each vault's
+  wiki. Catalog skills don't update with `hermes update`: use the small **Update
+  installed** button at the top of Capabilities → Skills (it updates every catalog skill
+  at once), or the command line. ^[Brian, 2026-12-07]
+- **paper-intake** (v1.4.0, Brian's own): brings papers into `raw\papers\`. TeX source
+  first, otherwise PyMuPDF4LLM plus the lean fix. Never web_extract for papers. With no
+  compiled bibliography, it keeps only the BibTeX entries the paper cites. It leaves the
+  PDF alone when it is already the same file in `raw\papers\`. For arXiv papers it checks
+  for a newer version and warns in its report if there is one; it never blocks.
+  ^[_config-backup/skills/research/paper-intake/SKILL.md]
 - **Built-ins** (46 skills in all), including pdf and hermes-agent, stay as Nous ships
   them so updates keep arriving. Lessons about Brian's workflows go into
   his own skills. Every skill edit and memory write needs Brian's approval.
@@ -172,38 +180,34 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
 ## Scheduled jobs
 
 - **Heartbeat:** 9 AM daily, script `heartbeat.py`, posts "Hermes still awake" with the
-  time to `#reports`. It waits up to three minutes for the network after the laptop wakes.
-  ^[_config-backup/cron-jobs.json]
+  time to `#reports`. When skill edits or memory notes are waiting for approval, it adds a
+  "Waiting for your OK" line with the count and how to see them. It also copies waiting
+  proposals into the proposals archive (see Backups). It waits up to three minutes for the
+  network after the laptop wakes. ^[_config-backup/cron-jobs.json]
+  ^[_config-backup/scripts/heartbeat.py]
 - **Nightly backup:** 11 PM, script `vault-backup.py`, working folder `C:\vaults`. It
   mirrors config, SOUL.md, memories, scripts and skills into `_config-backup\` (never
   secrets), writes `cron-jobs.json` and `pdf-list.md`, then commits and pushes if anything
-  changed. It posts to `#reports` after a push or a failure and stays quiet otherwise.
+  changed. It also copies waiting proposals into the proposals archive. It posts to
+  `#reports` after a push or a failure and stays quiet otherwise.
   ^[_config-backup/scripts/vault-backup.py]
-- **Approval queue digest** (`606fd16ce07b`): Sundays at 11 AM in `America/New_York`,
-  unchanged by the 2026-12-07 edit. Delivers to Discord's home channel `#reports` and the
-  Desktop/Web sidebar Inbox (`deliver: discord,inbox`), never Discord's `#inbox`.
-  Pre-run script `scripts\pending_review.py` under the Hermes home reads the pending
-  skill and memory JSON files and unpacks their payloads as Script Output. Brian's
-  replacement prompt is stored verbatim: use that output rather than open the queue
-  files; report each item's ID, target and chat versus after-chat self-review origin;
-  explain its change and rationale in one or two plain-English sentences; compare
-  coverage by SOUL.md, `C:\vaults\AGENTS.md`, and the ai vault's AGENTS.md and SCHEMA.md;
-  then recommend approve or reject with a one-line reason. Flag built-in edits because
-  they stop receiving Nous's updates. Report only; never apply an approval, rejection
-  or edit. Only the file toolset remains enabled (no agent terminal), no response
-  wrapper or model pin; `no_agent: false` keeps the AI review after the script.
-  The script is unchanged: fields above 12,000 characters are cut with an omission
-  notice, despite its "unpacked in full" heading. The 2026-12-07 test completed and its
-  scheduler receipt confirmed delivery, but the report could not verify rule-file
-  overlap or built-in ownership: those inputs are not included in Script Output.
-  Adding them is a proposed improvement, not an applied change. ^[Brian, 2026-12-07]
+- **Approval queue digest:** Sundays at 11 AM Eastern, to Discord's home channel
+  `#reports` and the Desktop/Web sidebar Inbox, never Discord's `#inbox`. Its pre-run
+  script, `pending_review.py`, unpacks every waiting skill edit and memory note, says who
+  owns each skill (built-in, catalog, Brian's own, or new) and adds the rule files
+  (SOUL.md, `C:\vaults\AGENTS.md`, each vault's AGENTS.md and SCHEMA.md). With nothing
+  waiting it prints nothing and the AI run is skipped. Hermes then explains each item in
+  plain English, says whether the rule files already cover it, flags edits to built-in
+  skills (they stop getting Nous's updates) and recommends approve or reject. It reports
+  only and never applies anything. Agent-backed, file tools only, no model pin. Text
+  fields over 12,000 characters are cut with a notice. ^[_config-backup/cron-jobs.json]
+  ^[_config-backup/scripts/pending_review.py]
 - **Setup page check:** daily at 10:30 PM Eastern, working folder `C:\vaults\ai`.
   `setup_check.py` compares settings, jobs, rules, prompts, scripts, skills and plugins
   with the last completed check. Hermes updates only this page and `ai/log.md`, keeps
   the diagram in step, and posts a short summary to `#reports`; no page change means
-  no post. An unchanged setup prints no report, but currently still invokes the AI.
-  Agent-backed,
-  llm-wiki skill, file tools only, no model pin. ^[Brian, 2026-12-08]
+  no post. An unchanged setup prints nothing: the AI does not run and nothing posts.
+  Agent-backed, llm-wiki skill, file tools only, no model pin. ^[Brian, 2026-12-08]
 - **Missed runs** (laptop asleep) run once when it wakes. ^[_config-backup/config.yaml]
 
 ## Backups
@@ -216,6 +220,10 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
   `honcho.json`. ^[.gitignore] ^[AGENTS.md]
 - Older rule files and edited skills are kept in the Hermes folder's `backups\`, and
   `config.yaml.bak-*` copies sit beside config.yaml. ^[Brian, 2026-12-01]
+- **Proposals archive:** `_config-backup\proposals\` keeps a dated copy of every skill
+  edit and memory note Hermes proposes, approved or not, so Brian can look back at them
+  later. The heartbeat and the nightly backup add new ones; nothing is ever deleted or
+  overwritten. ^[_config-backup/proposals/README.md]
 
 ## Web services
 
@@ -227,8 +235,9 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
 
 ## Safety
 
-- Approvals are manual: every risky action asks first. Plan: switch to smart mode once
-  setup is done. ^[_config-backup/config.yaml]
+- Command approvals are in smart mode: Hermes asks first only for commands it judges
+  risky. Scheduled jobs never wait for an approval; a risky command in a job is refused.
+  ^[_config-backup/config.yaml] ^[Brian, 2026-12-07]
 - No action on money, accounts or identity without Brian. Secrets live only in Hermes's
   `.env`. The Webapp is private (Tailscale) and password-protected.
   ^[_config-backup/SOUL.md] ^[AGENTS.md]
@@ -236,7 +245,7 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
 ## Not set up yet
 
 Honcho (memory plugin), GBrain and Graphify, the Claude subscription plugin, other model
-API keys, an AI council, the nightly news job, the remaining vaults, smart approvals, the
+API keys, an AI council, the nightly news job, the remaining vaults, the
 PDF converter bake-off (MinerU, Docling, Marker balanced), the Desktop from Brian's own
 account, and possibly a small always-on server. Update this page as each one lands.
 ^[Brian, 2026-12-03]

@@ -1,5 +1,5 @@
 ---
-title: AI Wiki Log
+title: AI and Tech Wiki Log
 created: 2026-11-19
 updated: 2026-12-08
 type: meta
@@ -7,7 +7,7 @@ tags: [meta]
 sources: []
 ---
 
-# AI Wiki Log
+# AI and Tech Wiki Log
 
 > Chronological record of wiki actions. Entries are append-only.
 > Format: `## [YYYY-MM-DD] action | subject`
@@ -270,11 +270,17 @@ sources: []
 - Content limitation: the report explicitly marks existing-rule coverage unverified because Script Output does not contain the four named rule files. It also cannot establish built-in ownership from the script data, so the built-in warning is conditional. Execution and delivery succeeded; these review criteria were not fully verified.
 - Proposed follow-up only: supply current rule-file contents and reliable built-in ownership metadata in the read-only script output. Do not change the script or prompt without Brian's approval. Updated the architecture page with the verified result and limitations; no pending proposal was approved, rejected or changed.
 
+## [2026-12-07] update | Setup page brought current (edited by Claude)
+
+- Edited `entities/my-second-brain-architecture.md` directly at Brian's request, to record changes made outside Hermes since the page was last updated: the heartbeat's "Waiting for your OK" line, the proposals archive (`_config-backup\proposals\`, filled by the heartbeat and the nightly backup), paper-intake v1.4.0 (arXiv newer-version check) and llm-wiki v2.2.0 (Brian updated it from the command line on 2026-12-07).
+- Corrected: the after-chat self-review runs on the main model (Sol), not Kimi; the Kimi `review` entry is the /review command's reviewer. Approvals are in smart mode (removed from "Not set up yet"). The digest entry now describes the job as it currently is, including the script's skill-ownership and rule-file additions.
+
 ## [2026-12-08] update | Setup page check added to the architecture map
 
 - Checked the live scheduled-job record and `setup_check.py`; updated `entities/my-second-brain-architecture.md` (diagram, model routing and scheduled jobs) with the daily 10:30 PM Eastern check, its page-and-log-only scope, file tools, llm-wiki skill and quiet/report behavior. The YAML-reader import fix is implementation-only and needs no map change.
 - Changed only the setup page and this log; no settings, jobs, skills, scripts, rules or approvals changed. Git commit unavailable with this run's file-only tools.
 - Parent verification: the YAML-reader regression and actual cron-launcher checks passed, followed by a successful rerun and scheduler-confirmed #reports delivery (`4bff01b03e524022909eb022037fd6f8`). Corrected the new entry's quiet-run wording: empty script output still invokes the AI; emitting `{"wakeAgent": false}` would be a separate, unapplied fix. Job settings and Brian's pre-existing rule edits remain unchanged.
+- [2026-12-08] Correction: the 02:46:38 Setup page check logged "script produced no output, skipping AI call" and "skipping delivery" (`logs/agent.log:14986–14987`); corrected the setup page's contrary claim, confirmed no #reports post, and left both scripts unchanged—no wakeAgent signal is needed.
 
 ## [2026-12-08] update | Setup page prose tidied into a current-state map
 
@@ -300,3 +306,8 @@ sources: []
 
 - Confirmed against `queries/scripts-tools-determinism-and-model-weights.md:31–35` that binary describes possible outputs while deterministic describes repeatability; a fixed yes/no rule can have both properties. No new page was needed for this brief clarification, and no online lookup was used.
 - Brian clarified that the stored PDF or wiki is sufficient for basic paper explanations; he does not need the original source fetched online merely to answer those questions. Recorded this clarification here without changing any skills or rule files.
+
+## [2026-12-08] update | Vault scope broadened to AI and tech (edited by Claude)
+
+- At Brian's request, the ai vault now covers AI and tech: AI and machine learning plus general technology (computers, phones, software, networks and the internet). Updated the scope lines in `C:\vaults\AGENTS.md`, this vault's AGENTS.md and SCHEMA.md, and the titles of SCHEMA, index, log, `_ideas.md` and `_understanding.md`. The folder stays `ai`.
+- Added a General tech group to the tag taxonomy with Brian's OK: `hardware`, `software`, `networking`, `security`, `programming`.

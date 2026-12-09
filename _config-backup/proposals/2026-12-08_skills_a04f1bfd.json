@@ -1,0 +1,82 @@
+{
+  "id": "a04f1bfd",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(11 ops: patch, patch, patch, patch, patch, patch, patch, patch, patch, patch, patch) on grounded-citations, hermes-agent, llm-wiki",
+  "origin": "background_review",
+  "created_at": 1796729315.093134,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "llm-wiki",
+        "old_string": "Only after orientation should you ingest, query, or lint. This prevents:",
+        "new_string": "Orient once per working session, not again for every brief follow-up. Reuse the orientation already read unless the vault, relevant files, or task scope changes; repeated full orientation adds work without new evidence.\n\nOnly after orientation should you ingest, query, or lint. This prevents:"
+      },
+      {
+        "action": "patch",
+        "name": "llm-wiki",
+        "old_string": "The `sha256:` lets a future re-ingest of the same URL skip processing when content is unchanged,\nand flag drift when it has changed. Compute over the body only (everything after the closing\n`---`), not the frontmatter itself.",
+        "new_string": "The `sha256:` lets a future re-ingest of the same URL skip processing when content is unchanged,\nand flag drift when it has changed. Finalize encoding, line endings, and the final newline before\nhashing. Hash the exact body bytes after the closing frontmatter delimiter line, including any\nseparating blank line; do not strip whitespace or normalize line endings afterward. Assemble and\nvalidate a new snapshot before treating capture as complete, because a separator added after\nhashing produces false source-drift alarms. Keep completed snapshots immutable."
+      },
+      {
+        "action": "patch",
+        "name": "llm-wiki",
+        "old_string": "   - PDF → use `web_extract` (handles PDFs), save to `raw/papers/`",
+        "new_string": "   - Research paper PDF or arXiv source → use Brian's `paper-intake` skill for conversion, then ingest separately only when requested. Reading an existing local paper for a question is not a new conversion or ingest. For other PDFs, follow the vault's configured conversion route."
+      },
+      {
+        "action": "patch",
+        "name": "llm-wiki",
+        "old_string": "     On re-ingest of the same URL: recompute the sha256, compare to the stored value —\n     skip if identical, flag drift and update if different. This is cheap enough to\n     do on every re-ingest and catches silent source changes.",
+        "new_string": "     On re-ingest of the same URL: compare the newly retrieved body hash with the stored\n     value. Skip identical content; flag different content without overwriting the existing\n     snapshot. When a new capture is authorized, preserve it as a separately identified\n     version and update compiled citations deliberately; otherwise leave the source unchanged."
+      },
+      {
+        "action": "patch",
+        "name": "llm-wiki",
+        "old_string": "③ **Read the relevant pages** using `read_file`.\n④ **Synthesize an answer** from the compiled knowledge. Cite the wiki pages\n   you drew from: \"Based on [[page-a]] and [[page-b]]...\"\n⑤ **File valuable answers back** — if the answer is a substantial comparison,\n   deep dive, or novel synthesis, create a page in `queries/` or `comparisons/`.\n   Don't file trivial lookups — only answers that would be painful to re-derive.\n⑥ **Update log.md** with the query and whether it was filed.",
+        "new_string": "③ **Read the relevant compiled pages** using `read_file`. For Brian's basic paper questions,\n   the existing wiki and stored paper are sufficient sources; do not hunt down the online\n   original merely to re-check or cite material already available locally. If a precise claim\n   needs more support, inspect the corresponding section of the saved Markdown or PDF first.\n   Escalate to external retrieval when there is a real evidence gap, a current/version-sensitive\n   question, an explicit request, or a higher-priority verification requirement.\n④ **Answer at the requested depth.** Give a simple confirmation in a few sentences rather\n   than launching another research or ingestion workflow. For a substantial explanation,\n   build from the compiled knowledge and distinguish source claims from illustrative examples.\n   Cite the actual local pages or paper sections used; say whether the basis was the wiki,\n   selected paper passages, or a broader paper reading rather than implying all three.\n⑤ **File valuable answers back** — if the answer is a substantial comparison,\n   deep dive, or novel synthesis, create a page in `queries/` or `comparisons/`.\n   Don't file trivial lookups or collect new raw sources for an explanation the current wiki\n   already supports; only file work that would be painful to re-derive.\n⑥ **Update log.md** with the query and whether it was filed. Keep a trivial clarification's\n   record brief; do not expand its scope into unrelated page edits or a full-vault audit."
+      },
+      {
+        "action": "patch",
+        "name": "grounded-citations",
+        "old_string": "② **Register every source at retrieval time.** After each `web_search` /\n`web_extract` / `browser_exec` / fetch, pass the URLs to `sources.py add`\n(or pipe the raw JSON through `sources.py ingest`). Do this *before* writing\nprose. Registering later, from memory, is the failure mode this skill exists to\nprevent.",
+        "new_string": "② **Retrieve, inspect, then register the evidence actually available.** After each\n`web_search` / `web_extract` / `browser_exec` / fetch, register the returned URLs with\n`sources.py add` or `sources.py ingest` before drafting. Preserve the distinction between a\nsearch result, an inspected passage, and the full source: registration alone does not upgrade\none into another. `add`, `ingest`, `list`, `render`, and `verify` manage citation identities;\nthey do not fetch or read a source. Never describe a paper or repository as checked merely\nbecause its URL is in the ledger.\n\nFor a local wiki page, saved Markdown, or PDF, cite the real path and relevant section or page;\ndo not fetch an online counterpart or invent a URL merely to fit the web ledger. Follow the\nvault's local provenance format. When the runtime supplies native web citations, use that\nrequired chat format rather than adding a competing hand-built citation system."
+      },
+      {
+        "action": "patch",
+        "name": "grounded-citations",
+        "old_string": "Green means: every `[n]` in the draft exists in the ledger, the Sources block\nlists exactly the cited ids with the ledger's URLs, and the cited share of\nsource-bearing sentences meets the threshold. Read the warnings even when the\nexit code is 0 — uncited registered sources usually mean a claim lost its\nattribution during editing.",
+        "new_string": "Green means: every `[n]` in the draft exists in the ledger and the Sources block matches\nthe cited ids and URLs; a coverage threshold is checked only when requested. It does not prove\nthat a page was fetched, that the cited passage supports the sentence, or that the claim is\ntrue. Review the actual passage-to-claim mapping separately. Read the reported coverage and\nwarnings even when the exit code is zero; report identifier validation, evidence matching,\nand factual corroboration as different checks rather than calling all of them fact-checking.\nWhen asked what an explanation was based on, describe the material actually inspected and\nlabel original examples or analogies as illustrations."
+      },
+      {
+        "action": "patch",
+        "name": "grounded-citations",
+        "file_path": "references/grounding-rationale.md",
+        "old_string": "Hallucinated citations happen when a model reconstructs a URL from memory. If\nthe only thing the model has to emit is a small integer it was handed at\nretrieval time, there is nothing to reconstruct — a wrong id is detectable\n(it's not in the ledger) and a wrong URL is impossible (the model never types\none; `render` does). This is the property Perplexity's product relies on, and\nit's why the ledger, not the prose, owns the URL.",
+        "new_string": "A URL ledger reduces reconstruction errors by making the model emit an assigned integer\nwhile `render` supplies the registered URL. It detects unknown ids and prevents manual URL\nretyping in the rendered list. It cannot detect every wrong attribution: an incorrect but\nregistered id, an irrelevant URL, or a page that was never inspected can still pass. Treat\nretrieval evidence and claim support as separate requirements, because a valid mapping is\ncitation bookkeeping rather than proof that the source was read or supports the answer."
+      },
+      {
+        "action": "patch",
+        "name": "grounded-citations",
+        "file_path": "references/citation-formats.md",
+        "old_string": "Hand off to the `grounded-citations` skill. Export with\n`--style bibtex` into `references.bib`, then follow that skill's citation\nverification (it greps `\\\\cite{...}` against the .bib). The ledger's job ends at\nproducing verified URL entries; venue formatting is that skill's domain.",
+        "new_string": "Hand off to the project's academic bibliography workflow, such as the `arxiv` skill.\nThe ledger can export registered URLs with `--style bibtex`, but that export does not itself\nverify paper metadata, citation keys, or venue formatting. Follow the bibliography workflow's\nmetadata and citation checks rather than referring back to this skill as its own handoff."
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "| Debugging: voice, tools missing, gateway, aux models | `references/troubleshooting.md` |",
+        "new_string": "| Debugging: voice, tools missing, gateway, aux models, repeated replies or unexpected footers | `references/troubleshooting.md` |"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/troubleshooting.md",
+        "old_string": "### Platform-specific issues",
+        "new_string": "### Repeated replies, synthetic continuations, or duplicate chat bubbles\n\nTrace the generation-to-display pipeline before blaming a surface or restarting services:\n\n1. Identify the active profile and affected session from a distinctive user-message fragment.\n   Inspect the current `messages` and `sessions` schema before querying the canonical store;\n   open SQLite with `sqlite3.connect(f\"file:{db_path.resolve().as_posix()}?mode=ro\", uri=True)`.\n   Select only the affected turn's rows, ordered by message id, with `role`, `timestamp`,\n   `finish_reason`, `content`, `tool_calls`, and available display/message identity fields.\n2. Count distinct assistant texts and compare their identities programmatically. Distinguish\n   two model answers from one answer shown twice; a difference between visible bubbles and\n   durable rows narrows the problem to delivery/projection but does not establish its exact cause.\n3. Inspect synthetic user rows between an apparently complete answer and the next answer.\n   Search their exact wording or named constant in the installed source. For Codex continuation\n   checks, trace `session_rules/turns.py`, `agent/turn_final_response.py`, and the current\n   `looks_like_codex_intermediate_ack` implementation in `agent/agent_runtime_helpers.py`.\n   An answer marked `incomplete` followed by a continuation nudge is evidence of recovery logic,\n   not evidence that the person submitted the question again.\n4. Replay the captured user text and answer through the production detector in a scratch probe,\n   without another live model request. Use the active mode and its workspace requirement, and\n   reproduce the original no-tool-results boundary. The helper accepts an agent-like object\n   with `_strip_think_blocks`, as demonstrated by its in-tree tests. Compare the unchanged\n   answer with minimal controls that remove a future-action phrase or an unrelated action-word\n   match. Inspect the matched substrings: independent sentences and word fragments can combine\n   into a false action acknowledgment even when the answer is complete.\n5. Investigate remaining identical copies separately. Trace interim emissions, final completion\n   frames, persisted row identities, and the Desktop stream-settlement code. Do not claim that\n   proving a continuation false positive also proves the cause of extra identical bubbles.\n6. Report the confirmed generating component, reproduction result, and unverified display\n   behavior separately. A detector fix needs the complete explanatory answer as a negative\n   regression case plus a genuine unfinished-action acknowledgment as a positive control;\n   disabling all continuation safeguards is not the default repair.\n\n### Runtime footer appears on an unexpected surface\n\n1. Load the active configuration with Hermes' shipped YAML reader\n   (`from hermes_yaml import safe_load`) so the probe uses the project's YAML semantics rather\n   than adding another parser dependency. Print only the relevant display fields.\n2. Resolve `display.runtime_footer` and `display.platforms.<platform>.runtime_footer` together;\n   a global enablement is inherited wherever no platform override replaces it. Inspect the\n   installed `_platform_config_key` before choosing the key: local sessions may map to `cli`,\n   not a separate `desktop` entry.\n3. Call `gateway.runtime_footer.resolve_footer_config(config, platform_key)` in a read-only\n   probe and inspect `build_footer_line` and the delivery path when necessary. A backend-added\n   plain-text footer can appear even when the client exposes no dedicated footer control.\n4. Explain fields using the installed formatter: `context_pct` is context-window occupancy,\n   and `cwd` is a runtime working directory, not proof of which knowledge vault supplied evidence.\n   Compare raw stored assistant content with delivered text before attributing footer text to\n   the model or to another messaging platform.\n5. Keep scope changes separate from message-duplication repairs. Verify supported UI or command\n   controls before recommending them, then obtain approval before changing global or per-surface\n   behavior.\n\n### Platform-specific issues"
+      }
+    ]
+  }
+}

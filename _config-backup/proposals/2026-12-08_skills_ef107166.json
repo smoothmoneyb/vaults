@@ -1,0 +1,94 @@
+{
+  "id": "ef107166",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(13 ops: patch, patch, patch, patch, patch, patch, patch, patch, patch, patch, patch, patch, patch) on grounded-citations, llm-wiki",
+  "origin": "background_review",
+  "created_at": 1796724335.7564914,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "grounded-citations",
+        "old_string": "Every claim taken from an outside source gets an inline numbered citation and a\n`Sources:` list, Perplexity-style. A ledger script owns the `url → [n]` mapping\nso the numbers and URLs come from retrieval, never from memory — the model only\never emits small integers it was handed.",
+        "new_string": "Ground outside-source claims in passages actually inspected. For written artifacts\nand chat surfaces without native source citations, use inline numbered citations\nand a rendered `Sources:` list. Where the surface supplies native retrieval\ncitations, follow its citation rules instead; never fabricate native citation\nhandles from ledger URLs. The ledger owns the `url → [n]` mapping for numbered\noutput, but registration alone does not establish retrieval or source support."
+      },
+      {
+        "action": "patch",
+        "name": "grounded-citations",
+        "old_string": "② **Register every source at retrieval time.** After each `web_search` /\n`web_extract` / `browser_exec` / fetch, pass the URLs to `sources.py add`\n(or pipe the raw JSON through `sources.py ingest`). Do this *before* writing\nprose. Registering later, from memory, is the failure mode this skill exists to\nprevent.",
+        "new_string": "② **Retrieve, inspect, then register sources before drafting.** After an actual\nsearch or fetch, pass its returned URLs to `sources.py add` (or feed its JSON to\n`sources.py ingest`). Treat `add` as metadata storage: it does not fetch a page,\nvalidate its existence, or verify a claim. Before citing page-body claims, retrieve\nand inspect the supporting passages; a batch's successful status, page titles,\nand character counts are not passage inspection. Describe a source as read or\ncross-checked only after that work occurred, because a planned lookup or a stored\nURL is not evidence of completed research."
+      },
+      {
+        "action": "patch",
+        "name": "grounded-citations",
+        "old_string": "- Claims from your own knowledge get no citation.\n- Conflicting sources: present both readings, each with its own id.",
+        "new_string": "- Separate source-backed statements from your own synthesis, inferences, and\n  hypothetical examples; label an illustrative example rather than attributing\n  it to a paper that did not contain it.\n- Conflicting sources: present both readings, each with its own id."
+      },
+      {
+        "action": "patch",
+        "name": "grounded-citations",
+        "old_string": "⑥ **Chat answers** follow the same steps with the draft in your reply: register\nsources, cite inline, end with the rendered `Sources:` list. For a short answer\nyou may render the block from `sources.py render --only <ids>` instead of\nwriting to a file.",
+        "new_string": "⑥ **Chat answers** follow the same retrieval and support checks. Use native source\ncitations when the surface requires them; otherwise cite ledger ids inline and\nappend the rendered `Sources:` list. For a short numbered answer, render with\n`sources.py render --only <ids>` instead of writing a draft file."
+      },
+      {
+        "action": "patch",
+        "name": "grounded-citations",
+        "old_string": "- **Citing a search snippet as if you read the page.** A `web_search`\n  description supports only what it literally says. Cite the extracted page\n  when the claim needs the body — `web_extract` it first.",
+        "new_string": "- **Preserve the level of source access.** Distinguish a compiled wiki page, a\n  paper summary, search snippets, inspected local full-text passages, and a fresh\n  online read when explaining provenance; these are different evidence paths.\n  A snippet supports only its displayed text, and a partial search of a saved\n  paper is not a full-paper review. If a prior answer or research log overstated\n  access, correct that claim explicitly rather than using a later fetch to imply\n  the earlier check occurred."
+      },
+      {
+        "action": "patch",
+        "name": "grounded-citations",
+        "old_string": "Green means: every `[n]` in the draft exists in the ledger, the Sources block\nlists exactly the cited ids with the ledger's URLs, and the cited share of\nsource-bearing sentences meets the threshold. Read the warnings even when the\nexit code is 0 — uncited registered sources usually mean a claim lost its\nattribution during editing.",
+        "new_string": "Interpret the result by the checks actually enabled:\n\n- Plain `verify` and `--strict` check citation identities and Sources-block\n  consistency; a successful exit is not proof of sentence-level coverage or\n  factual support.\n- Use `--min-coverage` when sentence-level coverage is an acceptance criterion,\n  and read the reported numerator, denominator, and percentage rather than\n  inferring coverage from `citations OK`. Paragraph-level wiki provenance may\n  require a separate check because it is not the same citation syntax.\n- `--evidence` checks that cited sources have attached matching quotes; still\n  inspect whether those quotes support the actual claims, because quote\n  presence alone does not establish entailment.\n- Fix genuinely unsupported sentences by inspecting evidence, qualifying them,\n  or removing them—not by attaching nearby citations to inflate coverage.\n\nReport reference integrity, coverage, quote matching, and substantive fact-checking\nseparately. Read warnings even when the exit code is 0; an uncited registered\nsource may indicate that attribution was lost during editing."
+      },
+      {
+        "action": "patch",
+        "name": "grounded-citations",
+        "file_path": "references/grounding-rationale.md",
+        "old_string": "Hallucinated citations happen when a model reconstructs a URL from memory. If\nthe only thing the model has to emit is a small integer it was handed at\nretrieval time, there is nothing to reconstruct — a wrong id is detectable\n(it's not in the ledger) and a wrong URL is impossible (the model never types\none; `render` does). This is the property Perplexity's product relies on, and\nit's why the ledger, not the prose, owns the URL.",
+        "new_string": "Reconstructing URLs from memory creates citation errors. Having the model emit\nan id assigned from retrieval output makes unknown ids detectable and lets\n`render` reproduce the registered URL without retyping it. This protects the\nid-to-URL mapping, not the truth of its inputs: an incorrect or unread URL can\nstill be registered. Retrieve the source and inspect supporting passages before\ntreating that mapping as evidence."
+      },
+      {
+        "action": "patch",
+        "name": "grounded-citations",
+        "file_path": "references/grounding-rationale.md",
+        "old_string": "Perplexity forbids raw URLs in the answer because its UI renders source cards.\nHermes has no such UI layer in chat or in a written file, so this skill renders\nthe id → URL list explicitly instead.",
+        "new_string": "Choose citation presentation for the actual output surface. A chat surface may\nprovide native source cards or retrieval citations; use those when required.\nFor written files and surfaces without native citations, render the ledger's\nid-to-URL list explicitly. Neither presentation proves that the linked content\nwas fetched or that it supports the sentence."
+      },
+      {
+        "action": "patch",
+        "name": "grounded-citations",
+        "file_path": "references/citation-formats.md",
+        "old_string": "## Markdown / chat answers\n\nInline `[n]` immediately after the sentence. Block at the end:",
+        "new_string": "## Markdown / chat answers\n\nUse the chat surface's native retrieval citations when required; do not substitute\nraw links or invent native handles from ledger entries. For Markdown artifacts\nand chat without native citations, place `[n]` immediately after the supported\nsentence and render a block at the end:"
+      },
+      {
+        "action": "patch",
+        "name": "llm-wiki",
+        "old_string": "The `sha256:` lets a future re-ingest of the same URL skip processing when content is unchanged,\nand flag drift when it has changed. Compute over the body only (everything after the closing\n`---`), not the frontmatter itself.",
+        "new_string": "The `sha256:` lets a future re-ingest skip unchanged content and detect drift.\nFinalize the serialized body before hashing: hash the exact bytes after the closing\nfrontmatter delimiter line and its line ending, including any separating blank\nline, trailing newline, and actual newline encoding. Hashing just the retrieved\ntext and then inserting a blank line produces an immediate mismatch.\n\nAssemble the complete snapshot in scratch space, verify its body hash against\nthose saved bytes, then create the immutable `raw/` file. Correct preparation\nerrors in scratch, not by rewriting a captured source or replacing its checksum\nto make validation pass; that would erase evidence of genuine drift."
+      },
+      {
+        "action": "patch",
+        "name": "llm-wiki",
+        "old_string": "   - PDF → use `web_extract` (handles PDFs), save to `raw/papers/`",
+        "new_string": "   - PDF → use the source-conversion workflow authorized by the vault's rules;\n     ingest its converted Markdown rather than assuming generic PDF extraction\n     is the permitted paper-intake path."
+      },
+      {
+        "action": "patch",
+        "name": "llm-wiki",
+        "old_string": "   - **Add raw frontmatter** (`source_url`, `ingested`, `sha256` of the body).\n     On re-ingest of the same URL: recompute the sha256, compare to the stored value —\n     skip if identical, flag drift and update if different. This is cheap enough to\n     do on every re-ingest and catches silent source changes.",
+        "new_string": "   - **Prepare and validate raw frontmatter** (`source_url`, `ingested`, `sha256`\n     of the exact serialized body) before creating the immutable snapshot, using\n     the raw-frontmatter procedure above. On re-ingest of the same URL, compare\n     the newly retrieved content with the existing snapshot: skip if identical;\n     if changed, preserve the old snapshot and capture a distinctly named version.\n     Do not update the old source in place."
+      },
+      {
+        "action": "patch",
+        "name": "llm-wiki",
+        "old_string": "③ **Read the relevant pages** using `read_file`.\n④ **Synthesize an answer** from the compiled knowledge. Cite the wiki pages\n   you drew from: \"Based on [[page-a]] and [[page-b]]...\"",
+        "new_string": "③ **Read the relevant pages** using `read_file`, then identify the specific gaps.\n   Consult the saved primary source for exact paper mechanisms, wording, or\n   disputed details; retrieve additional sources for uncovered concepts or facts\n   needing a current check. Batch independent lookups, but avoid expanding a\n   focused explanation into a broad literature collection when the existing wiki\n   and a few targeted sources suffice.\n④ **Synthesize an answer** from the evidence actually consulted. Cite the wiki\n   pages you drew from and distinguish compiled knowledge from inspected primary\n   passages and your own illustrative examples; a source link on a wiki page is\n   not evidence that you opened its original during this query."
+      }
+    ]
+  }
+}
