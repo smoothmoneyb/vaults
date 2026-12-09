@@ -4,7 +4,7 @@ created: 2026-12-03
 updated: 2026-12-08
 type: entity
 tags: [setup, agent]
-sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, AGENTS.md, .gitignore]
+sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, AGENTS.md, ai/AGENTS.md, .gitignore]
 confidence: high
 ---
 
@@ -34,7 +34,7 @@ flowchart LR
         reviewScript["pending_review.py<br/>read-only approval digest pre-run"]
         setupScript["setup_check.py<br/>compares setup with last completed check"]
         desktopInbox["Desktop/Web Inbox<br/>approval digest results · not Discord #inbox"]
-        vaults[("C:/vaults<br/>inbox · ai · more planned")]
+        vaults[("C:/vaults<br/>inbox · ai (AI and tech) · more planned")]
     end
     gh[("GitHub<br/>smoothmoneyb/vaults, private")]
     phone --> discord --> gw
@@ -150,9 +150,11 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
 
 ## Vaults and the inbox
 
-- **ai** is the only vault so far (open evidence scope). Planned, to be built after the
-  Phase 8 tests: pharmacy (closed), politics, music, forex, philosophy (with religion and
-  biblical scholarship) and personal. Vaults never nest. ^[AGENTS.md]
+- **ai** is the only vault so far, covering AI and machine learning plus general technology
+  (computers, phones, software, networks and the internet), with open evidence scope.
+  Planned, created when needed: pharmacy (closed), politics, music, forex, philosophy
+  (with religion and biblical scholarship) and personal. Vaults never nest.
+  ^[AGENTS.md] ^[ai/AGENTS.md]
 - **inbox** holds captures waiting for triage, `_scratchpad.md` for ideas with no vault
   yet, and `pdf-tests\` (git-ignored) for staging and experiments. ^[AGENTS.md]
 - **Four words:** capture (to the inbox), convert (a source into one Markdown file in a
@@ -205,8 +207,9 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
 - **Setup page check:** daily at 10:30 PM Eastern, working folder `C:\vaults\ai`.
   `setup_check.py` compares settings, jobs, rules, prompts, scripts, skills and plugins
   with the last completed check. Hermes updates only this page and `ai/log.md`, keeps
-  the diagram in step, and posts a short summary to `#reports`; no page change means
-  no post. An unchanged setup prints nothing: the AI does not run and nothing posts.
+  the diagram in step, and leaves the git commit to Nightly backup. It posts a short
+  summary to `#reports`; no page change means no post. An unchanged setup prints nothing:
+  the AI does not run and nothing posts.
   Agent-backed, llm-wiki skill, file tools only, no model pin. ^[Brian, 2026-12-08]
 - **Missed runs** (laptop asleep) run once when it wakes. ^[_config-backup/config.yaml]
 

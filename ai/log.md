@@ -311,3 +311,7 @@ sources: []
 
 - At Brian's request, the ai vault now covers AI and tech: AI and machine learning plus general technology (computers, phones, software, networks and the internet). Updated the scope lines in `C:\vaults\AGENTS.md`, this vault's AGENTS.md and SCHEMA.md, and the titles of SCHEMA, index, log, `_ideas.md` and `_understanding.md`. The folder stays `ai`.
 - Added a General tech group to the tag taxonomy with Brian's OK: `hardware`, `software`, `networking`, `security`, `programming`.
+
+## [2026-12-08] update | Setup map reflects AI-and-tech scope and backup-owned commit
+
+- Updated `entities/my-second-brain-architecture.md`: diagram and vault description now show ai's AI-and-tech scope and creation of planned vaults when needed; Setup page check leaves its git commit to Nightly backup. Checked the live AGENTS.md files and SCHEMA.md against the supplied changes. Changed only the setup page and this `log.md`; no commit or settings, jobs, skills, scripts, rules or approval changes.
