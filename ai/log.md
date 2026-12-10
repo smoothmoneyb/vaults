@@ -1,7 +1,7 @@
 ---
 title: AI and Tech Wiki Log
 created: 2026-11-19
-updated: 2026-12-08
+updated: 2026-12-09
 type: meta
 tags: [meta]
 sources: []
@@ -320,3 +320,7 @@ sources: []
 
 - At Brian's request, moved the 11 web pages saved on 2026-12-08 for [[queries/scripts-tools-determinism-and-model-weights]] from `raw/articles/` to `_archive/raw/articles/` (same file names). They were fetched to support one chat answer, not sources Brian chose to ingest. The query page's citations now point to the archived copies.
 - Renamed the new tag `programming` to `coding` at Brian's request, before any page used it.
+
+## [2026-12-09] update | Setup map reflects Hermes v1.0.0 and answer-source rules
+
+- Updated `entities/my-second-brain-architecture.md`: Hermes v1.0.0 in the diagram and text, the live enabled-plugin list (without implying connected accounts or devices), coding in ai's scope, and wiki-first answers with selective source/web checks and no unrequested answer filing. Read the live rules, schema, plugin setting and installed plugin manifests; built-in skill refreshes and the unused tag rename require no further map changes. Changed only the setup page and this log; git commit remains Nightly backup's job.

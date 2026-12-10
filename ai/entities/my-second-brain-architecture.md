@@ -1,7 +1,7 @@
 ---
 title: My second brain (architecture)
 created: 2026-12-03
-updated: 2026-12-08
+updated: 2026-12-09
 type: entity
 tags: [setup, agent]
 sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, AGENTS.md, ai/AGENTS.md, .gitignore]
@@ -23,7 +23,8 @@ flowchart LR
     ts["Tailscale<br/>private https address"]
     subgraph laptop["Windows laptop · Hermes account"]
         gw["Hermes gateway<br/>starts at login"]
-        agent["Hermes Agent v0.23.6<br/>main: GPT-6.1 Sol<br/>fallback: Kimi K3.1"]
+        agent["Hermes Agent v1.0.0<br/>main: GPT-6.1 Sol<br/>fallback: Kimi K3.1"]
+        plugins["Enabled Hermes plugins<br/>google · hermes-mobile-app-connector<br/>qqbot · weixin"]
         logo["Desktop appearance<br/>Classic Hermes Logo v1.1.0<br/>classic default · optional PNG"]
         logoAssets["Private plugin image folder<br/>logo.png optional<br/>classic PNG copies saved"]
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
@@ -43,6 +44,7 @@ flowchart LR
     pc --> logo
     logo --> logoAssets
     gw --> agent
+    gw -- enabled plugin packages --> plugins
     agent --> rules
     agent --> skills
     agent --> vaults
@@ -60,7 +62,7 @@ flowchart LR
 
 ## In short
 
-Brian's second brain runs on Hermes Agent v0.23.6 from Nous Research, in its own Windows
+Brian's second brain runs on Hermes Agent v1.0.0 from Nous Research, in its own Windows
 account ("Hermes") on his laptop. A gateway process starts when that account logs in and
 connects Hermes to Discord. Brian also works through the Desktop app and the Webapp (the
 Desktop workspace in a browser, reachable from anywhere over Tailscale). Knowledge lives in
@@ -85,6 +87,13 @@ Obsidian vault. ^[_config-backup/config.yaml] ^[Brian, 2026-12-04]
   `https://computer.tail989ef5.ts.net` with Tailscale Serve (free Personal plan, runs
   unattended). It needs a username and password; approvals work there, phone included.
   ^[_config-backup/config.yaml]
+
+### Hermes plugins
+
+`config.yaml` enables `google`, `hermes-mobile-app-connector`, `qqbot` and `weixin`.
+These are Hermes-side plugin packages, separate from the Desktop logo plugin below.
+Being enabled does not by itself confirm signed-in accounts, paired mobile devices or
+connected messaging channels. ^[_config-backup/config.yaml]
 
 ### Desktop appearance
 
@@ -151,7 +160,7 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
 ## Vaults and the inbox
 
 - **ai** is the only vault so far, covering AI and machine learning plus general technology
-  (computers, phones, software, networks and the internet), with open evidence scope.
+  (computers, phones, software, coding, networks and the internet), with open evidence scope.
   Planned, created when needed: pharmacy (closed), politics, music, forex, philosophy
   (with religion and biblical scholarship) and personal. Vaults never nest.
   ^[AGENTS.md] ^[ai/AGENTS.md]
@@ -161,6 +170,19 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
   vault's `raw\`), ingest (build wiki pages), triage (sort and convert inbox items).
   Nothing happens until Brian asks. Ideas go to a vault's `_ideas.md` or the scratchpad,
   with two-way links to related pages. ^[AGENTS.md]
+
+### Answers and sources
+
+- **Start with the wiki** for topics a vault covers. Open a stored source only when the
+  wiki is missing something or unclear; general background can come from the model's
+  own knowledge. ^[AGENTS.md]
+- **Use the web when needed:** for current information, possibly outdated stored sources,
+  or when Brian asks. A quick check is fine; a research project needs his request. Say
+  whether the answer used the wiki, a stored source, model knowledge or the web, and cite
+  only material actually opened. ^[AGENTS.md]
+- **Answers stay in chat.** Do not file them in `queries\` or save web pages into `raw\`
+  just to support an answer unless Brian asks. Tutoring still tracks demonstrated mastery
+  and confusion in `_understanding.md`. ^[AGENTS.md]
 
 ## Skills
 

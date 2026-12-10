@@ -1,0 +1,26 @@
+{
+  "id": "3711bda5",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(2 ops: patch, patch) on hermes-agent",
+  "origin": "background_review",
+  "created_at": 1796865474.0000417,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "new_string": "| Debugging: voice, tools missing, gateway, aux models, duplicate replies, vanished bubbles, runtime footers | `references/troubleshooting.md` |",
+        "old_string": "| Debugging: voice, tools missing, gateway, aux models | `references/troubleshooting.md` |"
+      },
+      {
+        "action": "patch",
+        "file_path": "references/troubleshooting.md",
+        "name": "hermes-agent",
+        "new_string": "### Duplicate replies, vanished bubbles, or unexpected footers\n\nDiagnose read-only first. Do not disable continuation safeguards, change footer settings, restart, or upgrade to test a theory without the user's approval; those actions change both behavior and evidence.\n\n1. **Establish the canonical record before explaining the screen.** Open `state.db` through SQLite's `mode=ro` URI and inspect the incident window in timestamp order. Capture message role, content or a content hash, `finish_reason`, `active`, `compacted`, display ordering/kind, and message UID; select only the columns needed rather than dumping the database.\n   - Count **distinct stored assistant texts**, not visible bubbles. Separate assistant rows can be genuine additional answers; several bubbles can also be projections of one stored row.\n   - An incomplete finish followed by an internal continuation row and another assistant answer supports continuation-generated output, not a pure rendering duplicate.\n   - Treat `active=0` or `compacted=1` as the row's **current** projection state, not proof of deletion, a cleanup actor, or when its visibility changed.\n2. **Separate stored content, delivery decoration, and Desktop rendering.** If a footer is absent from stored assistant content but present on delivery, trace the gateway's runtime-footer builder and effective platform config; local/Desktop traffic may use the CLI config key. Keep the model's prose signature, the gateway runtime footer, and Desktop's message-action footer conceptually distinct.\n   - Inspect stream completion, interim/final folding, and resume/history reconciliation. An identical sealed interim and settled reply backed by one stored row supports a UI twin.\n   - Reopening a chat can rebuild the view from canonical history and drop transient bubbles or delivery-only decoration. Without a before/after UI event trace, report this as likely reconciliation—not proven autonomous cleanup.\n3. **Check actual changes before crediting a fix.** Run `git status --short`, read the update receipt's old/new SHAs, initiator and restart outcome, then run `git diff OLD_SHA NEW_SHA -- <relevant-files>`. Code present in both versions was not introduced by the upgrade. Distinguish assistant edits, upstream code, installation time, and the separate effect of a reload/restart; commit authorship dates do not establish when code reached the running app.\n4. **Use a narrow replay probe only if needed.** Exercise the suspect acknowledgement/footer functions with the real config loaded read-only and the installed `hermes_yaml.safe_load`; do not install a second YAML parser or patch production code for the probe. Preserve assertions **and actual stdout** in the diagnostic report—expected values in a scratch script are not observed results, and scratch files are temporary.\n5. **Keep evidence collection bounded and scoped.** Set an explicit `path` on every `search_files` call outside the current repository, and bound Git history with `-n`, `-S`, or a path filter instead of dumping a whole range. Use bound SQL parameters rather than shell-interpolated values so quoting cannot change the query.\n6. **Report confidence separately for each layer.** State what is verified (stored answers, relevant code, updates), what is a supported inference (interim/final duplication or rehydration), and what remains unproven (the exact historical bubble sequence). If the user elects no change, stop at diagnosis; if it recurs, ask for a screenshot before reopening the chat to preserve transient evidence.\n\n### web_extract shows a stale page (result caching)\n",
+        "old_string": "### web_extract shows a stale page (result caching)\n"
+      }
+    ]
+  }
+}
