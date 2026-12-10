@@ -1,7 +1,7 @@
 ---
 title: AI and Tech Wiki Log
 created: 2026-11-19
-updated: 2026-12-09
+updated: 2026-12-10
 type: meta
 tags: [meta]
 sources: []
@@ -324,3 +324,11 @@ sources: []
 ## [2026-12-09] update | Setup map reflects Hermes v1.0.0 and answer-source rules
 
 - Updated `entities/my-second-brain-architecture.md`: Hermes v1.0.0 in the diagram and text, the live enabled-plugin list (without implying connected accounts or devices), coding in ai's scope, and wiki-first answers with selective source/web checks and no unrequested answer filing. Read the live rules, schema, plugin setting and installed plugin manifests; built-in skill refreshes and the unused tag rename require no further map changes. Changed only the setup page and this log; git commit remains Nightly backup's job.
+
+## [2026-12-10] update | Captured two Hermes Desktop feature ideas
+
+- At Brian's request, added two entries to `_ideas.md`: Ctrl+F for the in-app browser and text-only inline comments on assistant responses in the main chat.
+- Preserved the mouse-driven selection-popup → note → Add to chat → single combined send workflow; right-click is an acceptable alternative, not a required first implementation. Selected text and its note must both remain visible after sending; Claude-style quotation appearance is optional. Screenshots, originating-answer bookkeeping and persistent original highlights are outside the first-version requirements.
+- Recorded plugin-first preferences, willingness to consider a small upstream contribution or deliberately maintained custom build, and the distinction between read-only feasibility findings and an untested implementation. Capturing the ideas does not authorize building or submitting them.
+- Linked each idea to the existing setup page and to the other proposed feature. The ideas remain outside the compiled wiki: no ingestion, source snapshots, new wiki pages or index/page-count changes. The live setup and its architecture map are unchanged.
+- Changed only `_ideas.md` and this log; Brian's pre-existing top-level `AGENTS.md` edit was left alone.

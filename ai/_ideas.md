@@ -23,3 +23,26 @@ Brian's ideas for exploration. These are outside the compiled wiki until he asks
 - **Link capture:** [[inbox/2026-12-08-icm-architect]].
 - **Related wiki pages:** [[entities/my-second-brain-architecture]] — the current setup to compare against; [[concepts/agent-harnesses]] — external structure and guidance around an agent.
 - **Status:** Captured for later exploration; integration options and compatibility have not been evaluated. Not installed, implemented or ingested.
+
+## 2026-12-10 — Ctrl+F in the Hermes in-app browser
+
+- **Idea:** Add ordinary find-in-page to the website open in Hermes's in-app browser, distinct from searching the main chat transcript.
+- **Desired behavior:** Ctrl+F opens a search field for the browser page, highlights matches and supports moving between them. Search should target the appropriate pane rather than accidentally searching the chat.
+- **Implementation preference:** A supported Desktop plugin first. Consider a small core addition or a deliberately maintained custom app version only if needed; avoid fragile runtime changes to Hermes's private interface structure.
+- **Assessment so far:** Prior read-only documentation and source inspection suggested reusing Electron's existing page-search machinery. This is a feasibility assessment, not a tested implementation; whether the current plugin interfaces are sufficient still needs checking before building.
+- **Related wiki page:** [[entities/my-second-brain-architecture]] — the current Desktop workspace and existing Desktop customization.
+- **Related idea:** [[_ideas#2026-12-10 — Text-only inline comments on Hermes responses]] — the other proposed Desktop improvement.
+- **Status:** Captured at Brian's request. Not implemented, installed or ingested; no pull request submitted.
+
+## 2026-12-10 — Text-only inline comments on Hermes responses
+
+- **Idea:** Quickly respond to several selected passages from an assistant answer in the main chat, with a separate note or question attached to each passage, and send them together as one message.
+- **Preferred interaction:** Mouse-select text in a completed assistant response → a small nearby **Add comment** popup appears → write a note → click **Add to chat** → repeat for other passages → send the collected quote–comment pairs together, optionally alongside an ordinary message. A right-click **Add comment** menu item is an acceptable alternative; a keyboard shortcut is optional, not the required workflow.
+- **Draft and sent result:** Keep each exact selected passage immediately beside or above its own note. Both must remain visible in the sent conversation. Compact editable cards near the composer are suitable before sending. Claude-style subdued quotes with a vertical line are a visual bonus, not a first-version requirement; clearly paired plain text is acceptable.
+- **Keep the first version simple:** Text only. No screenshots, webpage HTML, styles or selectors. No originating-answer identifiers, jump-back links or persistent highlights over the original answer are required. Do not send each annotation separately or send anything until Brian submits the combined message.
+- **Implementation preference:** A supported Desktop plugin first, with a plugin-owned selection popup as the leading approach. Brian is open to offering a small core improvement or missing extension point to Nous by pull request, and to a deliberately maintained custom build if necessary. Acceptance upstream is not a prerequisite for personal use. No implementation or submission is authorized merely by capturing this idea.
+- **Assessment so far:** Prior read-only inspection suggested that standard text-selection handling plus plugin-owned controls and supported composer text insertion could cover a useful first version. The popup, selection preservation, draft handling and correct conversation targeting have not been prototyped. A native transcript right-click action and exact Claude-style sent-message appearance may need an additional supported interface or a small core change; do not treat either as already available.
+- **Research starting points:** [Desktop Plugin SDK](https://hermesagent.com/docs/developer-guide/desktop-plugin-sdk), [plugin contribution rules](https://hermesagent.com/docs/developer-guide/plugins/catalog-submission), and [update behavior for custom versions](https://hermesagent.com/docs/getting-started/updating). These are pointers from the feasibility discussion, not ingested sources; recheck the live interfaces before implementation.
+- **Related wiki page:** [[entities/my-second-brain-architecture]] — the current Desktop workspace and supported customization approach.
+- **Related idea:** [[_ideas#2026-12-10 — Ctrl+F in the Hermes in-app browser]].
+- **Status:** Captured at Brian's request. Not implemented, installed or ingested; no pull request submitted.
