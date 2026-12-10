@@ -332,3 +332,9 @@ sources: []
 - Recorded plugin-first preferences, willingness to consider a small upstream contribution or deliberately maintained custom build, and the distinction between read-only feasibility findings and an untested implementation. Capturing the ideas does not authorize building or submitting them.
 - Linked each idea to the existing setup page and to the other proposed feature. The ideas remain outside the compiled wiki: no ingestion, source snapshots, new wiki pages or index/page-count changes. The live setup and its architecture map are unchanged.
 - Changed only `_ideas.md` and this log; Brian's pre-existing top-level `AGENTS.md` edit was left alone.
+
+## [2026-12-10] update | Preserved inline-comment design images
+
+- Read the updated top-level image rule and copied three available discussion screenshots into `ai/_idea-images/`, using the inline-comment idea's date and descriptive filenames: `2026-12-10-inline-response-comments-selection-popup.png`, `2026-12-10-inline-response-comments-sent-message.png`, and `2026-12-10-inline-response-comments-browser-comparison.png`.
+- Embedded each under the inline-comment idea in `_ideas.md`, with a one-line searchable description. Brian's new selection-popup screenshot replaces the first attachment, which is no longer present in Hermes's cache; the other references show Claude's sent quote/comment pairs and Hermes's existing webpage annotation for comparison.
+- Images and ideas remain outside the compiled wiki. No ingestion, feature implementation, rule/schema edits or index/page-count changes. Preserved the pre-existing rule, schema/template and Claude log edits.

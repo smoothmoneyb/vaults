@@ -46,3 +46,16 @@ Brian's ideas for exploration. These are outside the compiled wiki until he asks
 - **Related wiki page:** [[entities/my-second-brain-architecture]] — the current Desktop workspace and supported customization approach.
 - **Related idea:** [[_ideas#2026-12-10 — Ctrl+F in the Hermes in-app browser]].
 - **Status:** Captured at Brian's request. Not implemented, installed or ingested; no pull request submitted.
+
+### Visual references
+
+Brian supplied the selection-popup screenshot below as a replacement for the expired first attachment. The other two references were preserved from the same discussion; these are design references, not an implemented Hermes feature.
+
+![[_idea-images/2026-12-10-inline-response-comments-selection-popup.png]]
+Claude highlights a passage in an assistant response, opens a nearby comment editor, and shows a removable annotation chip alongside an ordinary message draft.
+
+![[_idea-images/2026-12-10-inline-response-comments-sent-message.png]]
+Claude's sent message displays several subdued quoted passages, each immediately followed by Brian's corresponding comment.
+
+![[_idea-images/2026-12-10-inline-response-comments-browser-comparison.png]]
+Hermes's existing browser annotation outlines a webpage paragraph in blue; this is a comparison with the proposed text-only main-chat annotations, not the desired capture method.
