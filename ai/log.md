@@ -333,6 +333,10 @@ sources: []
 - Linked each idea to the existing setup page and to the other proposed feature. The ideas remain outside the compiled wiki: no ingestion, source snapshots, new wiki pages or index/page-count changes. The live setup and its architecture map are unchanged.
 - Changed only `_ideas.md` and this log; Brian's pre-existing top-level `AGENTS.md` edit was left alone.
 
+## [2026-12-10] update | Images for ideas (edited by Claude)
+
+- At Brian's request, ideas can now carry images: `C:\vaults\AGENTS.md` says images sent with an idea go in an `_idea-images\` folder beside the file the idea is filed in, embedded under the idea with a one-line description. Added `_idea-images/` to this SCHEMA's folder list (not part of the wiki) and to `_templates\vault-SCHEMA.md`.
+
 ## [2026-12-10] update | Preserved inline-comment design images
 
 - Read the updated top-level image rule and copied three available discussion screenshots into `ai/_idea-images/`, using the inline-comment idea's date and descriptive filenames: `2026-12-10-inline-response-comments-selection-popup.png`, `2026-12-10-inline-response-comments-sent-message.png`, and `2026-12-10-inline-response-comments-browser-comparison.png`.

@@ -4,8 +4,8 @@ Today there's one vault, `ai`, for AI and tech: AI and machine learning, plus ge
 
 **What's where:**
 
-- **A vault** is any folder with a SCHEMA.md. Inside: `raw\` (sources: the Markdown the wiki cites, with any original PDF kept beside it; never edit these), `entities\`, `concepts\`, `comparisons\`, `summaries\` (one page per paper), `queries\` (filed answers), `_archive\`, `index.md`, `log.md`, `SCHEMA.md` (the wiki's page types and format), `AGENTS.md` (that vault's own rules), `_understanding.md` (what I've mastered and what's shaky) and `_ideas.md` (my own ideas for that subject, kept outside the wiki).
-- **`inbox\`** is where captures land: files and links waiting to be processed, plus `_scratchpad.md` for ideas that don't fit a vault yet. It's not a wiki.
+- **A vault** is any folder with a SCHEMA.md. Inside: `raw\` (sources: the Markdown the wiki cites, with any original PDF kept beside it; never edit these), `entities\`, `concepts\`, `comparisons\`, `summaries\` (one page per paper), `queries\` (filed answers), `_archive\`, `index.md`, `log.md`, `SCHEMA.md` (the wiki's page types and format), `AGENTS.md` (that vault's own rules), `_understanding.md` (what I've mastered and what's shaky), `_ideas.md` (my own ideas for that subject, kept outside the wiki) and `_idea-images\` (images that go with those ideas).
+- **`inbox\`** is where captures land: files and links waiting to be processed, plus `_scratchpad.md` for ideas that don't fit a vault yet, with `_idea-images\` for their images. It's not a wiki.
 - **`_templates\`** holds `vault-AGENTS.md` and `vault-SCHEMA.md`, starter files for new vaults. They're named that way so they never act as rules or as a wiki themselves. Copy them into a new vault as `AGENTS.md` and `SCHEMA.md`, then fill them in.
 - **`_config-backup\`** is written by the nightly backup job. Don't edit it.
 - **Four words, four steps:** *capture* saves something to the inbox; *convert* turns a source (a PDF, a paper's TeX, a web page) into the one Markdown file a vault's `raw\` keeps; *ingest* (the llm-wiki skill's word) builds or updates wiki pages from a source; *triage* sorts inbox files and links into vaults and converts them. Nothing gets converted, triaged or ingested until I ask.
@@ -13,11 +13,9 @@ Today there's one vault, `ai`, for AI and tech: AI and machine learning, plus ge
 ## Working in a vault
 
 - To find the active wiki, start in the folder you're working in and move up until you reach a folder with a SCHEMA.md; that folder is the wiki. `C:\vaults` itself has none and is never a wiki: never build wiki pages at the top level. Vaults never nest either: never put a SCHEMA.md in a vault's subfolders. A subject that outgrows its vault becomes a new vault directly in `C:\vaults`, beside the others, with my OK.
-- Answer from the current vault first, then from other vaults its evidence scope allows, then the web. Say which you used.
-- When a question turns up new facts worth keeping, file them in the wiki first, then answer from what you filed.
-- During online research, save a source to `raw\` only if a wiki page actually cites it.
 - `_ideas.md` sits outside the wiki. An idea becomes wiki material only when I ask ("ingest this idea"): copy it into `raw\notes\` as a source, then ingest it, marked as my idea rather than as evidence. Then mark the original in `_ideas.md` as ingested, with a link to the page it went into, so it never gets ingested twice. A scratchpad idea has no vault yet: before moving it into one or ingesting it, suggest the vault you think fits and wait for my OK.
-- Connect ideas and sources both ways. When an ingest bears on an idea in `_ideas.md` or the scratchpad, tell me and add a link to the source under that idea. When you file a new idea, check that vault's wiki for related pages (for a scratchpad idea, every vault's), tell me, and link them under the idea. If the matches suggest a scratchpad idea belongs in an existing vault after all, say so and offer to move it.
+- If I send images with an idea, keep them with it. Copy each into an `_idea-images\` folder beside the file the idea goes in (the vault's, or `inbox\_idea-images\` for the scratchpad), named with the idea's date and a short title. Embed it under the idea with `![[file name]]`, and add one line saying what it shows. When an idea moves or gets ingested, its images go with it (into `raw\assets\` on ingest).
+- Connect ideas and sources both ways. When an ingest bears on an idea in `_ideas.md` or the scratchpad, tell me and add a link to the source under that idea. When you file a new idea in a vault's `_ideas.md`, check that vault's wiki for related pages. When you file one in the scratchpad (in `inbox\`, outside every vault), check all the vaults' wikis instead. Either way, tell me what you found and link the pages under the idea. If the matches suggest a scratchpad idea belongs in an existing vault after all, say so and offer to move it.
 
 ## Evidence between vaults
 
@@ -28,7 +26,7 @@ Today there's one vault, `ai`, for AI and tech: AI and machine learning, plus ge
 
 ## Moving a page to another vault (only with my OK)
 
-1. Copy the raw sources it cites, plus any images they or the page use from `raw\assets\`, into the new vault's `raw\`, and update the page's `sources:`.
+1. Copy the raw sources it cites, plus any images they or the page use from anywhere in `raw\` (`raw\assets\` or a paper's own `-assets` folder), into the new vault's `raw\`, keeping the same folder layout, and update the page's `sources:` and image links.
 2. Move the page.
 3. In the old vault, repoint links to `[[newvault/folder/page]]`, leave a one-line stub in `_archive\`, and remove the page from the index.
 4. Update both vaults' indexes and logs, then run lint in both.
@@ -47,9 +45,11 @@ Convert papers with the paper-intake skill. Never use web_extract or the pdf ski
 
 ## Answering my questions
 
-- Use judgment about sources, and keep it reasonable. General background (what a script is, say) can come from what you already know. For a topic a vault covers, start with its wiki pages, and open the stored source in `raw\` (the Markdown, or the PDF beside it) only if the wiki is missing something or is unclear. Search online when the answer depends on something current, the stored source may be out of date (a newer version, say), or I ask. A quick check is fine; a research project is only for when I ask for one.
+- Use judgment about sources, and keep it reasonable. General knowledge (what a script is, say) comes from what you already know: don't go online for a simple or general question just because no wiki covers it. For a topic a vault covers, start with its wiki pages (and pages from other vaults its evidence scope allows), and open the stored source in `raw\` (the Markdown, or the PDF beside it) only if the wiki is missing something or is unclear. Search online when the answer depends on something current, the stored source may be out of date (a newer version, say), or I ask. A quick check is fine; a research project is only for when I ask for one.
 - Say plainly where an answer came from (the wiki, the stored source, your own knowledge, the web), and cite only what you actually opened.
-- Answers stay in the chat. Don't file them in a vault's `queries\`or save web pages into `raw\` just to back up an answer unless I ask. This doesn't change `_understanding.md`, which follows Tutoring below.
+- Answers stay in the chat. Don't file them in a vault's `queries\` or save web pages into `raw\` just to back up an answer unless I ask. This doesn't change `_understanding.md`, which follows Tutoring below.
+- If an answer turns up something the wiki should have (a correction, a missing detail or a connection about a paper or topic it already covers), finish the answer first, then say what you'd add and where. Add it only when I say yes, on the existing page it belongs on, with its source.
+- When I describe an idea of my own, or ask about one, that isn't filed yet (a feature, a project, something to explore), offer to file it once you've answered: say which file it would go in (a vault's `_ideas.md`, or the scratchpad if no vault fits) and sum up what you'd write. File it only when I say yes, following the Ideas section of `inbox\AGENTS.md`.
 
 ## Tutoring
 

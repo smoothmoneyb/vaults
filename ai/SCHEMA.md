@@ -32,6 +32,7 @@ ai/
 |-- AGENTS.md             This vault's behavior rules (not part of the wiki)
 |-- _understanding.md     What Brian has mastered and what's shaky (not part of the wiki)
 |-- _ideas.md             Brian's ideas for this subject (outside the wiki until he asks to ingest one)
+|-- _idea-images/         Images that go with Brian's ideas (not part of the wiki)
 |-- raw/                  Layer 1: immutable source snapshots
 |   |-- articles/         Articles and web clippings
 |   |-- papers/           Papers as Markdown, each original PDF beside it
