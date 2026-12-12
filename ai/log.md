@@ -1,7 +1,7 @@
 ---
 title: AI and Tech Wiki Log
 created: 2026-11-19
-updated: 2026-12-10
+updated: 2026-12-11
 type: meta
 tags: [meta]
 sources: []
@@ -342,3 +342,11 @@ sources: []
 - Read the updated top-level image rule and copied three available discussion screenshots into `ai/_idea-images/`, using the inline-comment idea's date and descriptive filenames: `2026-12-10-inline-response-comments-selection-popup.png`, `2026-12-10-inline-response-comments-sent-message.png`, and `2026-12-10-inline-response-comments-browser-comparison.png`.
 - Embedded each under the inline-comment idea in `_ideas.md`, with a one-line searchable description. Brian's new selection-popup screenshot replaces the first attachment, which is no longer present in Hermes's cache; the other references show Claude's sent quote/comment pairs and Hermes's existing webpage annotation for comparison.
 - Images and ideas remain outside the compiled wiki. No ingestion, feature implementation, rule/schema edits or index/page-count changes. Preserved the pre-existing rule, schema/template and Claude log edits.
+
+## [2026-12-11] update | Setup map reflects idea images and approval-first answers
+
+- Updated `entities/my-second-brain-architecture.md`: diagram and text now cover ideas and their images outside the wiki, filing/linking approvals, image-preserving page moves, answer-first wiki suggestions and SOUL.md's behavior-verification requirement. Checked the live rules and schema, plus the cited SOUL.md backup. Changed only the setup page and this log; no settings, jobs, skills, scripts, rules or approvals changed. Git commit remains Nightly backup's job.
+
+## [2026-12-11] update | Setup map reflects experimental Claude subscription provider
+
+- Updated `entities/my-second-brain-architecture.md`: diagram, enabled-plugin list and Not set up yet now reflect installed/enabled `claude-subscription-directsdk-experimental` v0.5.2 and its Claude Code route. Checked live config, manifest, plugin documentation and provider registration; Claude sign-in and model calls were not tested. Changed only the setup page and this log; no settings, jobs, skills, scripts, rules or approvals changed. Git commit remains Nightly backup's job.

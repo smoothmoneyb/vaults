@@ -77,6 +77,7 @@ plugins:
 # =============================================================================
   auto_apply: true
   enabled:
+    - claude-subscription-directsdk-experimental
     - google
     - hermes-mobile-app-connector
     - qqbot

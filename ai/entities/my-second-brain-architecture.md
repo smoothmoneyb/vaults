@@ -1,10 +1,10 @@
 ---
 title: My second brain (architecture)
 created: 2026-12-03
-updated: 2026-12-09
+updated: 2026-12-11
 type: entity
 tags: [setup, agent]
-sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, AGENTS.md, ai/AGENTS.md, .gitignore]
+sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
 confidence: high
 ---
 
@@ -24,7 +24,7 @@ flowchart LR
     subgraph laptop["Windows laptop · Hermes account"]
         gw["Hermes gateway<br/>starts at login"]
         agent["Hermes Agent v1.0.0<br/>main: GPT-6.1 Sol<br/>fallback: Kimi K3.1"]
-        plugins["Enabled Hermes plugins<br/>google · hermes-mobile-app-connector<br/>qqbot · weixin"]
+        plugins["Enabled Hermes plugins<br/>Claude Subscription DirectSDK (Experimental) v0.5.2<br/>google · hermes-mobile-app-connector · qqbot · weixin"]
         logo["Desktop appearance<br/>Classic Hermes Logo v1.1.0<br/>classic default · optional PNG"]
         logoAssets["Private plugin image folder<br/>logo.png optional<br/>classic PNG copies saved"]
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
@@ -35,7 +35,7 @@ flowchart LR
         reviewScript["pending_review.py<br/>read-only approval digest pre-run"]
         setupScript["setup_check.py<br/>compares setup with last completed check"]
         desktopInbox["Desktop/Web Inbox<br/>approval digest results · not Discord #inbox"]
-        vaults[("C:/vaults<br/>inbox · ai (AI and tech) · more planned")]
+        vaults[("C:/vaults<br/>inbox · ai (AI and tech) · more planned<br/>ideas + images kept outside wiki")]
     end
     gh[("GitHub<br/>smoothmoneyb/vaults, private")]
     phone --> discord --> gw
@@ -90,10 +90,17 @@ Obsidian vault. ^[_config-backup/config.yaml] ^[Brian, 2026-12-04]
 
 ### Hermes plugins
 
-`config.yaml` enables `google`, `hermes-mobile-app-connector`, `qqbot` and `weixin`.
-These are Hermes-side plugin packages, separate from the Desktop logo plugin below.
+`config.yaml` enables `claude-subscription-directsdk-experimental`, `google`,
+`hermes-mobile-app-connector`, `qqbot` and `weixin`. These are Hermes-side plugin
+packages, separate from the Desktop logo plugin below.
 Being enabled does not by itself confirm signed-in accounts, paired mobile devices or
 connected messaging channels. ^[_config-backup/config.yaml]
+
+**Claude Subscription DirectSDK (Experimental) v0.5.2** is a model-provider plugin for
+Claude Pro/Max through the official Claude Code CLI (command-line program). Hermes keeps
+its tools, approvals and compaction (context compression). The package is installed and
+enabled; Claude sign-in and successful model calls on this laptop remain unverified.
+^[C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml]
 
 ### Desktop appearance
 
@@ -157,6 +164,11 @@ New vaults start from `_templates\vault-AGENTS.md` and `_templates\vault-SCHEMA.
 Rule files are never named `.hermes.md`, which would silently override AGENTS.md.
 ^[AGENTS.md] ^[_config-backup/SOUL.md]
 
+SOUL.md requires checking Hermes behavior before documenting it here, in rules or skills,
+or proposing a fix based on it: use a safe test or read the installed source unless
+documentation covers the exact case. Anything unchecked must be labeled unverified.
+^[_config-backup/SOUL.md]
+
 ## Vaults and the inbox
 
 - **ai** is the only vault so far, covering AI and machine learning plus general technology
@@ -165,17 +177,30 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
   (with religion and biblical scholarship) and personal. Vaults never nest.
   ^[AGENTS.md] ^[ai/AGENTS.md]
 - **inbox** holds captures waiting for triage, `_scratchpad.md` for ideas with no vault
-  yet, and `pdf-tests\` (git-ignored) for staging and experiments. ^[AGENTS.md]
+  yet, `_idea-images\` for their images, and `pdf-tests\` (git-ignored) for staging and
+  experiments. ^[AGENTS.md]
 - **Four words:** capture (to the inbox), convert (a source into one Markdown file in a
   vault's `raw\`), ingest (build wiki pages), triage (sort and convert inbox items).
-  Nothing happens until Brian asks. Ideas go to a vault's `_ideas.md` or the scratchpad,
-  with two-way links to related pages. ^[AGENTS.md]
+  Conversion, ingestion and triage wait for Brian's request. ^[AGENTS.md]
+- **Ideas:** offer to file new ideas in a vault's `_ideas.md` or the inbox scratchpad;
+  save only with Brian's OK. Check that vault's wiki (all vaults for scratchpad ideas),
+  link related pages and tell Brian. Relevant ingests link their sources back under the
+  idea; moving a scratchpad idea into a vault also needs his OK. ^[AGENTS.md]
+- **Idea images:** dated, short-title files go in `_idea-images\` beside the idea file,
+  embedded under the idea with a one-line description. Ideas and images stay outside the
+  wiki until Brian requests ingestion; images move with the idea and go to `raw\assets\`
+  on ingest. ^[AGENTS.md] ^[ai/SCHEMA.md]
+- **Moving pages between vaults** needs Brian's OK. Copy cited sources and all referenced
+  images from anywhere in `raw\`, including a paper's own `-assets` folder, preserving
+  the folder layout; update `sources:` and image links, then repair navigation and lint
+  both vaults. ^[AGENTS.md]
 
 ### Answers and sources
 
-- **Start with the wiki** for topics a vault covers. Open a stored source only when the
-  wiki is missing something or unclear; general background can come from the model's
-  own knowledge. ^[AGENTS.md]
+- **Use model knowledge for general questions:** no web lookup just because no wiki
+  covers them. For vault topics, start with wiki pages, including approved cross-vault
+  evidence the vault's scope allows. Open stored sources only for gaps or unclear points.
+  ^[AGENTS.md]
 - **Use the web when needed:** for current information, possibly outdated stored sources,
   or when Brian asks. A quick check is fine; a research project needs his request. Say
   whether the answer used the wiki, a stored source, model knowledge or the web, and cite
@@ -183,6 +208,9 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
 - **Answers stay in chat.** Do not file them in `queries\` or save web pages into `raw\`
   just to support an answer unless Brian asks. Tutoring still tracks demonstrated mastery
   and confusion in `_understanding.md`. ^[AGENTS.md]
+- **Wiki improvements need approval:** finish the answer first, then propose any
+  correction, missing detail or connection for the existing page it belongs on, with its
+  source. Add it only when Brian says yes. ^[AGENTS.md]
 
 ## Skills
 
@@ -269,7 +297,7 @@ Rule files are never named `.hermes.md`, which would silently override AGENTS.md
 
 ## Not set up yet
 
-Honcho (memory plugin), GBrain and Graphify, the Claude subscription plugin, other model
+Honcho (memory plugin), GBrain and Graphify, other model
 API keys, an AI council, the nightly news job, the remaining vaults, the
 PDF converter bake-off (MinerU, Docling, Marker balanced), the Desktop from Brian's own
 account, and possibly a small always-on server. Update this page as each one lands.
