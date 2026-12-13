@@ -1,7 +1,7 @@
 ---
 title: My second brain (architecture)
 created: 2026-12-03
-updated: 2026-12-11
+updated: 2026-12-12
 type: entity
 tags: [setup, agent]
 sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
@@ -72,10 +72,11 @@ Obsidian vault. ^[_config-backup/config.yaml] ^[Brian, 2026-12-04]
 ## Ways in
 
 - **Discord** (bot: Hermes1977). `#inbox` is for capture and answers without an @mention;
-  its prompt says to read `inbox/AGENTS.md` first. `#ai` is the ai vault's channel; its
-  prompt says to read the ai vault's AGENTS.md and SCHEMA.md. `#reports` is the home
-  channel, where scheduled jobs post. In vault channels, an @mention starts a thread; DMs
-  need no @mention. ^[_config-backup/config.yaml]
+  its prompt says to read `inbox/AGENTS.md` once if absent from the conversation. `#ai`
+  defaults to work inside `C:\vaults\ai`; its prompt says to read that vault's AGENTS.md
+  once if absent and follow it alongside the top-level rules. `#reports` is the home
+  channel, where scheduled jobs post. In vault channels, an @mention starts a thread;
+  DMs need no @mention. ^[_config-backup/config.yaml]
 - **Desktop app** (in the Hermes account): the main workspace. Projects, one per vault,
   start chats inside that vault's folder, so its rules load from the first message.
   Discord conversations show up there too, but session commands like `/context` only work
@@ -156,13 +157,19 @@ wide/square/tall PNGs, fallbacks and late-read cleanup. ^[Brian, 2026-12-04]
 | MEMORY.md | Hermes folder `memories\` | every chat | Hermes's own notes (2,200 cap; empty so far) |
 | `AGENTS.md` | `C:\vaults` | every chat starting in `C:\vaults` | rules for the whole vault system |
 | `<vault>\AGENTS.md` | each vault | when Hermes works in that vault | that vault's habits and evidence scope |
-| `<vault>\SCHEMA.md` | each vault | at the start of wiki work | folders, page types, tags, citations, templates |
+| `<vault>\SCHEMA.md` | each vault | once per conversation, at first wiki work | folders, page types, tags, citations, templates |
 | `inbox\AGENTS.md` | inbox | when Hermes touches the inbox | capture and idea rules |
 | Channel prompts | `config.yaml` | every message in that channel | pointers to the files above |
 
 New vaults start from `_templates\vault-AGENTS.md` and `_templates\vault-SCHEMA.md`.
 Rule files are never named `.hermes.md`, which would silently override AGENTS.md.
 ^[AGENTS.md] ^[_config-backup/SOUL.md]
+
+**Wiki orientation:** read the vault's SCHEMA.md and index.md once per conversation,
+at the first wiki work. Read recent log.md entries only for ingestion, linting, resuming
+earlier work or questions about changes. Re-read these files only if they change or are
+no longer in context; these top-level rules replace llm-wiki's orientation step.
+^[AGENTS.md] ^[ai/SCHEMA.md]
 
 SOUL.md requires checking Hermes behavior before documenting it here, in rules or skills,
 or proposing a fix based on it: use a safe test or read the installed source unless
@@ -213,6 +220,9 @@ documentation covers the exact case. Anything unchecked must be labeled unverifi
   source. Add it only when Brian says yes. ^[AGENTS.md]
 
 ## Skills
+
+Load each skill once per conversation; reuse its text while it remains in context.
+^[AGENTS.md]
 
 - **llm-wiki** (v2.2.0, from Nous's skill catalog): builds and maintains each vault's
   wiki. Catalog skills don't update with `hermes update`: use the small **Update

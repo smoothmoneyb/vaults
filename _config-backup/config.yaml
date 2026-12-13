@@ -2423,12 +2423,11 @@ discord:
   channel_prompts:
     # #inbox
     "1574557340210823209": |
-      This is my capture channel. Read C:/vaults/inbox/AGENTS.md first and follow it.
+      This is my capture channel. If C:/vaults/inbox/AGENTS.md isn't already in this conversation, read it once and follow it.
     # #ai
     "1574557465431908563": |
-      This channel is for the ai vault at C:/vaults/ai.
-      The top-level rules (C:/vaults/AGENTS.md) are already loaded, so don't reread them. Before anything else, read C:/vaults/ai/AGENTS.md and C:/vaults/ai/SCHEMA.md, and follow them along with the top-level rules.
-      Unless I say otherwise, work inside C:/vaults/ai.
+      This channel is for the ai vault at C:/vaults/ai. Unless I say otherwise, work inside it.
+      If C:/vaults/ai/AGENTS.md isn't already in this conversation, read it once and follow it along with the top-level rules.
 webapp:
   # The Webapp: the Desktop workspace in a browser (Phase 5). public_url gets the Tailscale address later.
   enabled: true

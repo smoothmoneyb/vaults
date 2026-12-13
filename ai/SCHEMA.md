@@ -1,7 +1,7 @@
 ---
 title: AI and Tech Wiki Schema
 created: 2026-11-19
-updated: 2026-12-08
+updated: 2026-12-12
 type: meta
 tags: [meta]
 sources: []
@@ -20,7 +20,7 @@ software, networks and the internet. Refine this scope as sources arrive.
 - All paths below are relative to the wiki root.
 - Explicitly select this wiki when using the llm-wiki skill; if setting a task-local
   `WIKI_PATH`, use `C:/vaults/ai`. Do not move files to a default wiki location.
-- Start each session by reading this schema, [[index]], and recent entries in [[log]].
+- When to read this schema, [[index]] and [[log]] is set in `C:\vaults\AGENTS.md` (Working in a vault).
 
 ## Structure and ownership
 

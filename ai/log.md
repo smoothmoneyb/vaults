@@ -1,7 +1,7 @@
 ---
 title: AI and Tech Wiki Log
 created: 2026-11-19
-updated: 2026-12-11
+updated: 2026-12-12
 type: meta
 tags: [meta]
 sources: []
@@ -350,3 +350,12 @@ sources: []
 ## [2026-12-11] update | Setup map reflects experimental Claude subscription provider
 
 - Updated `entities/my-second-brain-architecture.md`: diagram, enabled-plugin list and Not set up yet now reflect installed/enabled `claude-subscription-directsdk-experimental` v0.5.2 and its Claude Code route. Checked live config, manifest, plugin documentation and provider registration; Claude sign-in and model calls were not tested. Changed only the setup page and this log; no settings, jobs, skills, scripts, rules or approvals changed. Git commit remains Nightly backup's job.
+
+## [2026-12-12] update | Orientation reads moved to the top-level rules (edited by Claude)
+
+- Replaced the schema's "Start each session by reading this schema, [[index]], and recent entries in [[log]]" line with a pointer to `C:\vaults\AGENTS.md` (Working in a vault), which now says when to read SCHEMA, index and log, and to load each skill once per conversation. Same change in `_templates\vault-SCHEMA.md`.
+- No wiki pages changed.
+
+## [2026-12-12] update | Setup map reflects read-once orientation
+
+- Updated `entities/my-second-brain-architecture.md` with Discord's conditional rule reads, wiki orientation/log-read triggers and once-per-conversation skill loading, checked against live config and rules. Diagram connections are unchanged; changed only the setup page and this `log.md`. Git commit left to Nightly backup.

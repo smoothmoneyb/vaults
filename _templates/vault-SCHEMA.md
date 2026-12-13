@@ -25,7 +25,7 @@ arrive.
 - All paths below are relative to the wiki root.
 - Explicitly select this wiki when using the llm-wiki skill; if setting a task-local
   `WIKI_PATH`, use `C:/vaults/<vault>`. Do not move files to a default wiki location.
-- Start each session by reading this schema, [[index]], and recent entries in [[log]].
+- When to read this schema, [[index]] and [[log]] is set in `C:\vaults\AGENTS.md` (Working in a vault).
 
 ## Structure and ownership
 
