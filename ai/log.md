@@ -1,7 +1,7 @@
 ---
 title: AI and Tech Wiki Log
 created: 2026-11-19
-updated: 2026-12-12
+updated: 2026-12-13
 type: meta
 tags: [meta]
 sources: []
@@ -359,3 +359,8 @@ sources: []
 ## [2026-12-12] update | Setup map reflects read-once orientation
 
 - Updated `entities/my-second-brain-architecture.md` with Discord's conditional rule reads, wiki orientation/log-read triggers and once-per-conversation skill loading, checked against live config and rules. Diagram connections are unchanged; changed only the setup page and this `log.md`. Git commit left to Nightly backup.
+
+## [2026-12-13] update | Browser fallback and private sign-ins
+
+- Updated `entities/my-second-brain-architecture.md` and its diagram, `index.md` and `log.md`. The default profile's `SOUL.md` now specifies standard browser first, then Camofox for persistent bot blocks at step 5 of `blocked-page-recovery`. Private links stay out of recovery services. Brian signs in via Desktop; unattended sign-ins require approval.
+- Verified that Hermes loads the rules and the bundled skill is unchanged. Camofox v1.2.2 is enabled, but `hermes camofox status` reported `CAMOFOX_URL` unset. No installation, startup task or scheduled-job identity was configured. Corrected the map against `hermes --version` (v1.0.3) and `hermes config get auxiliary.vision.model` (GPT-6.3 Astra).

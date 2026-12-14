@@ -1,10 +1,10 @@
 ---
 title: My second brain (architecture)
 created: 2026-12-03
-updated: 2026-12-12
+updated: 2026-12-13
 type: entity
 tags: [setup, agent]
-sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
+sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, _config-backup/skills/web/blocked-page-recovery/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/SOUL.md', 'C:/Users/Hermes/AppData/Local/hermes/config.yaml', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/install-stamp.json', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md', 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
 confidence: high
 ---
 
@@ -23,8 +23,11 @@ flowchart LR
     ts["Tailscale<br/>private https address"]
     subgraph laptop["Windows laptop · Hermes account"]
         gw["Hermes gateway<br/>starts at login"]
-        agent["Hermes Agent v1.0.0<br/>main: GPT-6.1 Sol<br/>fallback: Kimi K3.1"]
+        agent["Hermes Agent v1.0.3<br/>main: GPT-6.1 Sol · vision: GPT-6.3 Astra<br/>fallback: Kimi K3.1"]
         plugins["Enabled Hermes plugins<br/>Claude Subscription DirectSDK (Experimental) v0.5.2<br/>google · hermes-mobile-app-connector · qqbot · weixin"]
+        recovery["Blocked public pages<br/>blocked-page-recovery, step 5<br/>Standard browser first"]
+        fox["Camofox v1.2.2<br/>Plugin enabled · server not connected"]
+        login["Sites requiring login<br/>Brian signs in via Desktop's in-app browser<br/>No private links to recovery services"]
         logo["Desktop appearance<br/>Classic Hermes Logo v1.1.0<br/>classic default · optional PNG"]
         logoAssets["Private plugin image folder<br/>logo.png optional<br/>classic PNG copies saved"]
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
@@ -45,6 +48,11 @@ flowchart LR
     logo --> logoAssets
     gw --> agent
     gw -- enabled plugin packages --> plugins
+    plugins --> fox
+    skills --> recovery
+    recovery -. if still blocked by bot detection .-> fox
+    pc --> login
+    rules -- SOUL.md --> login
     agent --> rules
     agent --> skills
     agent --> vaults
@@ -62,12 +70,13 @@ flowchart LR
 
 ## In short
 
-Brian's second brain runs on Hermes Agent v1.0.0 from Nous Research, in its own Windows
+Brian's second brain runs on Hermes Agent v1.0.3 from Nous Research, in its own Windows
 account ("Hermes") on his laptop. A gateway process starts when that account logs in and
 connects Hermes to Discord. Brian also works through the Desktop app and the Webapp (the
 Desktop workspace in a browser, reachable from anywhere over Tailscale). Knowledge lives in
 `C:\vaults`: one folder, one git repository backed up to GitHub every night, and one
 Obsidian vault. ^[_config-backup/config.yaml] ^[Brian, 2026-12-04]
+^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/install-stamp.json]
 
 ## Ways in
 
@@ -91,11 +100,16 @@ Obsidian vault. ^[_config-backup/config.yaml] ^[Brian, 2026-12-04]
 
 ### Hermes plugins
 
-`config.yaml` enables `claude-subscription-directsdk-experimental`, `google`,
+`config.yaml` enables `camofox`, `claude-subscription-directsdk-experimental`, `google`,
 `hermes-mobile-app-connector`, `qqbot` and `weixin`. These are Hermes-side plugin
 packages, separate from the Desktop logo plugin below.
 Being enabled does not by itself confirm signed-in accounts, paired mobile devices or
-connected messaging channels. ^[_config-backup/config.yaml]
+connected messaging channels. ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml]
+
+**Camofox v1.2.2** is the backup browser plugin. The separate browser service is not
+connected: `CAMOFOX_URL` is unset. The plugin alone cannot browse. See **Web services**
+for when to use it. ^[C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml]
+^[C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md]
 
 **Claude Subscription DirectSDK (Experimental) v0.5.2** is a model-provider plugin for
 Claude Pro/Max through the official Claude Code CLI (command-line program). Hermes keeps
@@ -138,11 +152,10 @@ wide/square/tall PNGs, fallbacks and late-read cleanup. ^[Brian, 2026-12-04]
   on with Kimi. Kimi K3.1 isn't in Hermes's built-in model list: choose it with "Custom
   model…" and type `k3.1-pro`. ^[_config-backup/config.yaml]
 - **Helper jobs:** chat titles, MCP and the `/review` command's reviewer (the `review`
-  entry in config.yaml) run on Kimi K3.1; vision, compression, the curator and voice chat
-  run on Sol. The after-chat self-review (Hermes's look back after a chat for skill edits
-  and memory notes to propose) is a different job: its setting, `background_review`, isn't
-  in config.yaml, so it runs on its default, the main model (Sol).
-  ^[_config-backup/config.yaml] ^[Brian, 2026-12-07]
+  entry in config.yaml) run on Kimi K3.1. Vision uses GPT-6.3 Astra; compression, the
+  curator and voice chat use Sol. After-chat self-review looks for skill edits and memory
+  notes to propose. Its setting, `background_review`, isn't in config.yaml, so it uses
+  the main model (Sol). ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml] ^[Brian, 2026-12-07]
 - **Scheduled jobs** use their own pinned model if they have one, else the main model.
   A pinned job gets no fallback. Heartbeat and Nightly backup are scripts with no model;
   Approval queue digest and Setup page check are agent-backed with no per-job model pin.
@@ -152,7 +165,7 @@ wide/square/tall PNGs, fallbacks and late-read cleanup. ^[Brian, 2026-12-04]
 
 | File | Where | Loads | Holds |
 |---|---|---|---|
-| SOUL.md | Hermes folder | every chat | identity, tone, honesty, how to act |
+| SOUL.md | Hermes folder (Desktop: **Agent settings → Instructions**) | every chat | identity, tone, honesty, how to act, browser preferences |
 | USER.md | Hermes folder `memories\` | every chat | who Brian is (1,375-character cap) |
 | MEMORY.md | Hermes folder `memories\` | every chat | Hermes's own notes (2,200 cap; empty so far) |
 | `AGENTS.md` | `C:\vaults` | every chat starting in `C:\vaults` | rules for the whole vault system |
@@ -295,6 +308,16 @@ Load each skill once per conversation; reuse its text while it remains in contex
   ^[_config-backup/config.yaml]
 - **Extract** (reading web pages): Firecrawl's free tier. Good for
   articles, not papers. ^[_config-backup/config.yaml]
+- **Blocked public pages:** the built-in `blocked-page-recovery` skill checks for copies
+  or another format. At step 5 (a real browser), `SOUL.md` sets the order: standard browser
+  first, then Camofox if bot detection still blocks important information. An old copy won't
+  do for current facts. Tell Brian if Camofox is unavailable.
+  ^[_config-backup/skills/web/blocked-page-recovery/SKILL.md] ^[C:/Users/Hermes/AppData/Local/hermes/SOUL.md]
+- **Logins:** when Brian is available, he signs in through the Desktop in-app browser.
+  Never send private or login-protected links to third-party archives or readers. A saved
+  Camofox login for recurring or unattended work needs Brian's explicit approval. Separate
+  browser identities for scheduled jobs are off. ^[Brian, 2026-12-13]
+  ^[C:/Users/Hermes/AppData/Local/hermes/SOUL.md] ^[C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md]
 
 ## Safety
 

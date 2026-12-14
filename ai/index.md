@@ -1,7 +1,7 @@
 ---
 title: AI and Tech Wiki Index
 created: 2026-11-19
-updated: 2026-12-08
+updated: 2026-12-13
 type: meta
 tags: [meta]
 sources: []
@@ -10,13 +10,13 @@ sources: []
 # AI and Tech Wiki Index
 
 > Catalog of compiled AI/ML knowledge. Each entry is a wikilink and one-line summary.
-> Last updated: 2026-12-08 | Total pages: 6
+> Last updated: 2026-12-13 | Total pages: 6
 
 Conventions: [[SCHEMA]]. Recent activity: [[log]].
 
 ## Entities
 
-- [[entities/my-second-brain-architecture]]: Brian's Hermes second brain; Hermes v0.23.6, classic-logo v1.1.0 and the script-backed Sunday approval digest to #reports and the Desktop Inbox.
+- [[entities/my-second-brain-architecture]]: Brian's Hermes setup, including the Camofox fallback, Desktop logins, models, vaults, scheduled jobs and backups.
 
 ## Concepts
 
