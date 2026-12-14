@@ -1,7 +1,7 @@
 ---
 title: My second brain (architecture)
 created: 2026-12-03
-updated: 2026-12-13
+updated: 2026-12-14
 type: entity
 tags: [setup, agent]
 sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, _config-backup/skills/web/blocked-page-recovery/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/SOUL.md', 'C:/Users/Hermes/AppData/Local/hermes/config.yaml', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/install-stamp.json', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md', 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/accent-picker/plugin.js', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/apps/desktop/src/contrib/plugins-store.ts', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
@@ -26,7 +26,7 @@ flowchart LR
         agent["Hermes Agent v1.0.3<br/>main: GPT-6.1 Sol · vision: GPT-6.3 Astra<br/>fallback: Kimi K3.1"]
         plugins["Enabled Hermes plugins<br/>Claude Subscription DirectSDK (Experimental) v0.5.3<br/>google v1.1.0 · hermes-mobile-app-connector v2.0.3<br/>qqbot · weixin"]
         recovery["Blocked public pages<br/>blocked-page-recovery, step 5<br/>Standard browser first"]
-        fox["Camofox v1.2.2<br/>Service running · first-tab check failed<br/>Automatic startup pending"]
+        fox["Camofox v1.2.2<br/>Local, headless backup browser<br/>Starts at Hermes Windows sign-in"]
         login["Sites requiring login<br/>Brian signs in via Desktop's in-app browser<br/>No private links to recovery services"]
         logo["Desktop appearance<br/>Classic Hermes Logo v1.1.0<br/>classic default · optional PNG"]
         accent["Desktop appearance<br/>Accent Picker installed<br/>optional status-bar color picker"]
@@ -111,10 +111,11 @@ connected messaging channels. ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml
 ^[C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml]
 ^[C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml]
 
-**Camofox v1.2.2** is the backup browser plugin. Hermes can reach its local service at
-`127.0.0.1:9377`, but the setup failed its first-tab check. The service is running
-manually in the background; automatic startup is pending. No persistent logins are set.
-^[Brian, 2026-12-13] ^[C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml]
+**Camofox v1.2.2** is the backup browser plugin. The `Hermes Camofox` Windows task
+is set to start the headless service at `127.0.0.1:9377` when the Hermes account signs in.
+The service uses Camofox Browser 1.19.0 with Playwright 1.62.1. Each session gets a
+fresh browser profile; no logins are saved for reuse. ^[Brian, 2026-12-14]
+^[C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml]
 ^[C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md]
 
 **Claude Subscription DirectSDK (Experimental) v0.5.3** is a model-provider plugin for

@@ -1,7 +1,7 @@
 ---
 title: AI and Tech Wiki Log
 created: 2026-11-19
-updated: 2026-12-13
+updated: 2026-12-14
 type: meta
 tags: [meta]
 sources: []
@@ -378,3 +378,8 @@ sources: []
 
 - Updated `entities/my-second-brain-architecture.md` and its diagram, `index.md` and this log. The local Camofox service is reachable in the background, but the setup's first blank-tab check failed. Automatic startup and persistent logins are not enabled.
 - Isolated tests reproduced the failure with Playwright 1.66.0 and passed a blank tab with Camofox's locked 1.62.1 version. Neither test changed the live installation, Hermes settings or browser sessions.
+
+## [2026-12-14] update | Camofox working as the backup browser
+
+- Updated the diagram and connection note in `entities/my-second-brain-architecture.md`, refreshed `index.md` and appended this entry to `log.md`. Verified both installed components use Playwright 1.62.1 and the local service is reachable with a fresh profile per session.
+- The live Hermes Camofox plugin opened `example.com` and returned the Example Domain page. Task Scheduler shows the enabled `Hermes Camofox` logon trigger for the Hermes Windows account. No sign-out or reboot was performed.

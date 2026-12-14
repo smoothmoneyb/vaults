@@ -1,7 +1,7 @@
 ---
 title: AI and Tech Wiki Index
 created: 2026-11-19
-updated: 2026-12-13
+updated: 2026-12-14
 type: meta
 tags: [meta]
 sources: []
@@ -10,7 +10,7 @@ sources: []
 # AI and Tech Wiki Index
 
 > Catalog of compiled AI/ML knowledge. Each entry is a wikilink and one-line summary.
-> Last updated: 2026-12-13 | Total pages: 6
+> Last updated: 2026-12-14 | Total pages: 6
 
 Conventions: [[SCHEMA]]. Recent activity: [[log]].
 
