@@ -387,3 +387,8 @@ sources: []
 ## [2026-12-14] update | Personal Camofox maintenance skill
 
 - Recorded the approved `camofox-maintenance` v1.0.0 in the diagram and Skills section of `entities/my-second-brain-architecture.md`, updated `index.md` and appended this entry to `log.md`. Routine browser fallback stays separate from troubleshooting. Both built-in skills still match their stock versions.
+
+## [2026-12-14] update | Proposal archive and historical review documented
+
+- Updated the existing proposal-archive diagram entry and Backups text in `entities/my-second-brain-architecture.md`, and appended this entry to `log.md`. The page now states the capture times, retention after approval/rejection and Brian's manual historical review.
+- Checked `_config-backup/scripts/proposal_archive.py` and `cron-jobs.json` before editing. Left the weekly Approval queue digest and all jobs, scripts, rules and pending proposals unchanged.

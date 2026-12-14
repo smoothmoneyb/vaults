@@ -36,7 +36,7 @@ flowchart LR
         skills["Skills<br/>llm-wiki v2.2.0 · paper-intake v1.4.0 · built-ins<br/>papers: cited BibTeX · same-PDF reuse · newer-version check"]
         jobs["Scheduled jobs<br/>Heartbeat 9 AM · Setup check 10:30 PM · Backup 11 PM<br/>Approval queue digest Sun 11 AM Eastern"]
         pending["Pending skill edits and memory notes<br/>manual approval only"]
-        archive[("Proposals archive<br/>_config-backup/proposals<br/>dated copies, never deleted")]
+        archive[("Proposals archive<br/>_config-backup/proposals<br/>Queued proposals saved at 9 AM and 11 PM<br/>approval/rejection leaves copies")]
         reviewScript["pending_review.py<br/>read-only approval digest pre-run"]
         setupScript["setup_check.py<br/>compares setup with last completed check"]
         desktopInbox["Desktop/Web Inbox<br/>approval digest results · not Discord #inbox"]
@@ -298,6 +298,9 @@ Load each skill once per conversation; reuse its text while it remains in contex
   only and never applies anything. Agent-backed, file tools only, no model pin. Text
   fields over 12,000 characters are cut with a notice. ^[_config-backup/cron-jobs.json]
   ^[_config-backup/scripts/pending_review.py]
+- **Historical proposal review:** Brian starts it himself when enough proposals pile up;
+  it isn't scheduled. It compares the saved archive with current rules and skills to
+  spot repetition, overlap and ideas worth acting on. ^[Brian, 2026-12-14]
 - **Setup page check:** daily at 10:30 PM Eastern, working folder `C:\vaults\ai`.
   `setup_check.py` compares settings, jobs, rules, prompts, scripts, skills and plugins
   with the last completed check. Hermes updates only this page and `ai/log.md`, keeps
@@ -317,10 +320,10 @@ Load each skill once per conversation; reuse its text while it remains in contex
   `honcho.json`. ^[.gitignore] ^[AGENTS.md]
 - Older rule files and edited skills are kept in the Hermes folder's `backups\`, and
   `config.yaml.bak-*` copies sit beside config.yaml. ^[Brian, 2026-12-01]
-- **Proposals archive:** `_config-backup\proposals\` keeps a dated copy of every skill
-  edit and memory note Hermes proposes, approved or not, so Brian can look back at them
-  later. The heartbeat and the nightly backup add new ones; nothing is ever deleted or
-  overwritten. ^[_config-backup/proposals/README.md]
+- **Proposals archive:** `_config-backup\proposals\` keeps dated copies of skill edits
+  and memory notes waiting when the heartbeat or nightly backup runs. Approving or
+  rejecting clears the live queue only; it leaves the archive untouched. One created
+  and resolved between those runs isn't captured. ^[_config-backup/scripts/proposal_archive.py]
 
 ## Web services
 
