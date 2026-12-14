@@ -16,7 +16,7 @@ Conventions: [[SCHEMA]]. Recent activity: [[log]].
 
 ## Entities
 
-- [[entities/my-second-brain-architecture]]: Brian's Hermes setup, including the Camofox fallback, Desktop logins, models, vaults, scheduled jobs and backups.
+- [[entities/my-second-brain-architecture]]: Brian's Hermes setup, including browser priorities, Camofox connection status, Desktop logins, models, vaults, scheduled jobs and backups.
 
 ## Concepts
 

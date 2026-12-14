@@ -364,3 +364,8 @@ sources: []
 
 - Updated `entities/my-second-brain-architecture.md` and its diagram, `index.md` and `log.md`. The default profile's `SOUL.md` now specifies standard browser first, then Camofox for persistent bot blocks at step 5 of `blocked-page-recovery`. Private links stay out of recovery services. Brian signs in via Desktop; unattended sign-ins require approval.
 - Verified that Hermes loads the rules and the bundled skill is unchanged. Camofox v1.2.2 is enabled, but `hermes camofox status` reported `CAMOFOX_URL` unset. No installation, startup task or scheduled-job identity was configured. Corrected the map against `hermes --version` (v1.0.3) and `hermes config get auxiliary.vision.model` (GPT-6.3 Astra).
+
+## [2026-12-13] update | Camofox address and availability
+
+- Corrected the diagram and connection note in `entities/my-second-brain-architecture.md`, updated `index.md` and appended this entry to `log.md`. `hermes camofox status` now reports `127.0.0.1:9377` and `not reachable`. Windows has no listener there and no Hermes Camofox startup task.
+- Brian's `Camofox fail.txt` shows the installer stopped during the `better-sqlite3` build. A temporary test with the bundled Windows component succeeded; the service itself has not been installed or tested.

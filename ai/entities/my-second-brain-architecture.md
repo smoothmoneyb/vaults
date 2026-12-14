@@ -26,7 +26,7 @@ flowchart LR
         agent["Hermes Agent v1.0.3<br/>main: GPT-6.1 Sol · vision: GPT-6.3 Astra<br/>fallback: Kimi K3.1"]
         plugins["Enabled Hermes plugins<br/>Claude Subscription DirectSDK (Experimental) v0.5.2<br/>google · hermes-mobile-app-connector · qqbot · weixin"]
         recovery["Blocked public pages<br/>blocked-page-recovery, step 5<br/>Standard browser first"]
-        fox["Camofox v1.2.2<br/>Plugin enabled · server not connected"]
+        fox["Camofox v1.2.2<br/>Local address set · service unavailable"]
         login["Sites requiring login<br/>Brian signs in via Desktop's in-app browser<br/>No private links to recovery services"]
         logo["Desktop appearance<br/>Classic Hermes Logo v1.1.0<br/>classic default · optional PNG"]
         logoAssets["Private plugin image folder<br/>logo.png optional<br/>classic PNG copies saved"]
@@ -106,9 +106,9 @@ packages, separate from the Desktop logo plugin below.
 Being enabled does not by itself confirm signed-in accounts, paired mobile devices or
 connected messaging channels. ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml]
 
-**Camofox v1.2.2** is the backup browser plugin. The separate browser service is not
-connected: `CAMOFOX_URL` is unset. The plugin alone cannot browse. See **Web services**
-for when to use it. ^[C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml]
+**Camofox v1.2.2** is the backup browser plugin. Hermes knows the local address
+(`127.0.0.1:9377`), but the separate service is unavailable. Check the connection in
+PowerShell with `hermes camofox status`. ^[Brian, 2026-12-13] ^[C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml]
 ^[C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md]
 
 **Claude Subscription DirectSDK (Experimental) v0.5.2** is a model-provider plugin for
