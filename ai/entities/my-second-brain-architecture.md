@@ -4,7 +4,7 @@ created: 2026-12-03
 updated: 2026-12-14
 type: entity
 tags: [setup, agent]
-sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, _config-backup/skills/web/blocked-page-recovery/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/skills/web/camofox-maintenance/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/SOUL.md', 'C:/Users/Hermes/AppData/Local/hermes/config.yaml', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/install-stamp.json', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md', 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/accent-picker/plugin.js', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/apps/desktop/src/contrib/plugins-store.ts', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
+sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, _config-backup/skills/web/blocked-page-recovery/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/skills/web/camofox-maintenance/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/SOUL.md', 'C:/Users/Hermes/AppData/Local/hermes/config.yaml', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/install-stamp.json', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md', 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/accent-picker/plugin.js', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/apps/desktop/src/contrib/plugins-store.ts', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/auxiliary_client.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/context_compressor.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/tui_gateway/session_compression.py', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
 confidence: high
 ---
 
@@ -24,6 +24,7 @@ flowchart LR
     subgraph laptop["Windows laptop · Hermes account"]
         gw["Hermes gateway<br/>starts at login"]
         agent["Hermes Agent v1.0.3<br/>main: GPT-6.1 Sol · vision: GPT-6.3 Astra<br/>fallback: Kimi K3.1"]
+        compression["Hermes text summaries via Sol<br/>Native Codex compaction off<br/>50% base · standard Astra/Sol start at 85%"]
         plugins["Enabled Hermes plugins<br/>Claude Subscription DirectSDK (Experimental) v0.5.3<br/>google v1.1.0 · hermes-mobile-app-connector v2.0.3<br/>qqbot · weixin"]
         recovery["Blocked public pages<br/>blocked-page-recovery, step 5<br/>Standard browser first"]
         fox["Camofox v1.2.2<br/>Local, headless backup browser<br/>Configured for Hermes Windows sign-in"]
@@ -50,6 +51,7 @@ flowchart LR
     pc --> accent
     logo --> logoAssets
     gw --> agent
+    agent -- long conversations --> compression
     gw -- enabled plugin packages --> plugins
     plugins --> fox
     skills --> recovery
@@ -168,9 +170,17 @@ wide/square/tall PNGs, fallbacks and late-read cleanup. ^[Brian, 2026-12-04]
 - **Fallback:** Kimi K3.1 (`k3.1-pro`, Kimi coding plan). If Sol fails, the turn carries
   on with Kimi. Kimi K3.1 isn't in Hermes's built-in model list: choose it with "Custom
   model…" and type `k3.1-pro`. ^[_config-backup/config.yaml]
+- **Long conversations:** Hermes asks Sol for text summaries that other models can read.
+  Native Codex compaction is off. The global trigger is 50% of usable input space;
+  Hermes's automatic adjustment starts standard Codex Astra and Sol at 85%.
+  ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml] ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/auxiliary_client.py]
+- **Desktop caveat:** A live settings refresh can use the explicit global percentage
+  instead, with a 75% minimum for windows below 512,000 tokens. Switching models can
+  carry the previous percentage into the new window. There are no per-model overrides.
+  ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/tui_gateway/session_compression.py] ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/context_compressor.py] ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml]
 - **Helper jobs:** chat titles, MCP and the `/review` command's reviewer (the `review`
-  entry in config.yaml) run on Kimi K3.1. Vision uses GPT-6.3 Astra; compression, the
-  curator and voice chat use Sol. After-chat self-review looks for skill edits and memory
+  entry in config.yaml) run on Kimi K3.1. Vision uses GPT-6.3 Astra; the curator and
+  voice chat use Sol. After-chat self-review looks for skill edits and memory
   notes to propose. Its setting, `background_review`, isn't in config.yaml, so it uses
   the main model (Sol). ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml] ^[Brian, 2026-12-07]
 - **Scheduled jobs** use their own pinned model if they have one, else the main model.

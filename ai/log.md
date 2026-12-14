@@ -392,3 +392,8 @@ sources: []
 
 - Updated the existing proposal-archive diagram entry and Backups text in `entities/my-second-brain-architecture.md`, and appended this entry to `log.md`. The page now states the capture times, retention after approval/rejection and Brian's manual historical review.
 - Checked `_config-backup/scripts/proposal_archive.py` and `cron-jobs.json` before editing. Left the weekly Approval queue digest and all jobs, scripts, rules and pending proposals unchanged.
+
+## [2026-12-14] update | Conversation compression and model switching
+
+- Updated the diagram and Models section in `entities/my-second-brain-architecture.md`, its entry in `index.md`, the learning note in `_understanding.md` and this `log.md`. Recorded the current Hermes summaries, Codex startup adjustment and the difference between startup, Desktop settings refresh and switching models.
+- Checked the default profile and exercised the installed Hermes functions offline with example input budgets and a dummy checkpoint. No live provider handoff was tested and no settings changed.
