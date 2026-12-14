@@ -383,3 +383,7 @@ sources: []
 
 - Updated the diagram and connection note in `entities/my-second-brain-architecture.md`, refreshed `index.md` and appended this entry to `log.md`. Verified both installed components use Playwright 1.62.1 and the local service is reachable with a fresh profile per session.
 - The live Hermes Camofox plugin opened `example.com` and returned the Example Domain page. Task Scheduler shows the enabled `Hermes Camofox` logon trigger for the Hermes Windows account. No sign-out or reboot was performed.
+
+## [2026-12-14] update | Personal Camofox maintenance skill
+
+- Recorded the approved `camofox-maintenance` v1.0.0 in the diagram and Skills section of `entities/my-second-brain-architecture.md`, updated `index.md` and appended this entry to `log.md`. Routine browser fallback stays separate from troubleshooting. Both built-in skills still match their stock versions.
