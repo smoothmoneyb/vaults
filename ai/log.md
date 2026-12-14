@@ -369,3 +369,7 @@ sources: []
 
 - Corrected the diagram and connection note in `entities/my-second-brain-architecture.md`, updated `index.md` and appended this entry to `log.md`. `hermes camofox status` now reports `127.0.0.1:9377` and `not reachable`. Windows has no listener there and no Hermes Camofox startup task.
 - Brian's `Camofox fail.txt` shows the installer stopped during the `better-sqlite3` build. A temporary test with the bundled Windows component succeeded; the service itself has not been installed or tested.
+
+## [2026-12-13] update | Setup map reflects plugin versions and Accent Picker
+
+- Updated only `entities/my-second-brain-architecture.md` and this `log.md`: synchronized the diagram and text with Claude Subscription DirectSDK (Experimental) v0.5.3, google v1.1.0 and hermes-mobile-app-connector v2.0.3; added installed Accent Picker, its optional color controls and saved preference, with current activation unverified. Checked live settings, install stamp, rules, manifests, picker code and Desktop's enable-state logic. Hermes v1.0.3, GPT-6.3 Astra vision, Camofox and browser/login rules were already reflected; the listed built-in skill refreshes need no map changes. Git commit left to Nightly backup; no settings, jobs, skills, scripts, rules or approvals changed.

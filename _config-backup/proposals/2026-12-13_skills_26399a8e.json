@@ -1,0 +1,66 @@
+{
+  "id": "26399a8e",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(8 ops: patch, patch, patch, patch, patch, patch, patch, patch) on hermes-agent",
+  "origin": "background_review",
+  "created_at": 1797208545.734287,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "## Quick Start",
+        "new_string": "## Giving setup instructions\n\n- Give Brian a short numbered checklist. Pair the Desktop label with the familiar file or setting on first use, e.g. **Agent settings → Instructions** edits the selected profile's `SOUL.md`. Distinguish an instruction that guides tool choice from automatic failover enforced by code.\n- For a plugin that needs a companion service, separate **installed**, **enabled**, **connected** and **tested**. Check the plugin manifest and status command before treating a missing setting as a paid API key. See `references/configuration.md` for Camofox.\n- Separate one-time setup from what runs on each sign-in. When Brian wants hands-off startup, give a durable option rather than a command he must rerun. For PowerShell, say which account/window to use, whether to paste the block together, what success looks like and when the window can close. For instructions-only requests, test the preview and cancellation paths, not the installation; label untested steps.\n\n## Quick Start"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "~/.hermes/.env              API keys and secrets ONLY (under $HERMES_HOME if set)",
+        "new_string": "~/.hermes/.env              Credentials and explicit plugin environment inputs (managed through setup)"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "- **Secrets in `.env`, settings in `config.yaml`** — never tell a user to put a non-credential setting in `.env`.",
+        "new_string": "- **Separate secrets from settings.** Use `config.yaml` for ordinary settings. If the installed plugin declares a required environment input, use its supported Desktop field or setup wizard even for a non-secret address. Don't read or edit credential files to diagnose it."
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/configuration.md",
+        "old_string": "Camofox is no longer built in: `hermes plugins install camofox` adds it as the `camofox` toolset with its own browser tools. Existing Camofox setups are migrated automatically on `hermes update`.",
+        "new_string": "### Service-backed browser plugins: Camofox\n\n1. Inspect the active profile's `plugins/camofox/plugin.yaml` and README. `hermes plugins install camofox` installs the connector, not the separate `camofox-browser` service. Check `hermes tools list` for the toolset and `hermes camofox status` for the connection; report only the status, not private addresses or credentials.\n2. If the address is missing, show **Settings → Tools & Keys → Custom → Add a custom key** for the correct profile. `CAMOFOX_URL` is the service address (e.g. `http://127.0.0.1:9377` for a local instance on that port). Alternative: `hermes camofox setup`. `CAMOFOX_API_KEY` is separate: optional for ordinary browsing on a server without authentication, required for protected features such as cookie import.\n3. If configured but unreachable, check that the service is running on the intended host and port rather than reinstalling the plugin. For local use, verify the listener is loopback-only. Check `/health` and `hermes camofox status`; a reachable server alone doesn't prove the browser works.\n4. In a new chat, explicitly use the Camofox toolset to open a harmless public page and read its title. An ordinary browser success doesn't test the plugin. Keep service startup separate from saving account sessions: `browser.camofox.managed_persistence` and `browser.camofox.durable_agent_identity` control profile and per-job identity respectively; neither is needed for startup."
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/windows-quirks.md",
+        "old_string": "### Testing on Windows",
+        "new_string": "### PowerShell launchers and logon tasks\n\n1. Resolve one executable under the intended Windows account: `$node = (Get-Command node.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source`. Verify `& $node --version`. Select before reading `.Source` — system and Hermes-managed installs can both match, and `&` needs one path. Use the same pattern for other executables.\n2. For a long-running helper, distinguish a foreground test from a persistent installation. Check `npm.cmd root -g` and `npm.cmd view <package> bin engines --json` for npm packages. Point the logon action at the verified installed entry point, not the installer. Set process-scoped options in the launch action because a later logon won't inherit the setup window's environment.\n3. Preview without writing: construct the action, `New-ScheduledTaskTrigger -AtLogOn -User <account>`, limited interactive principal and settings, then `New-ScheduledTask` in memory. Verify the executable, quoted arguments, working folder, trigger, battery policy and time limit. Put preview and cancellation before installation or registration. A valid task definition doesn't prove Windows accepted registration or that the service started.\n\n### Testing on Windows"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/troubleshooting.md",
+        "old_string": "2. Some tools need env vars (check `.env`)",
+        "new_string": "2. Check the plugin's `requires_env` versus `optional_env` and its read-only status command without opening credential files. For service-backed browser tools see `references/configuration.md`."
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/project-context-files.md",
+        "old_string": "`SOUL.md` (in `$HERMES_HOME`) is independent and always loaded when present — it sets the agent's identity, not project rules.",
+        "new_string": "`SOUL.md` belongs to the active profile, independent of the project's working folder. It supplies identity and standing preferences in ordinary chats. After an approved edit, test the active profile's loaded text with `from agent.prompt_builder import load_soul_md` and boolean checks on `load_soul_md() or ''`, without printing its contents. This checks loading, not whether a model will always follow the rule."
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/project-context-files.md",
+        "old_string": "For cross-project context, use `SOUL.md` (in `$HERMES_HOME`, identity-only) or install a skill via `hermes skills install`.",
+        "new_string": "Use `SOUL.md` for short cross-project preferences and a skill for the procedure. When a built-in skill leaves a choice open, a brief priority rule can resolve it without forking the skill."
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "d924d21f",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(4 ops: patch, patch, patch, patch) on blocked-page-recovery",
+  "origin": "background_review",
+  "created_at": 1797208545.6285958,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "blocked-page-recovery",
+        "old_string": "When a page won't fetch — 403/429, Cloudflare \"Just a moment...\", a paywall,\nor a bot-detection interstitial — don't give up and don't loop on the same\nURL. Third-party services often hold a **copy** of the page. Work down this\nladder, cheapest first.\n\n## The ladder",
+        "new_string": "## Decide whether the link is public before any recovery request\n\n- **Private, login-protected, signed or uncertain:** skip the script and third-party archives/readers. They receive the target URL, which may itself grant access (a reset link or a private document share). Never test a link's privacy by submitting it. A login prompt is not a bot block.\n- **Manual sign-in:** prefer the native Desktop in-app browser. Let Brian sign in himself and end the turn. Don't inspect, poll or take snapshots during login — filled fields can appear in page text. Once he confirms the target page is visible, use `desktop_preview(action=\"read\")` on that tab, not a fresh fetch in a different session. Use a persistent Camofox login for recurring or unattended work only with his explicit approval; otherwise report that sign-in is needed.\n- **Public page:** after ordinary retrieval fails, work down the ladder. Don't retry an identical block or accept an old snapshot for a current question.\n\n## The ladder (public URLs only)"
+      },
+      {
+        "action": "patch",
+        "name": "blocked-page-recovery",
+        "old_string": "5. Real browser     — browser tool as the last, most expensive resort\n```\n\nRun it in one shot with the bundled script:",
+        "new_string": "5. Real browser     — standard browser first; Camofox only if still bot-blocked\n```\n\nRun steps 1–3 from the skill directory:"
+      },
+      {
+        "action": "patch",
+        "name": "blocked-page-recovery",
+        "old_string": "The script tries each route in order, validates every body (see \"Fake\nsuccesses\" below), and prints the first genuine hit with its provenance.",
+        "new_string": "`--json` returns metadata, not the page body. Add `--out <scratch-file>` to inspect the content. The script stops at the first body that passes its checks. Confirm the requested passage and freshness yourself. On a miss or inadequate copy, continue manually with the remaining applicable routes; the script doesn't run steps 4–5."
+      },
+      {
+        "action": "patch",
+        "name": "blocked-page-recovery",
+        "old_string": "## Fake successes — routes that LIE",
+        "new_string": "### 5. Real browser\n\nOpen the live public page with the standard browser (`browser_exec`) and check for the requested content. If bot detection still blocks important information, use the Camofox toolset's `browser_navigate` then `browser_snapshot` before giving up. Check that the text is the article, not a challenge or preview. If Camofox is unavailable, say so; distinguish that from a site rejecting an actual Camofox attempt.\n\n## Fake successes — routes that LIE"
+      }
+    ]
+  }
+}

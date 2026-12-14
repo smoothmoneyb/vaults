@@ -1,0 +1,43 @@
+{
+  "id": "8db887f8",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(5 ops: patch, patch, patch, patch, patch) on blocked-page-recovery",
+  "origin": "background_review",
+  "created_at": 1797205257.5975327,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "name": "blocked-page-recovery",
+        "action": "patch",
+        "old_string": "description: \"Use when a fetch fails: 403/429, paywall, WAF, bot wall.\"",
+        "new_string": "description: \"Use when a page is blocked (403/429, bot wall) or needs login.\""
+      },
+      {
+        "name": "blocked-page-recovery",
+        "action": "patch",
+        "old_string": "When a page won't fetch — 403/429, Cloudflare \"Just a moment...\", a paywall,\nor a bot-detection interstitial — don't give up and don't loop on the same\nURL. Third-party services often hold a **copy** of the page. Work down this\nladder, cheapest first.\n\n## The ladder",
+        "new_string": "## Choose the route before sharing the URL\n\n1. **Classify the page first.** Never submit private, signed, account-specific or login-required URLs, cookies or credentials to archives, external readers or the recovery script. Even a lookup discloses the URL. If unsure, keep it local. Respect subscription and access requirements; a login prompt is not a bot block.\n2. **For a one-off login, prefer Hermes Desktop's in-app browser.** Reuse the open article or use `desktop_preview(action=\"open\", url=...)`. For manual sign-in, ask Brian to finish signing in and open the article, then **end the turn**. Don't inspect, poll or capture the page during entry: snapshots can include filled passwords. After he confirms the form is gone, use `desktop_preview(action=\"read\")`, check the active article and read its text. No full-screen sharing needed.\n3. **For recurring or unattended logins**, use a persistent Camofox session only with explicit approval for that site and task. Prefer a separate identity for each scheduled job. Verify access to the requested content; if the session expires, report that sign-in is needed rather than switching to a public recovery service.\n4. **For a public page**, use the routes below after ordinary retrieval fails. If current information matters, prioritize live sources; an archived hit is not a stopping point. Respect rate limits and avoid repeated requests to the same blocked URL.\n\n## Public-page recovery"
+      },
+      {
+        "name": "blocked-page-recovery",
+        "action": "patch",
+        "old_string": "5. Real browser     — browser tool as the last, most expensive resort\n```\n\nRun it in one shot with the bundled script:",
+        "new_string": "5. Standard browser — use browser_exec to check the live page\n6. Camofox          — if bot blocking still prevents retrieval of important public content\n```\n\n**Step 6 is an explicit fallback, not a search default.** Before giving up, try the available Camofox `browser_navigate` and `browser_snapshot` tools on the original public page. Verify the article text and freshness, not just the title or status. If the tools are missing or the service is unreachable, say so and distinguish that from the site refusing access. See `hermes-agent` → `references/configuration.md` for setup checks.\n\nFor steps 1–3 only, run from the skill directory:"
+      },
+      {
+        "name": "blocked-page-recovery",
+        "action": "patch",
+        "old_string": "The script tries each route in order, validates every body (see \"Fake\nsuccesses\" below), and prints the first genuine hit with its provenance.",
+        "new_string": "The script stops at the first candidate that passes its checks. `--json` reports metadata; add `--out <scratch-file>` and inspect the saved body before citing it. Continue manually with the live routes if the copy is missing, stale or incomplete."
+      },
+      {
+        "name": "blocked-page-recovery",
+        "action": "patch",
+        "old_string": "### 2. archive.today (paywalls, deleted content)\n\nUser-submitted archives — often has paywalled news articles Wayback lacks.",
+        "new_string": "### 2. archive.today (public pages, deleted content)\n\nCheck for a user-submitted copy of a public page that Wayback missed."
+      }
+    ]
+  }
+}

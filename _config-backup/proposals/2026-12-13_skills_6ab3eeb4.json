@@ -1,0 +1,60 @@
+{
+  "id": "6ab3eeb4",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(7 ops: patch, patch, patch, patch, patch, patch, patch) on hermes-agent",
+  "origin": "background_review",
+  "created_at": 1797212191.0712595,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "## Quick Start\n",
+        "new_string": "## Setup walkthroughs for Brian\n\n1. Pair the Desktop label with what it controls. For example, **Agent settings → Instructions** edits the active profile's `SOUL.md`. When a skill supplies the general procedure and the profile supplies a choice within it, point to both; distinguish instructions from an automatic software switch.\n2. Give one short sequence starting at the first unfinished step. Identify the Windows account and window, whether to paste the whole block, where the result appears, and the exact success or stop signal. When replacing instructions, say which earlier steps to skip.\n3. For recurring local helpers, prefer one-time setup with automatic launch over repeated manual commands. Distinguish installation, launch now, and launch at Windows sign-in. Keep a request for directions separate from permission to install or register startup tasks.\n4. For a manual browser handoff, establish that the tab can survive a turn first. End the turn before Brian types credentials. Resume page inspection only after he confirms he's past the sign-in form — snapshots can expose manually entered values. Explain the handoff in terms of who acts next, not a pause button.\n\n## Quick Start\n"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "| Windows-specific issues (keybinds, WinError 10106, BOM) | `references/windows-quirks.md` |\n| Debugging: voice, tools missing, gateway, aux models | `references/troubleshooting.md` |",
+        "new_string": "| Windows-specific issues, including native npm components | `references/windows-quirks.md` |\n| Browser plugins, Camofox setup, visible tabs and handoff | `references/configuration.md` → Camofox; for connection checks use `references/troubleshooting.md` |\n| Debugging: voice, tools missing, gateway, aux models | `references/troubleshooting.md` |"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/configuration.md",
+        "old_string": "Camofox is no longer built in: `hermes plugins install camofox` adds it as the `camofox` toolset with its own browser tools. Existing Camofox setups are migrated automatically on `hermes update`.",
+        "new_string": "### Camofox: plugin, service and visible tabs\n\n1. Check the active profile's `plugins/camofox/README.md` and `hermes camofox status` first. `hermes plugins install camofox` adds the Hermes toolset; a **separate service** runs the browser. Check each independently before suggesting a reinstall. See `references/troubleshooting.md` for the connection test.\n2. For a local service, match **Desktop → Settings → Tools & Keys → Custom** (`CAMOFOX_URL`) to its actual address, for example `http://127.0.0.1:9377`. A custom key here means a named setting. A loopback service without authentication needs an address, not a purchased API key. Check the service's authentication policy separately for protected operations such as importing cookies.\n3. For a visible handoff, distinguish two controls. `CAMOFOX_INTERACTIVE=desktop` on the **service** selects a visible window after a service restart; `off` runs headless. Check `hermes config get browser.headed` in **Hermes**: `true` skips the plugin's usual end-of-turn cleanup. Verify against `plugins/camofox/__init__.py` and `tests/test_plugin_registration.py` for the installed version. Record the original settings before proposing changes: `browser.headed` also affects ordinary local browsing.\n4. Prove continuity on a harmless public page before using a login: open it with Camofox's `browser_navigate`, let Brian follow a link in that same tab, then use `browser_snapshot` in the next turn of the same chat to confirm the new page without navigating again. Use the plugin-owned tab because adoption matches the session key (`camofox_client.py`, `_adopt_existing_tab`). Keeping a tab across replies is distinct from saving a login across sessions."
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/troubleshooting.md",
+        "old_string": "### Tool not available\n1. `hermes tools` — check if toolset is enabled for your platform\n2. Some tools need env vars (check `.env`)\n3. `/reset` after enabling tools",
+        "new_string": "### Tool not available\n1. Use `hermes tools list` to check enablement for the active platform and profile.\n2. Check required settings through Desktop's Tools & Keys or the plugin's status command. Report presence or absence, not secret values.\n3. After enabling tools, start a new chat or use `/reset` to refresh the tool list. For a service-backed plugin, test the service separately.\n\n### Camofox: verify one layer at a time\n\n1. Run `hermes camofox status` in PowerShell. The `Status:` line appears **in that window**. If `CAMOFOX_URL` is unset, check the active profile and address (`references/configuration.md`). If an address appears but the service is unreachable, check the service before changing keys or restarting Hermes.\n2. For local hosting, check the configured port with `Get-NetTCPConnection -State Listen | Where-Object LocalPort -eq 9377` (substitute the actual port). Verify the owner and loopback binding. Check the corresponding task with `Get-ScheduledTask -TaskName 'Hermes Camofox'` if that name was used. For an incomplete install, inspect the failing package and command before retrying; see `references/windows-quirks.md` for native dependencies.\n3. Treat `Status: reachable` as a connection check only. Use Camofox's own `browser_navigate` and `browser_snapshot` on `https://example.com` and verify the page title or heading. A healthy idle service can answer `/health` before a browser launches. Check the intended toolset was used so a different browser cannot mask a failure.\n4. Verify automatic startup separately: read back the task action, user and enabled sign-in trigger. Report it as configured, not tested at sign-in, until the service and tab checks pass after an actual sign-in."
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/troubleshooting.md",
+        "old_string": "3. Check `.env` has the right API key",
+        "new_string": "3. Match the selected provider to the credential entry in Desktop's Tools & Keys or its sign-in status; check the active profile before replacing anything."
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/windows-quirks.md",
+        "old_string": "### Testing on Windows\n",
+        "new_string": "### Native npm dependencies in local helper services\n\n1. Start with the fatal `npm error path`, command and first underlying error. Separate build failure from deprecation notices and cleanup warnings. Capture the resolved dependency version from the install log before further npm calls rotate it.\n2. Before recommending a compiler, check the actual runtime with `node -p \"[process.version,process.platform,process.arch]\"`. Inspect the exact package's `package.json`, `binding.gyp`, runtime loader and published files. npm can attempt an implicit `node-gyp rebuild` even when the loader accepts a bundled Windows binary.\n3. Test that binary in isolation. Verify the cached package against `npm view <package>@<version> dist.integrity` using the indicated digest. In fresh scratch space, extract only the package metadata, required JS and matching native binary under `node_modules/<package>`. Use the same Node executable as the service. For `better-sqlite3` on Windows x64, check for `prebuilds/win32-x64.node`, then exercise the loader with a real query from the scratch project in PowerShell:\n\n```powershell\nnode -e \"const DB=require('better-sqlite3');const db=new DB(':memory:');const row=db.prepare('SELECT sqlite_version() AS ver, 1 AS ok').get();db.close();if(row.ok!==1)process.exit(1);console.log('SQLite OK:',row.ver)\"\n```\n\n4. Limit the conclusion to the component tested. If considering `--ignore-scripts`, scope it to one isolated npm invocation and inventory the skipped hooks first. It also skips required setup such as Camofox's browser download. Check the exact release's `postinstall.js` and `fetch-bin` entry; a dependency dry run or SQLite query does not validate the browser, service or startup task.\n\n### Testing on Windows\n"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/windows-quirks.md",
+        "old_string": "allowlist in `tools/code_execution_env.py` covers it; if you still hit it,\necho `os.environ` inside an `execute_code` block to confirm `SYSTEMROOT` is set.",
+        "new_string": "allowlist in `tools/code_execution_env.py` covers it. Check only presence with\n`import os; print({k: bool(os.getenv(k)) for k in ('SYSTEMROOT', 'WINDIR', 'COMSPEC')})`\ninside `execute_code` — a full environment dump can expose unrelated secrets."
+      }
+    ]
+  }
+}

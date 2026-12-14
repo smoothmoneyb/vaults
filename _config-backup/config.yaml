@@ -7,7 +7,7 @@
 # Schema version of this file. The installers copy it to seed config.yaml, and
 # `hermes update` uses it to know which one-time migrations the file already
 # has. Hermes manages it: do not copy it into another config.
-_config_version: 57
+_config_version: 58
 
 # =============================================================================
 # Database Configuration
@@ -77,6 +77,7 @@ plugins:
 # =============================================================================
   auto_apply: true
   enabled:
+    - camofox
     - claude-subscription-directsdk-experimental
     - google
     - hermes-mobile-app-connector
@@ -2376,7 +2377,7 @@ auxiliary:
     model: gpt-6.1-sol
   vision:
     provider: openai-codex
-    model: gpt-6.1-sol
+    model: gpt-6.3-astra
   compression:
     provider: openai-codex
     model: gpt-6.1-sol

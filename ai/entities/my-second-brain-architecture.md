@@ -4,7 +4,7 @@ created: 2026-12-03
 updated: 2026-12-13
 type: entity
 tags: [setup, agent]
-sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, _config-backup/skills/web/blocked-page-recovery/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/SOUL.md', 'C:/Users/Hermes/AppData/Local/hermes/config.yaml', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/install-stamp.json', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md', 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
+sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, _config-backup/skills/web/blocked-page-recovery/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/SOUL.md', 'C:/Users/Hermes/AppData/Local/hermes/config.yaml', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/install-stamp.json', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md', 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/accent-picker/plugin.js', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/apps/desktop/src/contrib/plugins-store.ts', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
 confidence: high
 ---
 
@@ -24,11 +24,12 @@ flowchart LR
     subgraph laptop["Windows laptop · Hermes account"]
         gw["Hermes gateway<br/>starts at login"]
         agent["Hermes Agent v1.0.3<br/>main: GPT-6.1 Sol · vision: GPT-6.3 Astra<br/>fallback: Kimi K3.1"]
-        plugins["Enabled Hermes plugins<br/>Claude Subscription DirectSDK (Experimental) v0.5.2<br/>google · hermes-mobile-app-connector · qqbot · weixin"]
+        plugins["Enabled Hermes plugins<br/>Claude Subscription DirectSDK (Experimental) v0.5.3<br/>google v1.1.0 · hermes-mobile-app-connector v2.0.3<br/>qqbot · weixin"]
         recovery["Blocked public pages<br/>blocked-page-recovery, step 5<br/>Standard browser first"]
         fox["Camofox v1.2.2<br/>Local address set · service unavailable"]
         login["Sites requiring login<br/>Brian signs in via Desktop's in-app browser<br/>No private links to recovery services"]
         logo["Desktop appearance<br/>Classic Hermes Logo v1.1.0<br/>classic default · optional PNG"]
+        accent["Desktop appearance<br/>Accent Picker installed<br/>optional status-bar color picker"]
         logoAssets["Private plugin image folder<br/>logo.png optional<br/>classic PNG copies saved"]
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
         skills["Skills<br/>llm-wiki v2.2.0 · paper-intake v1.4.0 · built-ins<br/>papers: cited BibTeX · same-PDF reuse · newer-version check"]
@@ -45,6 +46,7 @@ flowchart LR
     phone --> ts --> gw
     pc --> gw
     pc --> logo
+    pc --> accent
     logo --> logoAssets
     gw --> agent
     gw -- enabled plugin packages --> plugins
@@ -102,22 +104,32 @@ Obsidian vault. ^[_config-backup/config.yaml] ^[Brian, 2026-12-04]
 
 `config.yaml` enables `camofox`, `claude-subscription-directsdk-experimental`, `google`,
 `hermes-mobile-app-connector`, `qqbot` and `weixin`. These are Hermes-side plugin
-packages, separate from the Desktop logo plugin below.
+packages, separate from the Desktop appearance plugins below. Installed versions include
+**google v1.1.0** and **hermes-mobile-app-connector v2.0.3**.
 Being enabled does not by itself confirm signed-in accounts, paired mobile devices or
 connected messaging channels. ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml]
+^[C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml]
+^[C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml]
 
 **Camofox v1.2.2** is the backup browser plugin. Hermes knows the local address
 (`127.0.0.1:9377`), but the separate service is unavailable. Check the connection in
 PowerShell with `hermes camofox status`. ^[Brian, 2026-12-13] ^[C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml]
 ^[C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md]
 
-**Claude Subscription DirectSDK (Experimental) v0.5.2** is a model-provider plugin for
+**Claude Subscription DirectSDK (Experimental) v0.5.3** is a model-provider plugin for
 Claude Pro/Max through the official Claude Code CLI (command-line program). Hermes keeps
 its tools, approvals and compaction (context compression). The package is installed and
 enabled; Claude sign-in and successful model calls on this laptop remain unverified.
 ^[C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml]
 
 ### Desktop appearance
+
+**Accent Picker** (`accent-picker`) is installed. When enabled under **Capabilities →
+Plugins → Accent Picker**, it adds a status-bar color picker, saves the chosen accent
+for later launches and offers a reset to the theme default. It ships off by default;
+its current enabled state is unverified.
+^[C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/accent-picker/plugin.js]
+^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/apps/desktop/src/contrib/plugins-store.ts]
 
 **Classic Hermes Logo v1.1.0** is installed in
 `C:\Users\Hermes\AppData\Local\hermes\desktop-plugins\classic-hermes-logo\`.

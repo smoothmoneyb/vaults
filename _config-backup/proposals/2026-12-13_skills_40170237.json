@@ -1,0 +1,60 @@
+{
+  "id": "40170237",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(7 ops: patch, patch, patch, patch, patch, patch, patch) on hermes-agent",
+  "origin": "background_review",
+  "created_at": 1797205257.7101066,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "name": "hermes-agent",
+        "action": "patch",
+        "old_string": "## Quick Start\n",
+        "new_string": "## Giving setup directions\n\n- Give Brian a short, numbered Windows walkthrough. Separate **one-time installation**, **what starts each time**, and **how to verify it**. For PowerShell, say whether to paste the block together or run lines in order in the same window; identify any window that must stay open and where to run the check.\n- For a recurring local service, prefer automatic startup with no manual steps after a restart. Distinguish starting at boot from starting when the relevant Windows user signs in, especially for visible browser windows. Get approval before changing startup or retaining logins. Test the intended launch context before claiming unattended access works.\n- For plugin setup, distinguish installed, enabled, connected and usable in the target chat. A plugin can supply controls for a separately run service. For browser plugins and key prompts, use `references/configuration.md`.\n\n## Quick Start\n"
+      },
+      {
+        "name": "hermes-agent",
+        "action": "patch",
+        "old_string": "| AGENTS.md / .hermes.md / CLAUDE.md project rules | `references/project-context-files.md` |",
+        "new_string": "| Agent settings → Instructions, SOUL.md, skills vs project rules (AGENTS.md / .hermes.md / CLAUDE.md) | `references/project-context-files.md` |"
+      },
+      {
+        "name": "hermes-agent",
+        "action": "patch",
+        "file_path": "references/configuration.md",
+        "old_string": "Camofox is no longer built in: `hermes plugins install camofox` adds it as the `camofox` toolset with its own browser tools. Existing Camofox setups are migrated automatically on `hermes update`.",
+        "new_string": "### Browser plugin readiness: Camofox\n\n1. Check the selected profile in Desktop → Capabilities → Plugins, then its Tools list. The `camofox` plugin (`hermes plugins install camofox`) adds browser controls, not the separately run `camofox-browser` service. Existing Camofox setups migrate on `hermes update`. For when to use it, follow `blocked-page-recovery`.\n2. For a “needs a key” prompt, compare `requires_env` and `optional_env` in the installed `plugin.yaml` before suggesting credentials. Check the plugin README and `hermes camofox status` without printing private addresses. Distinguish an unset address from an unreachable service; a CLI tool listing alone doesn't test either.\n3. Confirm the service is running on the intended machine. For a local server, verify the loopback listener and `GET http://127.0.0.1:9377/health` (`ok: true` at the default port). In **Settings → Tools & Keys → Custom → Add a custom key**, select the right profile and set `CAMOFOX_URL` to the verified address, e.g. `http://127.0.0.1:9377`. Alternative: `hermes camofox setup`. Skip `CAMOFOX_API_KEY` for ordinary local browsing unless the server requires it; cookie import and `hermes camofox signed-in` require a matching key.\n4. Check `hermes camofox status` for `reachable`. In a fresh chat on the intended surface, test `browser_navigate` and `browser_snapshot` on a harmless public page and confirm expected text. Report service reachability separately from an end-to-end test.\n5. For approved repeat access, distinguish the server's visible window (`CAMOFOX_INTERACTIVE=desktop`) from login retention. `browser.camofox.managed_persistence` reuses a profile identity; `browser.camofox.durable_agent_identity` gives each scheduled job its own identity. Verify the intended identity after a graceful restart; a successful interactive login alone doesn't prove a job is signed in."
+      },
+      {
+        "name": "hermes-agent",
+        "action": "patch",
+        "file_path": "references/project-context-files.md",
+        "old_string": "`SOUL.md` (in `$HERMES_HOME`) is independent and always loaded when present — it sets the agent's identity, not project rules.",
+        "new_string": "**Desktop → Agent settings → Instructions** edits the selected profile's `$HERMES_HOME/SOUL.md`. Use it for standing behavior across normal chats, not project rules. To verify the mapping, trace `AgentInstructionsSettings` to `updateProfileSoul` in the installed Desktop source. For a task-specific procedure, edit the matching skill instead: the agent sees the skill description and loads the detailed workflow when relevant. Neither a written instruction nor installing a tool creates an automatic failure handler."
+      },
+      {
+        "name": "hermes-agent",
+        "action": "patch",
+        "file_path": "references/project-context-files.md",
+        "old_string": "For cross-project context, use `SOUL.md` (in `$HERMES_HOME`, identity-only) or install a skill via `hermes skills install`.",
+        "new_string": "Choose between the profile instructions and a task-specific skill as described above."
+      },
+      {
+        "name": "hermes-agent",
+        "action": "patch",
+        "file_path": "references/troubleshooting.md",
+        "old_string": "1. `hermes tools` — check if toolset is enabled for your platform\n2. Some tools need env vars (check `.env`)\n3. `/reset` after enabling tools",
+        "new_string": "1. Check Tools for the selected agent and platform. `hermes tools list` defaults to the CLI; verify availability in the actual target chat.\n2. For plugins, check the manifest and a read-only status command rather than opening credential files. See `references/configuration.md` → Browser plugin readiness for a service-backed example.\n3. After enabling tools, start a fresh chat and exercise the tool on a harmless input."
+      },
+      {
+        "name": "hermes-agent",
+        "action": "patch",
+        "file_path": "references/troubleshooting.md",
+        "old_string": "3. Check `.env` has the right API key",
+        "new_string": "3. Check the selected provider's key status in Desktop → Settings → Providers → API keys without revealing the value."
+      }
+    ]
+  }
+}
