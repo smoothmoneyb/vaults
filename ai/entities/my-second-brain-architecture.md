@@ -26,7 +26,7 @@ flowchart LR
         agent["Hermes Agent v1.0.3<br/>main: GPT-6.1 Sol · vision: GPT-6.3 Astra<br/>fallback: Kimi K3.1"]
         plugins["Enabled Hermes plugins<br/>Claude Subscription DirectSDK (Experimental) v0.5.3<br/>google v1.1.0 · hermes-mobile-app-connector v2.0.3<br/>qqbot · weixin"]
         recovery["Blocked public pages<br/>blocked-page-recovery, step 5<br/>Standard browser first"]
-        fox["Camofox v1.2.2<br/>Local address set · service unavailable"]
+        fox["Camofox v1.2.2<br/>Service running · first-tab check failed<br/>Automatic startup pending"]
         login["Sites requiring login<br/>Brian signs in via Desktop's in-app browser<br/>No private links to recovery services"]
         logo["Desktop appearance<br/>Classic Hermes Logo v1.1.0<br/>classic default · optional PNG"]
         accent["Desktop appearance<br/>Accent Picker installed<br/>optional status-bar color picker"]
@@ -111,9 +111,10 @@ connected messaging channels. ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml
 ^[C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml]
 ^[C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml]
 
-**Camofox v1.2.2** is the backup browser plugin. Hermes knows the local address
-(`127.0.0.1:9377`), but the separate service is unavailable. Check the connection in
-PowerShell with `hermes camofox status`. ^[Brian, 2026-12-13] ^[C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml]
+**Camofox v1.2.2** is the backup browser plugin. Hermes can reach its local service at
+`127.0.0.1:9377`, but the setup failed its first-tab check. The service is running
+manually in the background; automatic startup is pending. No persistent logins are set.
+^[Brian, 2026-12-13] ^[C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml]
 ^[C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md]
 
 **Claude Subscription DirectSDK (Experimental) v0.5.3** is a model-provider plugin for

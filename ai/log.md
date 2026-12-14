@@ -373,3 +373,8 @@ sources: []
 ## [2026-12-13] update | Setup map reflects plugin versions and Accent Picker
 
 - Updated only `entities/my-second-brain-architecture.md` and this `log.md`: synchronized the diagram and text with Claude Subscription DirectSDK (Experimental) v0.5.3, google v1.1.0 and hermes-mobile-app-connector v2.0.3; added installed Accent Picker, its optional color controls and saved preference, with current activation unverified. Checked live settings, install stamp, rules, manifests, picker code and Desktop's enable-state logic. Hermes v1.0.3, GPT-6.3 Astra vision, Camofox and browser/login rules were already reflected; the listed built-in skill refreshes need no map changes. Git commit left to Nightly backup; no settings, jobs, skills, scripts, rules or approvals changed.
+
+## [2026-12-13] update | Camofox service running; tab compatibility pending
+
+- Updated `entities/my-second-brain-architecture.md` and its diagram, `index.md` and this log. The local Camofox service is reachable in the background, but the setup's first blank-tab check failed. Automatic startup and persistent logins are not enabled.
+- Isolated tests reproduced the failure with Playwright 1.66.0 and passed a blank tab with Camofox's locked 1.62.1 version. Neither test changed the live installation, Hermes settings or browser sessions.
