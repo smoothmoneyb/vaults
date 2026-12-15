@@ -1,10 +1,10 @@
 ---
 title: My second brain (architecture)
 created: 2026-12-03
-updated: 2026-12-14
+updated: 2026-12-15
 type: entity
 tags: [setup, agent]
-sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, _config-backup/skills/web/blocked-page-recovery/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/skills/web/camofox-maintenance/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/SOUL.md', 'C:/Users/Hermes/AppData/Local/hermes/config.yaml', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/install-stamp.json', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md', 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/accent-picker/plugin.js', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/apps/desktop/src/contrib/plugins-store.ts', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/auxiliary_client.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/context_compressor.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/review_engine.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/subagents/config.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/tui_gateway/session_compression.py', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
+sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, _config-backup/skills/web/blocked-page-recovery/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/skills/web/camofox-maintenance/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/SOUL.md', 'C:/Users/Hermes/AppData/Local/hermes/config.yaml', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/install-stamp.json', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md', 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/accent-picker/plugin.js', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/apps/desktop/src/contrib/plugins-store.ts', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/auxiliary_client.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/context_compressor.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/native_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/codex_responses_adapter.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/prepared_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/review_engine.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/subagents/config.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/tui_gateway/session_compression.py', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
 confidence: high
 ---
 
@@ -24,7 +24,7 @@ flowchart LR
     subgraph laptop["Windows laptop · Hermes account"]
         gw["Hermes gateway<br/>starts at login"]
         agent["Hermes Agent v1.0.3<br/>main: GPT-6.1 Sol · vision + /review: GPT-6.3 Astra<br/>fallback: Kimi K3.1"]
-        compression["Hermes text summaries via Sol<br/>Native Codex compaction off<br/>50% base · standard Astra/Sol start at 85%"]
+        compression["Native Codex compaction: auto<br/>Hermes text summaries via Sol when needed<br/>60% base · standard Astra/Sol start at 85%"]
         plugins["Enabled Hermes plugins<br/>Claude Subscription DirectSDK (Experimental) v0.5.3<br/>google v1.1.0 · hermes-mobile-app-connector v2.0.3<br/>qqbot · weixin"]
         recovery["Blocked public pages<br/>blocked-page-recovery, step 5<br/>Standard browser first"]
         fox["Camofox v1.2.2<br/>Local, headless backup browser<br/>Configured for Hermes Windows sign-in"]
@@ -170,9 +170,16 @@ wide/square/tall PNGs, fallbacks and late-read cleanup. ^[Brian, 2026-12-04]
 - **Fallback:** Kimi K3.1 (`k3.1-pro`, Kimi coding plan). If Sol fails, the turn carries
   on with Kimi. Kimi K3.1 isn't in Hermes's built-in model list: choose it with "Custom
   model…" and type `k3.1-pro`. ^[_config-backup/config.yaml]
-- **Long conversations:** Hermes asks Sol for text summaries that other models can read.
-  Native Codex compaction is off. The global trigger is 50% of usable input space;
-  Hermes's automatic adjustment starts standard Codex Astra and Sol at 85%.
+- **Long conversations:** Native compaction is set to `auto`. Through Brian's ChatGPT
+  sign-in, Hermes asks OpenAI for an encrypted checkpoint first. Hermes can still
+  summarize the active conversation as text when needed; its configured helper is Sol.
+  ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml] ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/native_compaction.py] ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/context_compressor.py]
+- **Model switches:** Kimi and Sol don't get Astra's checkpoint. Kimi can use the
+  shared text history, and Hermes can prepare a summary in the background near the
+  trigger. Returning to Astra can reuse a compatible checkpoint still in that history.
+  ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/codex_responses_adapter.py] ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/prepared_compaction.py] ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml]
+- **Thresholds:** The global trigger is 60% of usable input space. Hermes's automatic
+  adjustment starts standard Codex Astra and Sol at 85%.
   ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml] ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/auxiliary_client.py]
 - **Desktop caveat:** A live settings refresh can use the explicit global percentage
   instead, with a 75% minimum for windows below 512,000 tokens. Switching models can

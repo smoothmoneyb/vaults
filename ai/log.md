@@ -1,7 +1,7 @@
 ---
 title: AI and Tech Wiki Log
 created: 2026-11-19
-updated: 2026-12-14
+updated: 2026-12-15
 type: meta
 tags: [meta]
 sources: []
@@ -401,3 +401,8 @@ sources: []
 ## [2026-12-14] update | Setup map reflects Astra review model
 
 - Updated only `entities/my-second-brain-architecture.md` and this `log.md`: diagram and Models now show `/review` using GPT-6.3 Astra through `openai-codex`. Checked live config and installed code; recorded the saved `xhigh` effort and that reviewer effort currently inherits from the parent rather than that field. The new `camofox-maintenance` v1.0.0 was already documented. No settings or approvals changed; git commit left to Nightly backup.
+
+## [2026-12-15] update | Native Codex compaction and global threshold
+
+- Brian enabled native compaction (`auto`). With his approval, changed only the global threshold from 50% to 60% and verified both values in the default profile. No per-model overrides. Updated the diagram and Models in `entities/my-second-brain-architecture.md`, the entry in `index.md`, the learning note in `_understanding.md` and this `log.md`.
+- Checked the installed Hermes request and summary logic offline. With dummy messages, moving the checkpoint inside or outside the replaced section changed whether it survived. Near the trigger, background preparation became eligible on Kimi but not on native Codex. These checks did not call a live model or measure recall.
