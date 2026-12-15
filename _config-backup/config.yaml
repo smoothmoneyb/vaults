@@ -2390,9 +2390,9 @@ auxiliary:
     model: k3.1-pro
     reasoning_effort: high
   review:
-    provider: kimi-coding
-    model: k3.1-pro
-    reasoning_effort: max
+    provider: openai-codex
+    model: gpt-6.3-astra
+    reasoning_effort: xhigh
   voice_chat:
     provider: openai-codex
     model: gpt-6.1-sol

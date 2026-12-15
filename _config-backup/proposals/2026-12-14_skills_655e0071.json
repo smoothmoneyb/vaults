@@ -1,0 +1,74 @@
+{
+  "id": "655e0071",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(10 ops: patch, patch, patch, patch, patch, patch, write_file, patch, patch, patch) on hermes-agent, systematic-debugging, test-driven-development",
+  "origin": "background_review",
+  "created_at": 1797235659.052086,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "systematic-debugging",
+        "old_string": "## The Four Phases\n\nYou MUST complete each phase before proceeding to the next.",
+        "new_string": "## Investigation Discipline and Reporting\n\n- Keep a compact evidence ledger: observation, hypothesis, probe, result, next decision. Report a suspected cause as a hypothesis until the probe distinguishes it from alternatives; a failed UI query alone does not prove a missing render or a blocked shortcut.\n- Give Brian brief, plain-English progress updates only for a meaningful verified result, a new blocker, or a decision he must make. Do not narrate each trace or repeat that the working installation is untouched after every test run; repeated reassurance is not progress.\n- Keep setup success, baseline tests, feature tests, and real-app verification separate in the final report; passing one layer does not establish the next.\n\n## The Four Phases\n\nYou MUST complete each phase before proceeding to the next."
+      },
+      {
+        "action": "patch",
+        "name": "systematic-debugging",
+        "old_string": "- Make it more deterministic: pin time, seed randomness, isolate filesystem, freeze network.",
+        "new_string": "- Make it more deterministic: pin time, seed randomness, isolate filesystem, freeze network.\n- Preserve the failing command's exit status: use `test-command && follow-up` or explicitly save and return its status; a trailing successful command can otherwise hide a failed test."
+      },
+      {
+        "action": "patch",
+        "name": "systematic-debugging",
+        "old_string": "For EACH component boundary:\n- Log what data enters the component\n- Log what data exits the component\n- Verify environment/config propagation\n- Check state at each layer\n\nRun once to gather evidence showing WHERE it breaks.\nTHEN analyze evidence to identify the failing component.\nTHEN investigate that specific component.",
+        "new_string": "Instrument the relevant component boundaries together, using one temporary trace prefix:\n- Log what data enters and exits each boundary\n- Verify environment/config propagation\n- Check state at each layer\n- For UI failures, include the final DOM, accessible label/role, and focus alongside event dispatch and state updates\n\nRun once to locate the first divergence between expected and observed behavior. Read the complete assertion and relevant trace before editing; do not spend one full-suite startup per extra log line. Investigate the divergent boundary, not every layer that already passed, and remove temporary traces before handoff."
+      },
+      {
+        "action": "patch",
+        "name": "systematic-debugging",
+        "old_string": "This is NOT a failed hypothesis — this is a wrong architecture.",
+        "new_string": "Repeated failure requires reassessment, not an automatic architecture verdict. Audit the test harness, queries, and assumptions as well as the implementation before recommending a redesign; several unsuccessful guesses do not prove the architecture is wrong."
+      },
+      {
+        "action": "patch",
+        "name": "test-driven-development",
+        "old_string": "### RED — Write Failing Test\n\nWrite one minimal test showing what should happen.",
+        "new_string": "### RED — Write Failing Test\n\nWrite one minimal test showing what should happen.\n\nFor React/Electron UI work, first follow `references/ui-integration-testing.md`: use real exports and required providers, keep the component tree stable, and check the control's actual accessible role. A broken harness or mismatched query is not a valid RED for a missing feature."
+      },
+      {
+        "action": "patch",
+        "name": "test-driven-development",
+        "old_string": "**Cheating is OK in GREEN:**\n- Hardcode return values\n- Copy-paste\n- Duplicate code\n- Skip edge cases\n\nWe'll fix it in REFACTOR.",
+        "new_string": "**Keep GREEN small, but truthful:**\n- A literal return value can be a valid first implementation of a pure behavior.\n- Temporary duplication is acceptable while establishing the first vertical slice.\n- Add further behaviors and edge cases through subsequent RED→GREEN cycles.\n- Never invent external results to satisfy the test: request IDs are not match counts, a mock response is not native execution, and a placeholder is not verification. Drive displayed results from the real result contract and test that contract.\n\nClean up structure in REFACTOR; do not defer truthfulness to it."
+      },
+      {
+        "action": "write_file",
+        "name": "test-driven-development",
+        "file_path": "references/ui-integration-testing.md",
+        "file_content": "# React and Native UI Integration Tests\n\nUse for a feature that crosses a React component, a global command handler, and a native or asynchronous boundary. This is a testing procedure, not a claim that a particular feature has been implemented.\n\n## 1. Start from a working neighbouring test\n\nRead the production exports and the nearest test using the same component or hook. Copy its provider arrangement, reset strategy, and native boundary stubs rather than inventing store names or wrapping incomplete dependencies in `as never`. Supply callable dependencies for the paths the test can exercise; assertions cannot compensate for an invalid harness.\n\n## 2. Mount one stable component tree\n\nPut required Router, context, and theme providers around the component from its first render. Change props or context values when rerendering; do not add a new outer provider midway through the test, because replacing an ancestor can remount descendants and invalidate saved DOM references and native-method spies.\n\nAttach native stubs to the currently mounted element. If a rerender is part of the behavior, assert whether element identity should survive it and reacquire the element when replacement is expected. Emit user input from the control that actually owns focus, with the event fields the application's normalizer reads.\n\n## 3. Validate the query before diagnosing production code\n\nWhen a control cannot be found, inspect the actual DOM, accessible name, semantic role, visibility, and current focus before changing routing or state code. An `<input type=\"search\">` has the `searchbox` role, not `textbox`; a mismatched role can fail even when the control rendered successfully. Use a label query as a diagnostic cross-check, then retain the appropriate accessible query in the regression test.\n\nSeparate these observations: event received, action dispatched, controller called, state updated, DOM rendered, accessible query matched. Do not collapse the last failure into a guess that one of the earlier layers failed. Wrap focus and other state-producing interactions in the test framework's normal update boundary.\n\n## 4. Establish a meaningful RED\n\nRun the smallest test and read its actual assertion. Resolve missing imports, providers, invalid stubs, detached elements, and query mismatches before calling a failure evidence that the feature is absent. Show the requested behavior fails through a valid trigger, then change production code for that behavior.\n\n## 5. Mock only the unavailable boundary\n\nKeep the real dispatcher and owning UI component in the first vertical slice. For a native API, use its real return and event shapes: return a realistic opaque request ID and emit a separate result event containing that ID and the actual result fields. Never manufacture match counts from request IDs or paint a success value merely because a method was called.\n\nCover zero results, the matching result, a stale request, and teardown as separate slices. A synthetic host keydown proves only host routing; test the native guest-input bridge separately when the shortcut must work inside an embedded page.\n\n## 6. Verify in layers\n\nRun the focused UI regression, neighbouring regressions, typecheck/build, and then the native or real-app exercise required by the feature. Keep their outcomes separate. Passing mocked interaction tests or building the unmodified baseline does not establish that the new native feature works. Remove temporary instrumentation before handoff.\n"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "| Contributing code: adding tools, slash commands, tests | `references/contributor-guide.md` |",
+        "new_string": "| Contributing code, isolated desktop source builds, adding tools/slash commands/tests | `references/contributor-guide.md` |"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "## Spawning Additional Hermes Instances",
+        "new_string": "## Desktop Customization Workflow\n\n1. Prefer a supported desktop plugin when the public SDK covers the requested interaction. Trace the actual extension point before promising plugin feasibility; access to the page DOM does not by itself establish control over native guest shortcuts or app-owned rendering.\n2. If an app-source change is needed, explain that choice in plain English and obtain approval before coding. For Brian, develop it in an independent checkout with separate runtime data; leave the everyday installation in place until he approves a tested replacement. Follow the isolated-build procedure in `references/contributor-guide.md`.\n3. Distinguish preserving the source patch from installing an updated executable. Do not promise that a standard app update retains a local source customization or that reapplying it will always be a quick rebuild; check the update path and affected code when an update is actually requested.\n\n## Spawning Additional Hermes Instances"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/contributor-guide.md",
+        "old_string": "### Adding a Tool\n",
+        "new_string": "### Isolated Desktop Source Development\n\nUse this setup when a desktop change needs app source rather than a supported plugin. These preparation commands do not establish that the feature itself works.\n\n1. Work in an independent checkout and select a separate development-data directory before starting dependency preparation. Resolve the pinned Node and pnpm directories from the checkout's current manifests and available PM runtimes; do not upgrade the user's normal Node merely to build the app.\n2. In the same shell command that installs or builds, select those runtimes and print their versions before proceeding. A successful version probe in a different process does not prove which executable a background install will use. For Git Bash, after assigning the four path variables to the resolved locations, use:\n\n   ```bash\n   export PATH=\"$NODE_BIN:$PNPM_BIN:$PATH\"\n   export HERMES_HOME=\"$DEV_HOME\" HERMES_RUNTIME_DIR=\"$DEV_RUNTIME\"\n   node --version && pnpm --version && pnpm install --frozen-lockfile\n   ```\n\n3. If a Python backend/test environment is required, read `python -m pm.cli install --help` from this checkout first. The following preparation path has completed successfully with the separate development home selected:\n\n   ```bash\n   python -m pm.cli install --test-environment --without chromium --without cua-driver\n   ```\n\n   Keep those exclusions only when the planned tests do not need the corresponding packages. For a standalone disposable Python test environment instead, use the `pm.build_env` workflow under Testing below; do not run both environment-creation approaches by habit.\n\n4. Read `apps/desktop/package.json` and the Vitest configuration before choosing test commands. Run the unchanged baseline, then one narrow vertical feature test. Keep dependency installation, baseline build, new feature tests, and native execution as separate gates; a successful install or baseline build is not evidence that the customization works.\n5. For native Electron probes, isolate `userData` and `sessionData` and place fixtures under the configured scratch directory. Preserve the probe's exit status through the shell command, because a successful trailing `git status` can conceal a failed native test. For UI harness details, load the test-driven-development skill's `references/ui-integration-testing.md`.\n\n### Adding a Tool\n"
+      }
+    ]
+  }
+}

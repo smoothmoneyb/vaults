@@ -1,0 +1,18 @@
+{
+  "id": "5b582aa9",
+  "subsystem": "memory",
+  "action": "batch",
+  "summary": "apply 1 op(s) to memory: - add: C:\\vaults\\_config-backup\\proposals archives pending proposals at the 9 AM heartbeat and 11 PM backup (Eastern), n",
+  "origin": "background_review",
+  "created_at": 1797242437.4822907,
+  "payload": {
+    "action": "batch",
+    "target": "memory",
+    "operations": [
+      {
+        "action": "add",
+        "content": "C:\\vaults\\_config-backup\\proposals archives pending proposals at the 9 AM heartbeat and 11 PM backup (Eastern), not on creation. The weekly digest reads the live queue, not the archive."
+      }
+    ]
+  }
+}

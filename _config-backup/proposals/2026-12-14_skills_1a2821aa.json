@@ -1,0 +1,33 @@
+{
+  "id": "1a2821aa",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(3 ops: patch, patch, patch) on hermes-agent",
+  "origin": "background_review",
+  "created_at": 1797242437.5417664,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/configuration.md",
+        "old_string": "| `compression` | `enabled`, `threshold` (0.50), `target_ratio` (0.20) |",
+        "new_string": "| `compression` | `enabled`, `threshold` (0.50 base, not necessarily the live trigger), `model_thresholds`, `codex_gpt55_autoraise`, `codex_responses_native`, `target_ratio` (0.20) |"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/configuration.md",
+        "old_string": "### Toolsets",
+        "new_string": "### Verify conversation compression and model handoffs\n\n1. Check Desktop → Settings → Memory & Context, then run `hermes config get compression.threshold` and repeat for `compression.{enabled,model_thresholds,threshold_tokens,codex_gpt55_autoraise,codex_responses_native,codex_responses_compact_threshold,checkpoint_required}` (one key per call) and `auxiliary.compression.{provider,model}`. Identify the actual model and connection, not just the default. Distinguish an explicit threshold from an omitted key in the active config: Desktop can give an explicit value precedence over startup adjustment.\n2. Compare three paths offline using the installed code and an in-memory config. Resolve `agent.agent_init._compression_threshold`, construct `ContextCompressor` with that percentage and a known input window, apply `tui_gateway.session_compression._apply_live_compression_config`, then call `update_model` on the same compressor in both switch directions. Record `threshold_percent` and `threshold_tokens` after each step. Check the small-window floor, output reservation and token cap; don't report a startup percentage or illustrative window as a live reading. Test any proposed `<provider>:<model>` overrides through all three paths before recommending them.\n3. For native compaction, check `agent.native_compaction.native_compaction_enabled` for each destination separately from checkpoint compatibility. Pass a short synthetic history with an early answer, a dummy `codex_reasoning_items` compaction item stamped with `_issuer_kind` and `_issuer_model`, and a new question through `agent.codex_responses_adapter._chat_messages_to_responses_input` for A → B → A on eligible routes. Compare checkpoint presence, early text and retained local history. This tests Hermes's forwarding policy, not provider decryption or a live handoff.\n4. Check `should_compress` **and** `should_defer_preflight_to_real_usage` against the receiving window. Restored text can fit, or a rough estimate can defer compression. Check whether the helper shares the exhausted provider before promising a summary. Separate a threshold decision from an observed successful summary.\n\n### Toolsets"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "| config.yaml sections, toolsets, voice/STT/TTS | `references/configuration.md` |",
+        "new_string": "| config.yaml sections, toolsets, voice/STT/TTS, compression thresholds and native checkpoint handoffs | `references/configuration.md` |"
+      }
+    ]
+  }
+}

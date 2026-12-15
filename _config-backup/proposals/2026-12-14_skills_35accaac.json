@@ -1,0 +1,20 @@
+{
+  "id": "35accaac",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(1 ops: patch) on hermes-agent",
+  "origin": "background_review",
+  "created_at": 1797231075.8442435,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "file_path": "references/desktop-plugins.md",
+        "name": "hermes-agent",
+        "new_string": "## Choosing a plugin or app-source change\n\nFor feasibility questions, verify the installed source's supported extension surface before promising either route. Explain the trade-off in plain language; do not create, install, or fork anything merely to assess an idea.\n\n1. Prefer a supported plugin when its registered contribution areas provide the behavior.\n2. For native browser controls or interactions inside existing chat content, trace the target component, keybinding handling, Electron host, and plugin registry. A transcript directive replaces or adds assistant-authored rendering; it is not a hook for arbitrary user selections, existing answer controls, or webview chrome.\n3. When the required target has no supported hook, call that a small app-source change rather than an unsupported plugin. Never monkey-patch private React state or rely on private IPC from a plugin.\n4. Keep a custom-source prototype independent of the working installation. Confirm the supported update path in current docs/source before claiming that it preserves, replaces, or skips customizations. An update may carry an unchanged patch forward, but never promise automatic preservation.\n5. For chat annotations, preserve the exact selected passage beside each user comment. A visible quote and a separately submitted comment need a new extension point or app-source UI; distinguish this from the in-app browser's page annotations.\n\n## Pitfalls\n\n- NEVER hardcode colors or backgrounds (`#000`, `black`, `rgb(...)`). Panes",
+        "old_string": "## Pitfalls\n\n- NEVER hardcode colors or backgrounds (`#000`, `black`, `rgb(...)`). Panes"
+      }
+    ]
+  }
+}

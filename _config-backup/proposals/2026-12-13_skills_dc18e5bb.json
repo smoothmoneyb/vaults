@@ -1,0 +1,32 @@
+{
+  "id": "dc18e5bb",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(3 ops: write_file, patch, patch) on hermes-agent",
+  "origin": "background_review",
+  "created_at": 1797221974.2756345,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "write_file",
+        "file_content": "# Browser Service Setup and Troubleshooting\n\nUse this for Hermes browser-plugin installation, startup, real-browser checks, and unattended-job access. Verify current behavior against the installed plugin/server source when versions differ.\n\n## Install and verify\n\n1. Read the plugin's README, dependency manifest and lockfile before choosing an install command. Separate the browser server from Hermes's browser toolset: a server package may install browser automation and native database dependencies even when the server itself needs no compilation.\n2. Inspect dependency lifecycle scripts before invoking npm. Run `npm install --ignore-scripts` only when the required postinstall effects are replaced by explicit download and executable checks; `--ignore-scripts` is not a general permission to skip installation steps.\n3. When an npm postinstall runs `node-gyp`, test the shipped native binding with a minimal in-memory query before recommending a compiler toolchain. A missing Python/build-tool error can coexist with a usable prebuilt binding.\n4. Pin controller dependencies to the installed package's lockfile, not merely its broad semver range: `npm install --prefix <isolated-prefix> --ignore-scripts --no-save --package-lock=false <package>@<locked-version>`. Resolve transitive dependencies from the process working directory and the importing package; a root `node_modules` can silently supply a newer controller to both the server and browser wrapper.\n5. Check three states separately: configured URL, reachable health endpoint, and successful real tab creation. Health can report success with zero tabs while browser startup is broken; never call that a working browser.\n6. Use a generated setup identity to open a blank tab and close only that identity's session. Do not enumerate, inspect or close user sessions during a connectivity test. A slow first start may merit one retry on a timeout or server error, not on client errors.\n7. Enable automatic startup only after the real tab test succeeds. Preview task creation, verify the executable/listener owner and run-level before registering it, and require explicit user confirmation for the mutation.\n8. Give the user concise, numbered Desktop-setting instructions and a short explanation of each change. For a user-run script, provide syntax, preview and cancellation checks before asking them to run it; do not describe dry-run or isolated reproduction results as a completed repair.\n\n## Browser mode and scheduled access\n\n- Keep `browser.headed: false` and a local/headless Camofox service as the default when unattended public-web jobs are needed. A global headed setting can leave windows and tabs alive across turns and affect scheduled jobs.\n- Prefer Hermes's in-app browser for user-assisted login. For a manual Camofox handoff, use an explicitly separate visible session rather than changing the global headless setting solely for that occasion.\n- Scheduled jobs can operate a headless browser on public pages without the user present. They still need user involvement for fresh passwords, MFA, CAPTCHA or expired authenticated sessions.\n- Ask before enabling a persistent browser identity for a recurring protected site. Treat login state as potentially expiring; never promise unattended authentication solely because the `browser` or `camofox` toolset is enabled.\n- Inspect the cron scheduler's toolset resolution when asked whether a particular job can browse: per-job toolset selection can override platform defaults, and tool availability does not establish site access.\n- Treat browser snapshots as explicit reads, not continuous observation. Avoid inspecting the page while the user is entering credentials.\n\n## Isolated reproduction\n\nWhen a real browser action fails after the service becomes reachable, compare the exact installed controller against the version named in the server's lockfile in a temporary prefix. Run both against a blank tab, changing only the controller, and clean up only test sessions and the temporary directory. If the original fails and the locked version succeeds, report a targeted compatibility fix as tested in isolation until the live installation passes the same tab check.\n",
+        "file_path": "references/browser-service-setup.md",
+        "name": "hermes-agent"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "new_string": "| Windows-specific issues (keybinds, WinError 10106, BOM) | `references/windows-quirks.md` |\n| Browser-plugin setup, headless/visible sessions, scheduled-job browsing, health-versus-real-tab checks | `references/browser-service-setup.md` |\n| Debugging: voice, tools missing, gateway, aux models | `references/troubleshooting.md` |",
+        "old_string": "| Windows-specific issues (keybinds, WinError 10106, BOM) | `references/windows-quirks.md` |\n| Debugging: voice, tools missing, gateway, aux models | `references/troubleshooting.md` |"
+      },
+      {
+        "action": "patch",
+        "file_path": "references/troubleshooting.md",
+        "name": "hermes-agent",
+        "new_string": "### Browser services\nFor plugin/server installation, startup tasks, headless versus visible sessions, unattended-job access, and real-tab verification, follow `references/browser-service-setup.md`. A reachable health endpoint alone is not a successful browser test.\n\n### Windows-specific issues\n",
+        "old_string": "### Windows-specific issues\n"
+      }
+    ]
+  }
+}

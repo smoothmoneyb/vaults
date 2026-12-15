@@ -397,3 +397,7 @@ sources: []
 
 - Updated the diagram and Models section in `entities/my-second-brain-architecture.md`, its entry in `index.md`, the learning note in `_understanding.md` and this `log.md`. Recorded the current Hermes summaries, Codex startup adjustment and the difference between startup, Desktop settings refresh and switching models.
 - Checked the default profile and exercised the installed Hermes functions offline with example input budgets and a dummy checkpoint. No live provider handoff was tested and no settings changed.
+
+## [2026-12-14] update | Setup map reflects Astra review model
+
+- Updated only `entities/my-second-brain-architecture.md` and this `log.md`: diagram and Models now show `/review` using GPT-6.3 Astra through `openai-codex`. Checked live config and installed code; recorded the saved `xhigh` effort and that reviewer effort currently inherits from the parent rather than that field. The new `camofox-maintenance` v1.0.0 was already documented. No settings or approvals changed; git commit left to Nightly backup.

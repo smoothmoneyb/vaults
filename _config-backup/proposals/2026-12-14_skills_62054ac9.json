@@ -1,0 +1,67 @@
+{
+  "id": "62054ac9",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(8 ops: patch, patch, patch, patch, patch, patch, patch, patch) on hermes-agent",
+  "origin": "background_review",
+  "created_at": 1797293004.1598377,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "## Quick Start",
+        "new_string": "### Explaining and changing Brian's setup\n\n- Lead with the simplest option that meets the goal. Before suggesting extra overrides, show one case where they change the outcome and why that matters. If the benefit is marginal, skip them. Change one variable at a time.\n- For “what happens if…?”, follow one concrete example through the transition and back. Say what the user sees, what Hermes retains and what the next model receives before showing numbers. Name the question each test answers and its limits; an offline test of a request is not a live test of recall or billing.\n- For directions, give the verified Desktop control first. If needed, use Desktop's integrated terminal (Ctrl + backtick on Windows) before standalone PowerShell. Give the shortest pasteable command, expected readback and undo. A request for instructions is not a request to change the live profile.\n- Keep historical proposal reviews user-initiated and separate from the live approval digest. Favor a few high-value, well-placed changes over a new catch-all skill. See `references/background-systems.md` for the review procedure.\n\n## Quick Start"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "| config.yaml sections, toolsets, voice/STT/TTS | `references/configuration.md` |",
+        "new_string": "| config.yaml sections, toolsets, voice/STT/TTS, compression settings and effective thresholds | `references/configuration.md` |\n| What survives a model switch, fallback or compaction; testing checkpoint replay | `references/troubleshooting.md` |"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/configuration.md",
+        "old_string": "Edit with `hermes config edit` or `hermes config set section.key value`.",
+        "new_string": "Confirm `hermes config path` and record `hermes config get section.key` on the target machine/profile. For an authorized change, use `hermes config set section.key value`, then read back the same key. Restore the original value (or unset a newly added override), not a guessed default. To test a write without changing the profile, set `HERMES_HOME` only in a disposable child process to a fresh scratch directory and abort unless `hermes config path` resolves to its `config.yaml`."
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/configuration.md",
+        "old_string": "| `compression` | `enabled`, `threshold` (0.50), `target_ratio` (0.20) |",
+        "new_string": "| `compression` | `enabled`, `threshold` (base fraction), `threshold_tokens` (cap), `model_thresholds`, `target_ratio` (summary target), `codex_gpt55_autoraise`, `codex_responses_native` |"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/configuration.md",
+        "old_string": "### Toolsets\n",
+        "new_string": "### Conversation compression: check the effective behavior\n\n1. Identify the active model and route, not just `model.default`. Check the installed build against the [compression guide](https://hermesagent.com/docs/developer-guide/context-compression-and-caching). Read individual keys with `hermes config get`, including `compression.enabled`, `compression.checkpoint_required`, `compression.codex_responses_native`, `compression.codex_responses_compact_threshold` and `auxiliary.compression.provider` / `.model` (both under `auxiliary.compression`). The summarizer can differ from the chat model.\n2. For native compaction on the official Codex subscription route, check **Settings → Memory & Context** for the exact key. Verify exposure in `apps/desktop/src/app/settings/constants.ts` and `helpers.ts::sectionFieldEntries`; a threshold toggle is not the native mode. To opt in, use `hermes config set compression.codex_responses_native auto`, then `hermes config get compression.codex_responses_native` → `auto`. Keep ordinary compression enabled for fallback. A required Hermes checkpoint takes precedence. Verify that the next eligible request includes `context_management` separately from whether the provider actually returns a checkpoint. `auto` is route-sensitive; don't substitute `true` or assume direct API behavior.\n3. For threshold questions, compare `agent.agent_init._compression_threshold`, `tui_gateway.session_compression._apply_live_compression_config` and `ContextCompressor.update_model` with the same configuration. Inspect `threshold_percent` and `threshold_tokens` after each. Initialization can raise eligible standard Codex models to 85%; Desktop's refresh can use the explicit global fraction instead, and a switch can carry the previous base forward. Compare with and without a provider-scoped `model_thresholds` entry (`<provider>:<model-substring>`) before claiming a global value pins the exception.\n4. Probe just below and at the boundary with `ContextCompressor._effective_threshold_percent(511999, 0.60)` and `(512000, 0.60)`: the 75% minimum applies strictly below 512,000, not on a sliding scale. Use the actual route's context and output reservation, not a model's advertised API maximum. Check the token cap and `agent.native_compaction.resolve_compact_threshold` separately: automatic native compaction normally gets the first opportunity before the local trigger. A hypothetical token count tests the decision, not summary generation.\n5. For cost, distinguish subscription usage, paid credits and API charges. Check `agent/prepared_compaction.py::_blocked` for background summary work, and compare measured usage including repeated input after switches. Fewer requests or a nominal model price alone cannot establish savings.\n\n### Toolsets\n"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/troubleshooting.md",
+        "old_string": "- **Config changes:** In gateway: `/restart`. In CLI: exit and relaunch.",
+        "new_string": "- **Config changes:** Verify the profile, readback and reload path before recommending a restart. For Desktop compression settings, check `tui_gateway/prompt_turn.py` → `_sync_agent_compression_with_config` on the next normal turn; a saved key and an effective runtime value are different. For startup-only changes, restart the affected gateway (`/restart`) or relaunch the CLI."
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/troubleshooting.md",
+        "old_string": "### Auxiliary models not working",
+        "new_string": "### Model handoff and conversation history\n\n1. Establish the actual source and destination providers/models from turn events. For a quota fallback, check the turn-start restore path in `agent/turn_context.py` and `agent/agent_runtime_helpers.py`; a quota reset timestamp alone doesn't prove a mid-reply handback. Check effective thresholds separately in `references/configuration.md`.\n2. Test request selection offline. Use an early user question, a separately identifiable assistant answer, a later assistant row with a dummy `codex_reasoning_items` entry (`type: compaction`, dummy `encrypted_content`, `_issuer_kind`, `_issuer_model`), and a new question. Check `agent.native_compaction.native_compaction_enabled` for each route. Run `agent.codex_responses_adapter._chat_messages_to_responses_input` for eligible model A → different Codex model B → A, with the correct issuer/model and eligibility. Compare marker presence and verify the input list stayed unchanged. Check a non-Codex destination through its own request path. Filtering an incompatible checkpoint here proves Hermes's selection policy, not a provider's decryption ability.\n3. To test a return after intervening work, append a distinct fallback reply and vary **where the checkpoint is attached**. Use enough alternating messages for `ContextCompressor._plan_compaction_window` to return a nonempty middle. Compare no local rewrite, a checkpoint in that middle, and one in the protected recent messages. Block network calls, stub only `_generate_summary` with a uniquely marked `_with_summary_prefix` result, then run `compress(..., force=True, fresh_summary=True)` for the rewrite cases. Forcing a pass tests assembly, not automatic timing.\n4. Commit each test to an isolated scratch store using `agent.conversation_compression_archive.commit_compaction`, close and reopen it. Compare display history (`include_compacted=True`) with active history (`repair_alternation=True`, compacted rows excluded). Build A's next request from **active** history. Check the fallback reply, new question, original answer, summary and checkpoint individually. A checkpoint on a replaced row can disappear from active input; a retained checkpoint can coexist with a whole text summary and selected earlier user messages within budget. Check `agent/native_compaction.py::prune_pre_checkpoint_items` before promising what survives. Don't infer a full transcript resend or count compaction events from visible rows.\n\n### Auxiliary models not working"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/background-systems.md",
+        "old_string": "### Kanban (multi-agent work queue)",
+        "new_string": "### Reviewing accumulated proposals with Brian\n\n1. For a historical review, inspect the archive README, `proposal_archive.py` and its actual scheduled callers. Distinguish periodic snapshots of waiting proposals from an event log: a proposal resolved between captures may be absent. A live-queue digest doesn't prove historical coverage.\n2. Read archived proposals without modifying them. Deduplicate by proposal ID and kind before counting repeated themes. Compare each proposed behavior against the current skill, its references, standing rules and live queue. Distinguish repeated independent needs from duplicate drafts for one task.\n3. Group findings into already covered, redundant, useful as written, and worth merging into a specific existing workflow. Recommend only changes with a practical benefit. Separate review from approval or rejection; reconcile any authorized IDs against the current queue rather than acting on an entire batch by default.\n\n### Kanban (multi-agent work queue)"
+      }
+    ]
+  }
+}

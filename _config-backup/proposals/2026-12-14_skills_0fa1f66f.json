@@ -1,0 +1,20 @@
+{
+  "id": "0fa1f66f",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(1 ops: patch) on hermes-agent",
+  "origin": "background_review",
+  "created_at": 1797231091.7079277,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "file_path": "references/contributor-guide.md",
+        "name": "hermes-agent",
+        "new_string": "### Developing and maintaining a desktop customization\n\nLoad `references/desktop-plugins.md` to choose a supported plugin or app-source change. For source work, obtain the user's approval, then use a separate development checkout and its own dependency/test environment; do not develop in the installed source tree or replace the everyday app before the user approves a verified artifact. Keep unrelated user changes intact and avoid committing or publishing without approval.\n\nBefore implementation, record the relevant test commands from the checkout's own scripts. Follow test-first cycles for behavior changes, then exercise the real UI and obtain independent review. After an upstream update, check whether the patch still applies and whether focused tests and the application build pass; rebase or port it rather than assuming either preservation or loss. Keep upstream installation and update guidance authoritative for the eventual handoff.\n\nOn Windows, first resolve Hermes's package-manager runtime from the active source checkout. Use `python pm/cli.py --help` when the `pm` command is not already available. If its PM output provides a pinned Node runtime, use that executable and package manager explicitly rather than upgrading the user's system Node. A transient package-download timeout calls for a bounded retry or cache check, not a change to the working installation.\n\n### Adding a Tool\n\nThree edits. Discovery imports the modules listed in",
+        "old_string": "### Adding a Tool\n\nThree edits. Discovery imports the modules listed in"
+      }
+    ]
+  }
+}

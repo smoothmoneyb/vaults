@@ -1,0 +1,25 @@
+{
+  "id": "af3c2251",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(2 ops: patch, patch) on blocked-page-recovery",
+  "origin": "background_review",
+  "created_at": 1797293018.4693174,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "blocked-page-recovery",
+        "old_string": "Run it in one shot with the bundled script:",
+        "new_string": "Use the bundled script for **steps 1–3 only**. First confirm the URL itself is safe to share publicly: the script sends it to third parties even when recovery fails. For private, signed, access-granting or login-only links, skip the script and third-party routes; use the authorized first-party browser instead."
+      },
+      {
+        "action": "patch",
+        "name": "blocked-page-recovery",
+        "old_string": "The script tries each route in order, validates every body (see \"Fake\nsuccesses\" below), and prints the first genuine hit with its provenance.",
+        "new_string": "The script stops at the first body that passes its checks. `--json` reports metadata; add `--out <scratch-file>` to inspect the body. Verify the requested fact and snapshot date yourself (archive.today may show the date only on the page). If the script finds nothing, or the copy is stale or incomplete, continue manually with steps 4–5 rather than reporting the whole ladder exhausted."
+      }
+    ]
+  }
+}

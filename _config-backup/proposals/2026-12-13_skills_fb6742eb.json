@@ -1,0 +1,19 @@
+{
+  "id": "fb6742eb",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(1 ops: patch) on test-driven-development",
+  "origin": "background_review",
+  "created_at": 1797221982.8987353,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "test-driven-development",
+        "new_string": "### Mutation and repair scripts\n\nTest an installation, repair or other state-changing script as production code even when a person will run it later. Write the behavioral checks before the script: syntax parsing, dry-run/preview, cancellation, invalid-target guards, and preservation of existing state. A preview must exercise the actual plan construction and stop before the first mutation; syntax-only checks and static assertions do not establish behavioral safety.\n\nFor a destructive or service-affecting script, verify that cancellation and preview leave the live service, configuration and startup tasks unchanged. Where feasible, exercise the real operation in an isolated temporary environment before touching the live installation. Report isolated validation separately from live verification: a green rehearsal is not a completed repair.\n\n### Testing Anti-Patterns\n",
+        "old_string": "### Testing Anti-Patterns\n"
+      }
+    ]
+  }
+}
