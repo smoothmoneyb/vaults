@@ -414,3 +414,7 @@ sources: []
 ## [2026-12-16] update | Browser Ctrl+F installed in the everyday app
 
 - Updated only `entities/my-second-brain-architecture.md` (diagram, In short, Desktop Browser search) and this `log.md`. Checked that the everyday source checkout is on `local/browser-ctrl-f`, one commit on v1.0.3, with the app rebuilt 2026-12-16; Brian confirmed it works. The skill's `assets\` and `scripts\` copies are still absent; the page already says so.
+
+## [2026-12-16] update | Browser Ctrl+F skill v1.1.0 with bundled patch
+
+- Updated only `entities/my-second-brain-architecture.md` (diagram and Skills entry) and this `log.md`. Brian approved `browser-ctrl-f-patch` v1.1.0; checked that its `assets\` and `scripts\` now hold the patch and both installers (hashes match the working copies) and that the nightly backup mirrors the skills folder. The polished find bar is installed in the everyday app. No settings, jobs, rules or approvals changed by this entry.

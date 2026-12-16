@@ -36,7 +36,7 @@ flowchart LR
         logoAssets["Private plugin image folder<br/>logo.png optional<br/>classic PNG copies saved"]
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
         skills["Skills<br/>llm-wiki v2.2.0 · paper-intake v1.4.0 · built-ins<br/>papers: cited BibTeX · same-PDF reuse · newer-version check"]
-        browserFind["browser-ctrl-f-patch v1.0.0<br/>Browser Ctrl+F: installed in the everyday app<br/>removed by any Hermes update · reapply via skill"]
+        browserFind["browser-ctrl-f-patch v1.1.0<br/>Browser Ctrl+F: installed in the everyday app<br/>removed by any Hermes update · reapply via skill"]
         jobs["Scheduled jobs<br/>Heartbeat 9 AM · Setup check 10:30 PM · Backup 11 PM<br/>Approval queue digest Sun 11 AM Eastern"]
         pending["Pending skill edits and memory notes<br/>manual approval only"]
         archive[("Proposals archive<br/>_config-backup/proposals<br/>Queued proposals saved at 9 AM and 11 PM<br/>approval/rejection leaves copies")]
@@ -322,11 +322,11 @@ Load each skill once per conversation; reuse its text while it remains in contex
   when requested or when the plugin, service or tab fails. Routine step 5B and a single
   website refusing access don't call for it.
   ^[C:/Users/Hermes/AppData/Local/hermes/skills/web/camofox-maintenance/SKILL.md]
-- **browser-ctrl-f-patch** (v1.0.0, Brian's own): maintains the local Desktop Browser
+- **browser-ctrl-f-patch** (v1.1.0, Brian's own): maintains the local Desktop Browser
   search patch and its reapply/remove procedures. Stable release updates replace the
   modified checkout, so the patch needs reapplying. The working patch and installers are
-  in `C:\Users\Hermes\Projects\hermes-browser-find-data\install\`; the skill's documented
-  `assets\` and `scripts\` copies are absent (only `SKILL.md` is installed).
+  in `C:\Users\Hermes\Projects\hermes-browser-find-data\install\`; identical copies sit in
+  the skill's `assets\` and `scripts\`, so the nightly backup carries them to GitHub.
   ^[C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/SKILL.md]
   ^[C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/]
   ^[C:/Users/Hermes/Projects/hermes-browser-find-data/install/Install-Browser-CtrlF.cmd]
