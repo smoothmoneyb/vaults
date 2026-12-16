@@ -1,0 +1,58 @@
+{
+  "id": "a57de0fd",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(7 ops: patch, patch, patch, patch, patch, patch, patch) on hermes-agent, systematic-debugging",
+  "origin": "background_review",
+  "created_at": 1797312361.8010335,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "systematic-debugging",
+        "old_string": "For non-deterministic bugs, the immediate goal is a higher reproduction rate, not perfection.",
+        "new_string": "**Validate a UI test's harness before interpreting its failure as a product bug:**\n\n1. Compare the query with the actual rendered control and accessible roles; `input[type=\"search\"]` normally has role `searchbox`, not `textbox`, so a failed role query alone does not prove non-rendering. Use a tiny DOM/query probe to separate selector mistakes from application behavior.\n2. Mount the component tree once before attaching a mock or native-element spy; assert that the instrumented element is still connected and is the same element the application uses after any rerender. Replacing a wrapper can remount the guest and leave the test observing a detached element.\n3. Verify reset semantics for shared preferences; restore a shortcut's default or prior value rather than unbinding it during cleanup, because clearing and resetting are different operations.\n4. If two reruns produce the same failure without new evidence, stop adding traces and audit the harness, focused element, and event boundary. Request an independent read-only review when the cause remains unclear; give the reviewer the actual files and reproducer, not just the current theory.\n\nFor non-deterministic bugs, the immediate goal is a higher reproduction rate, not perfection."
+      },
+      {
+        "action": "patch",
+        "name": "systematic-debugging",
+        "old_string": "For EACH component boundary:\n- Log what data enters the component\n- Log what data exits the component\n- Verify environment/config propagation\n- Check state at each layer",
+        "new_string": "For EACH component boundary:\n- Record only the non-sensitive metadata needed to distinguish hypotheses: component identity, request IDs, listener invocation counts, and state transitions.\n- Instrument keyboard routing with action IDs and ownership checks, never a global stream of raw keystrokes; ordinary typing can include passwords or private messages even when logging only to a console.\n- Verify environment/config propagation by inspecting selected non-secret variables, not dumping the entire environment.\n- Check state at each layer and remove the temporary diagnostics before the next usable build."
+      },
+      {
+        "action": "patch",
+        "name": "systematic-debugging",
+        "old_string": "This is NOT a failed hypothesis — this is a wrong architecture.",
+        "new_string": "Repeated failed fixes are a reason to challenge the reproduction, test harness, assumptions, and architecture with fresh evidence; they are not proof that the architecture is wrong or the requested feature is infeasible."
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "## Spawning Additional Hermes Instances",
+        "new_string": "## Desktop source customizations for Brian\n\n- Develop requested app-source changes in a separate checkout with separate runtime state and Electron user-data directories; keep the everyday installation as the rollback, and do not replace it without explicit approval.\n- Verify the untouched baseline, then the changed renderer, the real native guest, and finally the complete isolated app. Report these as separate milestones; dependency installation, a successful build, or mocked UI tests do not establish that the feature works end to end.\n- Deliver plain-English usage, update/rebuild, and rollback instructions with the tested artifact. Keep unverified behavior and blocked acceptance tests explicit rather than promising completion dates.\n- Before implementing native webpage behavior or its tests, follow **Desktop / native webview verification** in `references/contributor-guide.md`; for Windows sandbox paths, also read `references/windows-quirks.md`.\n\n## Spawning Additional Hermes Instances"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/contributor-guide.md",
+        "old_string": "### System prompt's execution-environment block",
+        "new_string": "### Desktop / native webview verification\n\nUse this sequence for native Browser behavior and Desktop source customizations:\n\n1. **Verify the command and seam.** Read the checkout's keybinding action declaration and trace its dispatcher to the target action before choosing a test shortcut. Check effective user bindings, including collisions, cleared bindings and shortcut-capture mode; do not treat a default chord as unconditional.\n2. **Prove the native operation separately.** Run the installed Electron binary against a local page fixture with a known number of matches. Attach result listeners before issuing a request. Treat `findInPage`'s return value as a request identifier, not a match count; use matching `found-in-page` result events for counts and ordinals, and ignore stale request IDs. Read the installed version's option semantics rather than interpreting `findNext` by its name. Advance the same active search without calling `stopFindInPage` between steps; clear it only when the interaction actually ends or its context changes. Assert initial, next, previous and no-match results.\n3. **Prove guest keyboard ownership.** A synthetic keydown on the host window only verifies host dispatch. Focus the actual webpage and exercise Electron's guest input path to test its native shortcut bridge. Route with the originating guest identity, recheck the owning pane's visibility, honor effective bindings and capture mode, and preserve fullscreen Escape. A hidden guest can retain native focus, so focused native contents alone are not sufficient authority.\n4. **Prove component behavior without remounting the observed guest.** Attach spies only after the stable component tree is mounted, use the control's actual accessibility role, and restore changed preferences after each test. Keep Browser find separate from chat find; exercise repeat-open focus, navigation, close, loading and stale-result cleanup.\n5. **Exercise the whole isolated app.** Run the project's real renderer/Electron checks and build, then launch the modified app with isolated source/runtime/user data and test from a click inside the webpage. Set the readiness helper's timeout below the outer test timeout so its own error and logs survive. Put launch inside cleanup protection so a failed boot still closes fixture servers and removes disposable state.\n6. **Classify the result honestly.** If startup or backend readiness fails before the feature assertions, report a blocked acceptance test, not a failed or successful feature. Retain the trace and diagnose the prerequisite; do not hide the overlay, skip readiness, fabricate a backend response, or rerun the same long timeout without a new observation.\n\n### System prompt's execution-environment block"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/windows-quirks.md",
+        "old_string": "echo `os.environ` inside an `execute_code` block to confirm `SYSTEMROOT` is set.",
+        "new_string": "inspect only `os.environ.get('SYSTEMROOT')`, `os.environ.get('WINDIR')`, and\n`os.environ.get('COMSPEC')` inside an `execute_code` block; do not dump the full\nenvironment, which may contain credentials."
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/windows-quirks.md",
+        "old_string": "### Path / Filesystem",
+        "new_string": "### Isolated Electron tests on Windows\n\nBefore launching an Electron test with redirected Windows profile paths:\n\n1. Create the disposable profile root and its `AppData/Local` and `AppData/Roaming`\n   directories, then set `USERPROFILE`, `LOCALAPPDATA`, and `APPDATA` for the child.\n   Merely setting the variables does not create directories; native\n   `app.getPath('appData')` / `app.getPath('userData')` can fail before the app's own\n   user-data override executes.\n\n   ```ts\n   const localAppData = path.join(testHome, 'AppData', 'Local')\n   const roamingAppData = path.join(testHome, 'AppData', 'Roaming')\n   fs.mkdirSync(localAppData, { recursive: true })\n   fs.mkdirSync(roamingAppData, { recursive: true })\n   // Pass USERPROFILE: testHome, LOCALAPPDATA: localAppData,\n   // APPDATA: roamingAppData in the Electron launch environment.\n   ```\n\n2. Preserve these overrides rather than dropping isolation to make startup pass;\n   otherwise the test can resolve the person's real profile or app data.\n3. Check the child process's resolved interpreter/runtime paths in the launch\n   command itself. Pass the required non-secret environment explicitly when a\n   test harness sanitizes its parent environment; do not assume shell activation\n   or a previous tool call supplied the intended child environment.\n4. For a path-resolution failure, first run a minimal Electron process that calls\n   `app.getPath('appData')` and `app.getPath('userData')` with the same child\n   environment. Compare missing versus pre-created directories before retrying\n   the complete application, because this isolates a native prerequisite from\n   backend and UI behavior.\n\nA successful path probe validates only path setup, not full Hermes startup or\nany Browser feature. Continue with the layered verification in\n`references/contributor-guide.md`.\n\n### Path / Filesystem"
+      }
+    ]
+  }
+}

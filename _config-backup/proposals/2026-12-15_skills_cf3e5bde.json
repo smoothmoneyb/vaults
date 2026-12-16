@@ -1,0 +1,39 @@
+{
+  "id": "cf3e5bde",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(4 ops: patch, patch, patch, patch) on hermes-agent",
+  "origin": "background_review",
+  "created_at": 1797318653.9258544,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "## Quick Start",
+        "new_string": "## Advising Brian on setup\n\n- Compare the simplest global setting plus built-in adjustments with any proposed overrides. Recommend an exception only if you can name a meaningful difference for a model or workflow he uses. Distinguish the saved value from the behavior you verified.\n- For model handoffs, walk through one numbered conversation in plain English. Say what each model is automatically sent, what gets replaced, and what survives the return switch. Distinguish the reply that **carries** a checkpoint from the older material it **covers**. Explain what a test proves before giving token counts; don't substitute a scrollback explanation or a yes/no table.\n- For a historical proposal review, group distinct proposals by recurring problem, check what the installed skills already cover, and recommend only useful gaps. Keep unrelated lessons separate and distinguish a manual archive review from the live queue digest. Periodic snapshots can miss proposals resolved between runs; repeated copies of one ID aren't independent evidence. Reviewing is not approving or rejecting.\n\n## Quick Start"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "| config.yaml sections, toolsets, voice/STT/TTS | `references/configuration.md` |",
+        "new_string": "| config.yaml sections, toolsets, voice/STT/TTS | `references/configuration.md` |\n| Context thresholds, native compaction, what a model receives after a switch or fallback | `references/configuration.md` → **Conversation compression and model handoffs** |"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/configuration.md",
+        "old_string": "| `compression` | `enabled`, `threshold` (0.50), `target_ratio` (0.20) |",
+        "new_string": "| `compression` | `enabled`, `threshold` (base fraction, not necessarily the effective trigger), `target_ratio`, `codex_responses_native` |"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/configuration.md",
+        "old_string": "### Toolsets",
+        "new_string": "### Conversation compression and model handoffs\n\n1. **Identify the actual route.** Compare the current turn's model/provider with `hermes config get model.default`, `hermes config get model.provider` and `hermes fallback list`. Check `auxiliary.compression.model` and `.provider` separately with `hermes config get`: the helper writing a text summary need not be the model receiving it. A subscription route and a direct API can have different budgets and checkpoint policies for the same model name.\n2. **Resolve the trigger for the path in question.** Use `hermes config get compression.threshold`, then check the relevant `compression.` keys individually: `enabled`, `model_thresholds`, `threshold_tokens`, `codex_gpt55_autoraise`, `codex_responses_native`, `codex_responses_compact_threshold`, `checkpoint_required`, `prepare_ahead`. Trace `_compression_threshold` at startup, `tui_gateway/session_compression.py` on Desktop refresh and `ContextCompressor.update_model` on switch. Compare the same resolved context size and reserved output across paths. Inspect `_effective_threshold_percent` and `_compute_threshold_tokens` for floors and caps. Test just below and at a boundary before describing a sliding scale. Separate the provider's native request threshold from the local text-summary trigger. After an authorized change, read back the key; that verifies persistence, not which trigger a running turn used.\n3. **Trace the next request.** Check `agent/codex_responses_adapter.py` (`_model_can_read_blob`, `_replay_reasoning_items`) for issuer/model compatibility and `agent/native_compaction.py` (`prune_pre_checkpoint_items`) for the actual retained inputs. Eligibility for a new checkpoint is distinct from replaying another model's. Native replay selects from shared active history; skipping the checkpoint can expose still-active text. In-place Hermes compression replaces a span of that history with readable text. A larger budget alone doesn't undo that replacement. Check for retained user requests and complete local summaries: identical text may be deduplicated without ruling out overlapping facts inside an opaque checkpoint.\n4. **Test ambiguous switches offline.** Run the installed request builders on numbered dummy messages with an inert checkpoint marker. Compare A → B → A without local compression, then repeat with the marker on a reply inside versus outside the span the compressor actually replaces. Intercept the summarizer input before any network call: check for the reply's text separately from its encrypted field. Count the marker, local summary, old text and newest exchange in each outgoing request. For fallback, exercise `_update_fallback_context_compressor` and `PreparedCompaction._blocked` near the trigger in both directions. Eligibility is not execution. These probes establish request selection, not provider acceptance, recall or cost.\n5. **Verify a real occurrence separately.** For the exact session, open the active profile's `state.db` with SQLite `mode=ro` and `PRAGMA query_only=ON`. Inspect `PRAGMA table_info(messages)` first. Filter by `session_id`; count active `_compressed_summary=1` rows separately from `type='compaction'` items in `json_each(CASE WHEN json_valid(codex_reasoning_items) THEN codex_reasoning_items ELSE '[]' END)`. Return only counts, active flags, issuer model and timestamps, never message bodies or encrypted data. A stored checkpoint shows capture, not replay; a surviving summary count is not a lifetime event count. Require request-level evidence before saying both reached a live model together.\n\n### Toolsets"
+      }
+    ]
+  }
+}

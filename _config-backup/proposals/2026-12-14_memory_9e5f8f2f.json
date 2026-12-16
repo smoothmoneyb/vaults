@@ -1,0 +1,18 @@
+{
+  "id": "9e5f8f2f",
+  "subsystem": "memory",
+  "action": "batch",
+  "summary": "apply 1 op(s) to memory: - add: As of 2026-12-14 Hermes fallback is kimi-coding/k3.1-pro; Brian's Kimi plan caps it at 256K context while primary",
+  "origin": "background_review",
+  "created_at": 1797310474.668138,
+  "payload": {
+    "action": "batch",
+    "target": "memory",
+    "operations": [
+      {
+        "action": "add",
+        "content": "As of 2026-12-14 Hermes fallback is kimi-coding/k3.1-pro; Brian's Kimi plan caps it at 256K context while primary gpt-6.1-sol has a 500K window. A session over 256K that falls back gets HTTP 403 (Hermes mislabels it provider_policy_blocked) and Hermes does not compress first. Fix options not yet applied: compression.threshold_tokens ~200000 in config.yaml (absolute cap, applies to all models) or a fallback with >=500K window. Logs: AppData\\Local\\hermes\\logs\\agent.log; session token totals in state.db."
+      }
+    ]
+  }
+}

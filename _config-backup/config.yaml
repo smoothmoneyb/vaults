@@ -736,7 +736,7 @@ compression:
   # Lower values = more aggressive compression, higher values = compress later
   # Models with context windows below 512K are floored at 0.75 (raise-only) so
   # compaction doesn't fire with half the window still free; set above 0.75 to override.
-  threshold: 0.50
+  threshold: 0.6
 
   # Per-model threshold overrides: keys are substring-matched against the model
   # name (longest match wins). Useful when some models need different compaction
@@ -799,7 +799,7 @@ compression:
   # encrypted checkpoint that Hermes replays on later turns. No other provider,
   # route, or model is affected. Hermes' local compression stays armed as the
   # fallback and still handles every non-eligible session.
-  codex_responses_native: false
+  codex_responses_native: auto
 
   # Optional absolute server compaction trigger in input tokens. The default
   # null value follows the resolved local compression trigger with an 8192 token
@@ -2381,6 +2381,7 @@ auxiliary:
   compression:
     provider: openai-codex
     model: gpt-6.1-sol
+    reasoning_effort: medium
   mcp:
     provider: kimi-coding
     model: k3.1-pro
@@ -2397,8 +2398,9 @@ auxiliary:
     provider: openai-codex
     model: gpt-6.1-sol
   curator:
-    provider: openai-codex
-    model: gpt-6.1-sol
+    provider: claude-subscription-directsdk-experimental
+    model: claude-opus-5-5[1m]
+    reasoning_effort: high
 approvals:
   mode: smart
 voice:

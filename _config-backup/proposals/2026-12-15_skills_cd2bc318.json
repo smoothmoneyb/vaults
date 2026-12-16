@@ -1,0 +1,19 @@
+{
+  "id": "cd2bc318",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(1 ops: patch) on blocked-page-recovery",
+  "origin": "background_review",
+  "created_at": 1797318664.9591017,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "blocked-page-recovery",
+        "old_string": "Run it in one shot with the bundled script:\n\n```bash\npython3 scripts/recover_page.py \"https://example.com/blocked-article\" --json\n```\n\nThe script tries each route in order, validates every body (see \"Fake\nsuccesses\" below), and prints the first genuine hit with its provenance.",
+        "new_string": "Before using the script, verify the complete URL is safe to disclose publicly. It sends the URL to third parties, including any access-granting path or query string. For private, signed or login-only links, skip the script and use the site's authorized first-party route.\n\nRun **steps 1–3 only** with the bundled script. Use a fresh scratch path for the body; `--json` alone prints metadata, not the page:\n\n```bash\npython3 scripts/recover_page.py \"https://example.com/blocked-article\" --json --out \"<fresh-scratch-path>\"\n```\n\nRead the saved body and check the requested fact and snapshot date. The script stops at the first body that passes its basic checks, not necessarily a complete or current answer. On a miss, partial hit or stale snapshot, continue manually with steps 4 and 5. For an important public page, try the standard browser first, then Camofox if bot detection still blocks it. Treat a site refusal separately from a browser service failure."
+      }
+    ]
+  }
+}
