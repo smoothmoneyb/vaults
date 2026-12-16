@@ -410,3 +410,7 @@ sources: []
 ## [2026-12-15] update | Setup map reflects helper settings and Browser Ctrl+F upkeep
 
 - Updated only `entities/my-second-brain-architecture.md` and this `log.md`: diagram and text now show medium-effort Sol summaries, the configured Claude curator and `browser-ctrl-f-patch` v1.0.0. Checked live settings, installed code and patch locations; recorded the curator's ignored per-helper effort, missing skill-bundled patch/installers and unpatched everyday source checkout, with running-app activation unverified. No settings, jobs, skills, scripts, rules or approvals changed; git commit left to Nightly backup.
+
+## [2026-12-16] update | Browser Ctrl+F installed in the everyday app
+
+- Updated only `entities/my-second-brain-architecture.md` (diagram, In short, Desktop Browser search) and this `log.md`. Checked that the everyday source checkout is on `local/browser-ctrl-f`, one commit on v1.0.3, with the app rebuilt 2026-12-16; Brian confirmed it works. The skill's `assets\` and `scripts\` copies are still absent; the page already says so.
