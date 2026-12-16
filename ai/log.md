@@ -422,3 +422,7 @@ sources: []
 ## [2026-12-16] update | Idea statuses: Browser Ctrl+F built, inline annotations researched
 
 - Updated only `_ideas.md` (outside the wiki) and this `log.md`. Ctrl+F entry: outcome and status (implemented and installed as a small change to Hermes's desktop code, kept by the `browser-ctrl-f-patch` skill). Inline-comments entry: Brian's name for it (inline annotations), the 2026-12-14 review correction, 2026-12-16 checks of the installed v1.0.3 plugin interfaces and message display, and a pointer to the build handoff in `C:\Users\Hermes\Projects\hermes-inline-comments\`. Brian's original wording is unchanged; no wiki pages changed.
+
+## [2026-12-16] update | Inline annotations: Brian's look decisions
+
+- Updated only `_ideas.md` (outside the wiki) and this `log.md`: recorded Brian's decisions for the inline-annotations idea (accumulating removable bubbles in the composer, plain-text fallback only if bubbles prove too hard; plain-text sent message with each quote kept beside its note in the history). No wiki pages changed.
