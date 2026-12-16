@@ -406,3 +406,7 @@ sources: []
 
 - Brian enabled native compaction (`auto`). With his approval, changed only the global threshold from 50% to 60% and verified both values in the default profile. No per-model overrides. Updated the diagram and Models in `entities/my-second-brain-architecture.md`, the entry in `index.md`, the learning note in `_understanding.md` and this `log.md`.
 - Checked the installed Hermes request and summary logic offline. With dummy messages, moving the checkpoint inside or outside the replaced section changed whether it survived. Near the trigger, background preparation became eligible on Kimi but not on native Codex. These checks did not call a live model or measure recall.
+
+## [2026-12-15] update | Setup map reflects helper settings and Browser Ctrl+F upkeep
+
+- Updated only `entities/my-second-brain-architecture.md` and this `log.md`: diagram and text now show medium-effort Sol summaries, the configured Claude curator and `browser-ctrl-f-patch` v1.0.0. Checked live settings, installed code and patch locations; recorded the curator's ignored per-helper effort, missing skill-bundled patch/installers and unpatched everyday source checkout, with running-app activation unverified. No settings, jobs, skills, scripts, rules or approvals changed; git commit left to Nightly backup.

@@ -4,7 +4,7 @@ created: 2026-12-03
 updated: 2026-12-15
 type: entity
 tags: [setup, agent]
-sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, _config-backup/skills/web/blocked-page-recovery/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/skills/web/camofox-maintenance/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/SOUL.md', 'C:/Users/Hermes/AppData/Local/hermes/config.yaml', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/install-stamp.json', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md', 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/accent-picker/plugin.js', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/apps/desktop/src/contrib/plugins-store.ts', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/auxiliary_client.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/context_compressor.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/native_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/codex_responses_adapter.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/prepared_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/review_engine.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/subagents/config.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/tui_gateway/session_compression.py', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
+sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, _config-backup/skills/web/blocked-page-recovery/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/skills/web/camofox-maintenance/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/', 'C:/Users/Hermes/Projects/hermes-browser-find/apps/desktop/src/app/chat/right-rail/preview-find.ts', 'C:/Users/Hermes/Projects/hermes-browser-find-data/install/Install-Browser-CtrlF.cmd', 'C:/Users/Hermes/AppData/Local/hermes/SOUL.md', 'C:/Users/Hermes/AppData/Local/hermes/config.yaml', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/install-stamp.json', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/.git/HEAD', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md', 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/accent-picker/plugin.js', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/apps/desktop/src/contrib/plugins-store.ts', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/auxiliary_client.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/curator.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/hermes_constants.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/hermes_cli/update_cmd.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/context_compressor.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/native_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/codex_responses_adapter.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/prepared_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/review_engine.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/subagents/config.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/tui_gateway/session_compression.py', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
 confidence: high
 ---
 
@@ -24,7 +24,8 @@ flowchart LR
     subgraph laptop["Windows laptop · Hermes account"]
         gw["Hermes gateway<br/>starts at login"]
         agent["Hermes Agent v1.0.3<br/>main: GPT-6.1 Sol · vision + /review: GPT-6.3 Astra<br/>fallback: Kimi K3.1"]
-        compression["Native Codex compaction: auto<br/>Hermes text summaries via Sol when needed<br/>60% base · standard Astra/Sol start at 85%"]
+        compression["Native Codex compaction: auto<br/>Hermes summaries: Sol · medium effort when needed<br/>60% base · standard Astra/Sol start at 85%"]
+        curator["Configured skill curator: claude-opus-5-5[1m]<br/>Claude Subscription DirectSDK<br/>saved effort high · code uses global/model effort"]
         plugins["Enabled Hermes plugins<br/>Claude Subscription DirectSDK (Experimental) v0.5.3<br/>google v1.1.0 · hermes-mobile-app-connector v2.0.3<br/>qqbot · weixin"]
         recovery["Blocked public pages<br/>blocked-page-recovery, step 5<br/>Standard browser first"]
         fox["Camofox v1.2.2<br/>Local, headless backup browser<br/>Configured for Hermes Windows sign-in"]
@@ -35,6 +36,7 @@ flowchart LR
         logoAssets["Private plugin image folder<br/>logo.png optional<br/>classic PNG copies saved"]
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
         skills["Skills<br/>llm-wiki v2.2.0 · paper-intake v1.4.0 · built-ins<br/>papers: cited BibTeX · same-PDF reuse · newer-version check"]
+        browserFind["browser-ctrl-f-patch v1.0.0<br/>Local Desktop Browser find-in-page upkeep<br/>Everyday activation unverified"]
         jobs["Scheduled jobs<br/>Heartbeat 9 AM · Setup check 10:30 PM · Backup 11 PM<br/>Approval queue digest Sun 11 AM Eastern"]
         pending["Pending skill edits and memory notes<br/>manual approval only"]
         archive[("Proposals archive<br/>_config-backup/proposals<br/>Queued proposals saved at 9 AM and 11 PM<br/>approval/rejection leaves copies")]
@@ -52,10 +54,13 @@ flowchart LR
     logo --> logoAssets
     gw --> agent
     agent -- long conversations --> compression
+    agent -- skill curation --> curator
+    curator -- Claude provider --> plugins
     gw -- enabled plugin packages --> plugins
     plugins --> fox
     skills --> recovery
     skills --> foxCare
+    skills --> browserFind
     foxCare -. diagnoses .-> fox
     recovery -. if still blocked by bot detection .-> fox
     pc --> login
@@ -163,6 +168,16 @@ The source folder contains four automated tests, instructions and a hash-verifie
 backup. The tests cover real Chromium and upstream file-door checks, classic pixel parity,
 wide/square/tall PNGs, fallbacks and late-read cleanup. ^[Brian, 2026-12-04]
 
+### Desktop Browser search
+
+Brian's **Browser Ctrl+F patch** implements webpage search inside Desktop's embedded
+Browser pane, separate from chat search. Its development checkout is
+`C:\Users\Hermes\Projects\hermes-browser-find`. The everyday source checkout is at the
+v1.0.3 base without the patch files; the running app's patch status is unverified.
+^[C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/SKILL.md]
+^[C:/Users/Hermes/Projects/hermes-browser-find/apps/desktop/src/app/chat/right-rail/preview-find.ts]
+^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/.git/HEAD]
+
 ## Models
 
 - **Main:** GPT-6.1 Sol through Brian's ChatGPT sign-in (provider `openai-codex`),
@@ -172,8 +187,10 @@ wide/square/tall PNGs, fallbacks and late-read cleanup. ^[Brian, 2026-12-04]
   model…" and type `k3.1-pro`. ^[_config-backup/config.yaml]
 - **Long conversations:** Native compaction is set to `auto`. Through Brian's ChatGPT
   sign-in, Hermes asks OpenAI for an encrypted checkpoint first. Hermes can still
-  summarize the active conversation as text when needed; its configured helper is Sol.
-  ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml] ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/native_compaction.py] ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/context_compressor.py]
+  summarize the active conversation as text when needed; its configured helper is
+  GPT-6.1 Sol (`openai-codex`), with medium reasoning effort. This helper setting is
+  separate from OpenAI's native encrypted checkpoints.
+  ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml] ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/native_compaction.py] ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/context_compressor.py] ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/auxiliary_client.py]
 - **Model switches:** Kimi and Sol don't get Astra's checkpoint. Kimi can use the
   shared text history, and Hermes can prepare a summary in the background near the
   trigger. Returning to Astra can reuse a compatible checkpoint still in that history.
@@ -186,8 +203,14 @@ wide/square/tall PNGs, fallbacks and late-read cleanup. ^[Brian, 2026-12-04]
   carry the previous percentage into the new window. There are no per-model overrides.
   ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/tui_gateway/session_compression.py] ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/context_compressor.py] ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml]
 - **Helper jobs:** chat titles and MCP run on Kimi K3.1. Vision uses GPT-6.3 Astra;
-  the curator and voice chat use Sol. After-chat self-review looks for skill edits and memory
-  notes to propose. Its setting, `background_review`, isn't in config.yaml, so it uses
+  voice chat uses Sol. ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml]
+- **Skill curator:** configured for `claude-opus-5-5[1m]` through
+  `claude-subscription-directsdk-experimental`, with saved effort `high`. The installed
+  curator does not pass that per-helper effort on: it uses the global/model effort
+  instead (currently `xhigh`). Successful Claude calls remain unverified.
+  ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml] ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/curator.py] ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/hermes_constants.py]
+- **After-chat self-review** looks for skill edits and memory notes to propose.
+  Its setting, `background_review`, isn't in config.yaml, so it uses
   the main model (Sol). ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml] ^[Brian, 2026-12-07]
 - **`/review` reviewer:** GPT-6.3 Astra (`gpt-6.3-astra`, provider `openai-codex`),
   selected through `auxiliary.review`. Its saved effort is extra-high (`xhigh`), but
@@ -289,6 +312,15 @@ Load each skill once per conversation; reuse its text while it remains in contex
   when requested or when the plugin, service or tab fails. Routine step 5B and a single
   website refusing access don't call for it.
   ^[C:/Users/Hermes/AppData/Local/hermes/skills/web/camofox-maintenance/SKILL.md]
+- **browser-ctrl-f-patch** (v1.0.0, Brian's own): maintains the local Desktop Browser
+  search patch and its reapply/remove procedures. Stable release updates replace the
+  modified checkout, so the patch needs reapplying. The working patch and installers are
+  in `C:\Users\Hermes\Projects\hermes-browser-find-data\install\`; the skill's documented
+  `assets\` and `scripts\` copies are absent (only `SKILL.md` is installed).
+  ^[C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/SKILL.md]
+  ^[C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/]
+  ^[C:/Users/Hermes/Projects/hermes-browser-find-data/install/Install-Browser-CtrlF.cmd]
+  ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/hermes_cli/update_cmd.py]
 - **Built-ins** (46 skills in all), including pdf and hermes-agent, stay as Nous ships
   them so updates keep arriving. Lessons about Brian's workflows go into
   his own skills. Every skill edit and memory write needs Brian's approval.
