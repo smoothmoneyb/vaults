@@ -32,7 +32,8 @@ Brian's ideas for exploration. These are outside the compiled wiki until he asks
 - **Assessment so far:** Prior read-only documentation and source inspection suggested reusing Electron's existing page-search machinery. This is a feasibility assessment, not a tested implementation; whether the current plugin interfaces are sufficient still needs checking before building.
 - **Related wiki page:** [[entities/my-second-brain-architecture]] — the current Desktop workspace and existing Desktop customization.
 - **Related idea:** [[_ideas#2026-12-10 — Text-only inline comments on Hermes responses]] — the other proposed Desktop improvement.
-- **Status:** Captured at Brian's request. Not implemented, installed or ingested; no pull request submitted.
+- **Outcome (2026-12-16):** Built and installed in the everyday app. A plugin couldn't reach Electron's native page search, so it became a small change to Hermes's own desktop code, made and tested in a separate copy first. The search box matches Hermes's chat search box. Every Hermes update removes it; the `browser-ctrl-f-patch` skill reapplies it and keeps the patch and installers, which the nightly backup carries to GitHub. Details: [[entities/my-second-brain-architecture]] (Desktop Browser search).
+- **Status:** Implemented and installed (2026-12-16). Not ingested; no pull request submitted yet. Brian may offer it to Nous after using it for a while; the skill records the recommended clean-up for that.
 
 ## 2026-12-10 — Text-only inline comments on Hermes responses
 
@@ -45,7 +46,10 @@ Brian's ideas for exploration. These are outside the compiled wiki until he asks
 - **Research starting points:** [Desktop Plugin SDK](https://hermesagent.com/docs/developer-guide/desktop-plugin-sdk), [plugin contribution rules](https://hermesagent.com/docs/developer-guide/plugins/catalog-submission), and [update behavior for custom versions](https://hermesagent.com/docs/getting-started/updating). These are pointers from the feasibility discussion, not ingested sources; recheck the live interfaces before implementation.
 - **Related wiki page:** [[entities/my-second-brain-architecture]] — the current Desktop workspace and supported customization approach.
 - **Related idea:** [[_ideas#2026-12-10 — Ctrl+F in the Hermes in-app browser]].
-- **Status:** Captured at Brian's request. Not implemented, installed or ingested; no pull request submitted.
+- **Name:** Brian calls this feature **inline annotations**.
+- **Research update (2026-12-14 and 2026-12-16):** A `/review` by Kimi judged the earlier "viable as a supported plugin" verdict slightly too confident: the parts exist, but the select-then-popup step on assistant answers is unproven, as are keeping the selection when the popup is clicked and sending to the right chat. On 2026-12-16 Claude Opus 5.5 checked the installed v1.0.3 code. A plugin can likely show Claude-style removable cards in the strip above the typing box (the composer's `top` area) and merge them into the message on Send (composer middleware), or simply insert each quote and note as text in the draft (`insertText`); neither is tested. Hermes displays Brian's sent messages almost as plain text, so a real grey-bar quote in the sent message needs a small Hermes change (no plugin hook found); a plugin can imitate the bar with a bar character before each quoted line.
+- **Handoff for the build:** `C:\Users\Hermes\Projects\hermes-inline-comments\HANDOFF.md`, the starting document for a new chat. It exists only on the laptop (not in the nightly backup); its key findings are summarized above.
+- **Status:** Researched, not built. Not installed or ingested; no pull request submitted.
 
 ### Visual references
 
