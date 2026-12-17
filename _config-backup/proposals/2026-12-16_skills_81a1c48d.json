@@ -1,0 +1,19 @@
+{
+  "id": "81a1c48d",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(1 ops: patch) on browser-ctrl-f-patch",
+  "origin": "background_review",
+  "created_at": 1797418342.059391,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "8. Copy the final patch and scripts into this skill, update \"Current patch base\", and\n   update the setup page (`C:\\vaults\\ai\\entities\\my-second-brain-architecture.md`) if the\n   install state changed.",
+        "new_string": "8. Copy the final patch and scripts into this skill, update \"Current patch base\", and\n   update the setup page (`C:\\vaults\\ai\\entities\\my-second-brain-architecture.md`) and\n   the Ctrl+F entry's outcome/status in `C:\\vaults\\ai\\_ideas.md` if the install state\n   changed; no scheduled job keeps `_ideas.md` current. Stage skill edits per the\n   `skill-edit-approval` skill (dry-run before handing Brian the ID)."
+      }
+    ]
+  }
+}

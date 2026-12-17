@@ -1,0 +1,18 @@
+{
+  "id": "87fe655c",
+  "subsystem": "memory",
+  "action": "batch",
+  "summary": "apply 1 op(s) to memory: - add: Skill edits staged under skills.write_approval are validated only at /skills approve, not when staged (e.g. a des",
+  "origin": "assistant_tool",
+  "created_at": 1797413848.8684168,
+  "payload": {
+    "action": "batch",
+    "target": "memory",
+    "operations": [
+      {
+        "action": "add",
+        "content": "Skill edits staged under skills.write_approval are validated only at /skills approve, not when staged (e.g. a description over the 60-char index limit fails then and rolls back the whole batch). /skills diff also misshows a whole-page rewrite (patch with content only) as \"patch would fail\", though approval applies it."
+      }
+    ]
+  }
+}

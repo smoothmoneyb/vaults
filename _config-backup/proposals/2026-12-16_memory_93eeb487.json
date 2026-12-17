@@ -1,0 +1,18 @@
+{
+  "id": "93eeb487",
+  "subsystem": "memory",
+  "action": "batch",
+  "summary": "apply 1 op(s) to memory: - add: Everyday Hermes Desktop runs Brian's local Browser Ctrl+F patch: source checkout C:\\Users\\Hermes\\AppData\\Local\\he",
+  "origin": "background_review",
+  "created_at": 1797403417.9290252,
+  "payload": {
+    "action": "batch",
+    "target": "memory",
+    "operations": [
+      {
+        "action": "add",
+        "content": "Everyday Hermes Desktop runs Brian's local Browser Ctrl+F patch: source checkout C:\\Users\\Hermes\\AppData\\Local\\hermes\\hermes-agent is on branch local/browser-ctrl-f (one commit on v1.0.3). Any Hermes update (Update now / hermes update) removes it; the browser-ctrl-f-patch skill has the reapply procedure. Mention this whenever a Hermes update comes up."
+      }
+    ]
+  }
+}

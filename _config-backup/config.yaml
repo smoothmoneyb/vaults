@@ -2474,3 +2474,6 @@ _default_plugins_installed:
   - hermes-mobile-app-connector
   - qqbot
   - weixin
+image_gen:
+  provider: openai-codex
+  model: gpt-image-2-medium

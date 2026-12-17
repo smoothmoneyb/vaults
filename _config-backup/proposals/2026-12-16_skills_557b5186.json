@@ -1,0 +1,25 @@
+{
+  "id": "557b5186",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(2 ops: patch, patch) on browser-ctrl-f-patch",
+  "origin": "background_review",
+  "created_at": 1797421354.0224984,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "    related_skills: [hermes-agent, test-driven-development, systematic-debugging]\n---",
+        "new_string": "    related_skills: [hermes-desktop-customization, hermes-agent, test-driven-development, systematic-debugging]\n---"
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "- Hermes shows up as \"Electron\" or with an atom icon in the taskbar (see Pitfalls).",
+        "new_string": "- Hermes shows up as \"Electron\" or with an atom icon in the taskbar (see Pitfalls).\n\nPlanning a different Desktop feature (plugin or patch)? Use `hermes-desktop-customization`;\nthis skill's dev copy, shell setup and test-copy recipes are shared with it."
+      }
+    ]
+  }
+}

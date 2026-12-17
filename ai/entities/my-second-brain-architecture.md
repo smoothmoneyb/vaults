@@ -26,7 +26,7 @@ flowchart LR
         agent["Hermes Agent v1.0.3 + Browser Ctrl+F patch<br/>main: GPT-6.1 Sol · vision + /review: GPT-6.3 Astra<br/>fallback: Kimi K3.1"]
         compression["Native Codex compaction: auto<br/>Hermes summaries: Sol · medium effort when needed<br/>60% base · standard Astra/Sol start at 85%"]
         curator["Configured skill curator: claude-opus-5-5[1m]<br/>Claude Subscription DirectSDK<br/>saved effort high · code uses global/model effort"]
-        plugins["Enabled Hermes plugins<br/>Claude Subscription DirectSDK (Experimental) v0.5.3<br/>google v1.1.0 · hermes-mobile-app-connector v2.0.3<br/>qqbot · weixin"]
+        plugins["Enabled Hermes plugins<br/>Claude Subscription DirectSDK (Experimental) v0.5.5<br/>google v1.1.0 · hermes-mobile-app-connector v2.0.3<br/>qqbot · weixin"]
         recovery["Blocked public pages<br/>blocked-page-recovery, step 5<br/>Standard browser first"]
         fox["Camofox v1.2.2<br/>Local, headless backup browser<br/>Configured for Hermes Windows sign-in"]
         foxCare["camofox-maintenance v1.0.0<br/>Failures, maintenance and requested checks only"]
@@ -129,7 +129,7 @@ fresh browser profile; no logins are saved for reuse. ^[Brian, 2026-12-14]
 ^[C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml]
 ^[C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md]
 
-**Claude Subscription DirectSDK (Experimental) v0.5.3** is a model-provider plugin for
+**Claude Subscription DirectSDK (Experimental) v0.5.5** is a model-provider plugin for
 Claude Pro/Max through the official Claude Code CLI (command-line program). Hermes keeps
 its tools, approvals and compaction (context compression). The package is installed and
 enabled; Claude sign-in and successful model calls on this laptop remain unverified.

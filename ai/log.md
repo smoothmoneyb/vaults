@@ -426,3 +426,7 @@ sources: []
 ## [2026-12-16] update | Inline annotations: Brian's look decisions
 
 - Updated only `_ideas.md` (outside the wiki) and this `log.md`: recorded Brian's decisions for the inline-annotations idea (accumulating removable bubbles in the composer, plain-text fallback only if bubbles prove too hard; plain-text sent message with each quote kept beside its note in the history). No wiki pages changed.
+
+## [2026-12-16] update | Setup map reflects Claude plugin v0.5.5
+
+- Updated only `entities/my-second-brain-architecture.md` and this `log.md`: synchronized the diagram and plugin description with the live Claude Subscription DirectSDK (Experimental) v0.5.5 manifest and provider code. Browser Ctrl+F skill v1.1.0 was already current. The plugin's new Desktop sign-in integration requires core support absent from this installed checkout, so it is not described as available. No settings, jobs, skills, scripts, rules or approvals changed; git commit left to Nightly backup.
