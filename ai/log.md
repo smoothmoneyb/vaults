@@ -430,3 +430,7 @@ sources: []
 ## [2026-12-16] update | Setup map reflects Claude plugin v0.5.5
 
 - Updated only `entities/my-second-brain-architecture.md` and this `log.md`: synchronized the diagram and plugin description with the live Claude Subscription DirectSDK (Experimental) v0.5.5 manifest and provider code. Browser Ctrl+F skill v1.1.0 was already current. The plugin's new Desktop sign-in integration requires core support absent from this installed checkout, so it is not described as available. No settings, jobs, skills, scripts, rules or approvals changed; git commit left to Nightly backup.
+
+## [2026-12-18] update | Inline Annotations installed in the everyday app
+
+- Updated `entities/my-second-brain-architecture.md` (diagram, In short, new Desktop chat annotations section), `_ideas.md` (outside the wiki: outcome and status of the inline-annotations idea) and this `log.md`. Copied the tested plugin build to `desktop-plugins\inline-annotations\plugin.js` (hash matches the build that passed 187 unit tests and 3 real-app tests). Checked that the everyday source tree is identical to the tested one and that Hermes watches the plugin folder and enables new plugins by default; on-screen loading awaits Brian's first use. No settings, jobs, skills, rules or approvals changed.
