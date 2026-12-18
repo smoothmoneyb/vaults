@@ -205,7 +205,7 @@ bubbles. It never resends, and it never overwrites a newer draft. It is a plain 
 updates leave it in place, but they can break it (it reads parts of Hermes's chat layout);
 the chip then just stops appearing. Turn it off under **Capabilities → Plugins → Inline
 annotations** or delete its folder. Source, unit tests and an isolated test app (no AI)
-are in `C:\Users\Hermes\Projects\hermes-inline-comments\`. Not yet confirmed in everyday use.
+are in `C:\Users\Hermes\Projects\hermes-inline-comments\`. Brian uses it in the everyday app.
 ^[C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/inline-annotations/plugin.js]
 ^[C:/Users/Hermes/Projects/hermes-inline-comments/README.md]
 

@@ -434,3 +434,7 @@ sources: []
 ## [2026-12-18] update | Inline Annotations installed in the everyday app
 
 - Updated `entities/my-second-brain-architecture.md` (diagram, In short, new Desktop chat annotations section), `_ideas.md` (outside the wiki: outcome and status of the inline-annotations idea) and this `log.md`. Copied the tested plugin build to `desktop-plugins\inline-annotations\plugin.js` (hash matches the build that passed 187 unit tests and 3 real-app tests). Checked that the everyday source tree is identical to the tested one and that Hermes watches the plugin folder and enables new plugins by default; on-screen loading awaits Brian's first use. No settings, jobs, skills, rules or approvals changed.
+
+## [2026-12-18] update | Inline Annotations confirmed in everyday use
+
+- Updated only `entities/my-second-brain-architecture.md` (Desktop chat annotations) and this `log.md`: Brian sent an annotated message from the everyday app in the chosen format (quote box, comment below), so the plugin is confirmed working there. The installed file was since replaced with a build fixing two recovery-storage bugs found in review. Not changed here: the live fallback models and the Heartbeat job differ from this page (see Brian's answer pending; tonight's setup check will also report them).
