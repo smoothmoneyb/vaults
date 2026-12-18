@@ -1,0 +1,25 @@
+{
+  "id": "502a0e3a",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(2 ops: patch, patch) on browser-ctrl-f-patch",
+  "origin": "background_review",
+  "created_at": 1797496991.7954206,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "- An e2e that times out before the Browser opens (app stuck at startup, \"Could not load\n  chats\") is a sandbox boot stall: rerun once before debugging.",
+        "new_string": "- An e2e stuck at startup (\"Could not load chats\", \"Chat unavailable\") is not a flake to\n  rerun: check the main log for `403 profile_scope_mismatch`. The sandbox's `LOCALAPPDATA`\n  isn't isolated, so its `default` profile resolves to the real Hermes folder; launch with\n  `LOCALAPPDATA=<sandbox home>/AppData/Local` (shared harness rules: `hermes-desktop-dev`)."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "    related_skills: [hermes-agent, test-driven-development, systematic-debugging]\n---",
+        "new_string": "    related_skills: [hermes-desktop-dev, hermes-agent, test-driven-development, systematic-debugging]\n---"
+      }
+    ]
+  }
+}

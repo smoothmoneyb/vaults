@@ -1,0 +1,25 @@
+{
+  "id": "5a2d3384",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(2 ops: patch, patch) on browser-ctrl-f-patch",
+  "origin": "background_review",
+  "created_at": 1797487471.8388834,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "- An e2e that times out before the Browser opens (app stuck at startup, \"Could not load\n  chats\") is a sandbox boot stall: rerun once before debugging.",
+        "new_string": "- An e2e stuck at startup with \"Could not load chats\": check the app log for\n  `403 profile_scope_mismatch`. On Windows the profile root is `LOCALAPPDATA`, which\n  `coreAppEnv` does not isolate, so the sandbox's `default` profile points at the real\n  Hermes folder. Pass `LOCALAPPDATA: path.join(box.home, 'AppData/Local')` in the\n  `coreAppEnv` overrides; rerunning only hides it. Shared sandbox-testing rules (input,\n  split panes, probes): `hermes-desktop-e2e`."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "    related_skills: [hermes-agent, test-driven-development, systematic-debugging]",
+        "new_string": "    related_skills: [hermes-agent, hermes-desktop-e2e, test-driven-development, systematic-debugging]"
+      }
+    ]
+  }
+}
