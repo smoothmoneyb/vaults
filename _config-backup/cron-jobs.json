@@ -15,7 +15,7 @@
     "workdir": null,
     "model": null,
     "provider": null,
-    "enabled": false
+    "enabled": true
   },
   {
     "id": "f65039e68350",
@@ -51,7 +51,7 @@
     "workdir": null,
     "model": null,
     "provider": null,
-    "enabled": true,
+    "enabled": false,
     "catch_up": true
   },
   {

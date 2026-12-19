@@ -438,3 +438,7 @@ sources: []
 ## [2026-12-18] update | Inline Annotations confirmed in everyday use
 
 - Updated only `entities/my-second-brain-architecture.md` (Desktop chat annotations) and this `log.md`: Brian sent an annotated message from the everyday app in the chosen format (quote box, comment below), so the plugin is confirmed working there. The installed file was since replaced with a build fixing two recovery-storage bugs found in review. Not changed here: the live fallback models and the Heartbeat job differ from this page (see Brian's answer pending; tonight's setup check will also report them).
+
+## [2026-12-18] update | Setup map reflects Claude fallbacks and paused digest
+
+- Updated only `entities/my-second-brain-architecture.md` and this `log.md`: diagram and text now show the configured Claude Opus/Opus/Sonnet fallbacks (including the first entry's Kimi URL override), paused Approval queue digest and google v1.1.1. Checked live config, jobs, plugin metadata and installed fallback/scheduler code; Inline Annotations v0.1.0 was already documented. Claude failover remains unverified. No settings, jobs, skills, scripts, rules or approvals changed; git commit left to Nightly backup.

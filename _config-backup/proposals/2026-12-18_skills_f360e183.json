@@ -1,0 +1,25 @@
+{
+  "id": "f360e183",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(2 ops: patch, patch) on browser-ctrl-f-patch",
+  "origin": "background_review",
+  "created_at": 1797596910.1190493,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "native find (live match count, Enter/Shift+Enter, arrows, Ctrl+G/Ctrl+Shift+G); chat\nsearch stays separate.",
+        "new_string": "native find (live match count, Enter/Shift+Enter, arrows, Ctrl+G/Ctrl+Shift+G); chat\nsearch stays separate.\n\nStandalone Desktop plugins (no change to Hermes's code, e.g. inline annotations) are a\ndifferent job: see `hermes-desktop-plugins`. The two share the dev checkout's e2e harness."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "    related_skills: [hermes-agent, test-driven-development, systematic-debugging]\n---",
+        "new_string": "    related_skills: [hermes-agent, hermes-desktop-plugins, test-driven-development, systematic-debugging]\n---"
+      }
+    ]
+  }
+}

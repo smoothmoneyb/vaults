@@ -1,0 +1,25 @@
+{
+  "id": "511d9543",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(2 ops: patch, patch) on browser-ctrl-f-patch",
+  "origin": "background_review",
+  "created_at": 1797651130.2525406,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "- An e2e that times out before the Browser opens (app stuck at startup, \"Could not load\n  chats\") is a sandbox boot stall: rerun once before debugging.",
+        "new_string": "- An e2e that times out before the Browser opens (app stuck at startup, \"Could not load\n  chats\") can be a one-off sandbox boot stall: rerun once. If it repeats, check the\n  sandbox gateway log for `403 profile_scope_mismatch`: on Windows the default profile\n  resolves under `LOCALAPPDATA`, not `HOME`, so pass `LOCALAPPDATA: <sandbox home>/AppData/Local`\n  (plus a sandbox `HERMES_GATEWAY_LOCK_DIR`) in the app env instead of weakening auth."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "Fix: delete `Electron.lnk` if\n  it targets the dev copy (the test launcher does this when the test app closes), then\n  Brian quits and reopens Hermes.",
+        "new_string": "Fix: delete `Electron.lnk` if\n  it targets the dev copy (the test launcher does this when the test app closes; a test\n  runner should delete it after every e2e run too, as every run recreates it), then\n  Brian quits and reopens Hermes."
+      }
+    ]
+  }
+}

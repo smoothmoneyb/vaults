@@ -1,0 +1,25 @@
+{
+  "id": "0abb330a",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(2 ops: patch, patch) on browser-ctrl-f-patch",
+  "origin": "background_review",
+  "created_at": 1797592876.2168581,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "- An e2e that times out before the Browser opens (app stuck at startup, \"Could not load\n  chats\") is a sandbox boot stall: rerun once before debugging.",
+        "new_string": "- An e2e that times out before the Browser opens (app stuck at startup, \"Could not load\n  chats\") is a sandbox boot fault. Rerun once; if it repeats, look for `403\n  profile_scope_mismatch` in the sandbox logs. That means the sandbox resolved the\n  everyday profile root: pass `LOCALAPPDATA` (inside the sandbox home) and a per-sandbox\n  `HERMES_GATEWAY_LOCK_DIR` to `coreAppEnv`, because `HOME` alone doesn't isolate it on\n  Windows. More harness pitfalls: `hermes-desktop-plugin-dev` `references/real-app-testing.md`."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "it targets the dev copy (the test launcher does this when the test app closes), then\n  Brian quits and reopens Hermes.",
+        "new_string": "it targets the dev copy (the test launcher does this when the test app closes; any\n  other test runner script should delete it after each run too), then Brian quits and\n  reopens Hermes."
+      }
+    ]
+  }
+}
