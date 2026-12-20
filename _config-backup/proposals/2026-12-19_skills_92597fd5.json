@@ -1,0 +1,25 @@
+{
+  "id": "92597fd5",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(2 ops: patch, patch) on browser-ctrl-f-patch",
+  "origin": "background_review",
+  "created_at": 1797667395.384111,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "    related_skills: [hermes-agent, test-driven-development, systematic-debugging]\n---",
+        "new_string": "    related_skills: [hermes-agent, hermes-desktop-plugins, test-driven-development, systematic-debugging]\n---"
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "Browser pane**. It is not in official Hermes. It searches the web page with Chromium's\nnative find (live match count, Enter/Shift+Enter, arrows, Ctrl+G/Ctrl+Shift+G); chat\nsearch stays separate.",
+        "new_string": "Browser pane**. It is not in official Hermes. It searches the web page with Chromium's\nnative find (live match count, Enter/Shift+Enter, arrows, Ctrl+G/Ctrl+Shift+G); chat\nsearch stays separate. Brian's standalone Desktop plugins (no core patch) are covered by\n`hermes-desktop-plugins`, which shares this skill's Windows test pitfalls and dev copy."
+      }
+    ]
+  }
+}

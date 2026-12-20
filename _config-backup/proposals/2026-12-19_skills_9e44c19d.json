@@ -1,0 +1,60 @@
+{
+  "id": "9e44c19d",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(7 ops: patch, patch, patch, patch, patch, patch, patch) on hermes-agent",
+  "origin": "background_review",
+  "created_at": 1797674134.9493315,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "| A desktop app UI element (pane, widget, ⌘K command, page) | `references/desktop-plugins.md` + `templates/plugin.js` |",
+        "new_string": "| Desktop UI or chat plugins (panes, widgets, commands, transcript selection, drafts, attachments, sending) | `references/desktop-plugins.md` (including **Chat and composer plugins**) + `templates/plugin.js` for new plugins |"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "## Spawning Additional Hermes Instances",
+        "new_string": "## Brian's Desktop customization workflow\n\n1. Prefer a standalone plugin over a core patch. For a second opinion, inspect the installed implementation and distinguish verified behavior from proposals; don't start the build or a separate code review. For visual decisions, compare the same long sample in a clickable mockup, both as sent and while editing, before implementing the chosen design.\n2. For inline annotations, keep exact quotes locked and comments editable in the note cards. Allow selection in finished answers even while another reply streams; exclude the active reply. Adding or editing a note never sends. Ordinary Send/Enter leaves waiting notes alone; only an explicit **Send with N notes** combines them. Preserve unsent notes across Stop, view rebuilds and failed requests. Recovery restores locally, never resends or overwrites newer typing.\n3. Keep each quote directly above its comment, then Brian's ordinary message last without an extra label. Target outlined, regular-font quote boxes in the conversation and readable `> ` lines rather than code fences in Edit. Keep the underlying text intelligible with the plugin off; don't rewrite old messages for appearance.\n4. Test changes in an isolated app first. Show the actual result before installing a redesign; get separate approval to replace the everyday plugin or patch core. Keep a requested independent review separate from design discussion and run it on the agreed set of changes, not each intermediate draft.\n\n## Spawning Additional Hermes Instances"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/desktop-plugins.md",
+        "old_string": "command-palette commands, keybinds, routes, and themes. A plugin is a single\nplain-JavaScript ESM file the app loads at runtime — no build step, no repo\nchanges. A plugin can also talk to its own Python backend namespace",
+        "new_string": "command-palette commands, keybinds, routes, and themes. The app loads one\nplain-JavaScript ESM entry at runtime. Author it directly or bundle modular\nJSX into that entry first; don't install raw JSX or edit a generated bundle\ninstead of its source. A plugin can also talk to its own Python backend namespace"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/desktop-plugins.md",
+        "old_string": "1. Create `$HERMES_HOME/desktop-plugins/<name>/plugin.js` from\n   `templates/plugin.js` (in this skill directory) — that's\n   `~/.hermes/...` by default, or `~/.hermes/profiles/<profile>/...` under a\n   named profile. Keep `<name>` equal to the plugin `id`.\n2. The desktop app watches that directory: the plugin loads within a few\n   seconds of the file landing, and every later save hot-reloads it in\n   place. No reload step. (Fallback if it doesn't appear: ⌘K →\n   **Reload desktop plugins**.)\n3. If loading fails the app shows a toast naming the error — fix the file\n   and save again.",
+        "new_string": "1. Work in the source project, not the watched installation. For a standalone\n   plugin, stage the runtime entry in an isolated test home's\n   `desktop-plugins/<id>/plugin.js`; match the directory to the plugin `id`.\n2. Check hot reload first. If the contribution doesn't appear, use Ctrl+K →\n   **Reload desktop plugins** on Windows and check the loading-error toast.\n3. After install approval, copy only the tested entry into the intended\n   profile's `$HERMES_HOME/desktop-plugins/<id>/plugin.js`. Compare the built\n   and installed files with `sha256sum`; distinguish matching bytes from a\n   verified live reload."
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/desktop-plugins.md",
+        "old_string": "5. Write the file with your file tools, then ask the user to run\n   **Reload desktop plugins** from ⌘K.\n\n## Pitfalls",
+        "new_string": "5. Exercise the contribution in the test home before following **How to Run** for installation.\n\n## Chat and composer plugins\n\n1. **Trace the actual route before choosing an API.** From `apps/desktop/src`, follow `sdk/composer.ts` through `app/chat/composer/hooks/use-composer-{draft,submit}.ts` to `app/session/hooks/use-prompt-actions/`. Recheck these boundaries after an update; the SDK shorthand “as if Enter” hides differences.\n   - **Edit a draft:** use `host.composer.getDraft(id)` and `setDraft(id, text)`. Target the originating session from `useComposerSession()` in `COMPOSER_AREAS.top`, not whichever pane has focus later. Scope any editor lookup to the main `composer-root` — editing history mounts another rich input. Check connection, unique visible surface, draft revision and note contents again after async reads; abort on ambiguity or intervening edits.\n   - **Submit text:** save a recovery copy before clearing any draft. `host.composer.submit(id, text)` returning true means a UI handoff, not backend acceptance. Report **Requested — check this chat or its queue**. On refusal restore only into the original, unchanged empty draft. Don't use the focused session to assign notes in middleware: check `contrib.ts` for an explicit origin in its draft payload first.\n   - **Attachments:** inspect the external-submit handler's attachment argument separately from `sendDraftNow`, which takes the native draft's files. An explicit empty list means a text-only handoff. Warn before leaving files behind. To evaluate a combined draft, test text replacement followed by the user's own native Send in the sandbox, not a simulated click. Verify actual image payload, exact text, cancellation, retry and no duplicate notes before calling that workflow supported.\n   - **Busy sends:** run `looksLikeSlashCommand` from `apps/shared/src/slash.ts` on the final formatted message, not just the typed suffix. A header ahead of `/steer` turns it into prose. Trace `onComposerSubmitRequest` separately from `submitWhileBusy`; assert `session.redirect` (interrupt), `session.steer` (mid-turn injection) or queue admission on the wire. Arrival of the words alone doesn't distinguish them. Retest a split or ambiguous trial as one controlled submission.\n2. **Protect literal text.** Compare the quote after formatting, native editor round-trip and transport. Check both active `@file:`-style references and bare `@dir/name` in `path-refs.ts` — `pathifyRefs` can promote the latter on native Send even inside a `> ` line. Refuse unsafe transformations rather than expanding quoted context. Test blank lines and embedded triple backticks: `user-message-text.tsx` can still match a fence after `> `. Inspect `user-edit-composer.tsx` separately; submitting an in-place edit may rewind the thread, unlike preparing a new draft.\n3. **Validate selection in the rendered chat.** Check both endpoints and intervening text against one assistant body. Ignore textless decoration, not host labels, image status text, controls, hidden text or other messages. While busy require exactly one `aui_message-streaming-marker` owned by that reply and verify its `data-message-streaming` state against a held response. On remount retry binding until the chat surface exists; dispose observers and timers on unmount. Position the chip near mouse release within the visible chat above the full composer dock, not at the bottom of a long selection.\n4. **Prove the regression.** For Brian's annotation project, run from `C:/Users/Hermes/Projects/hermes-inline-comments` with the Node executable pinned in its README as `$N`. Compare the test checkout's `git rev-parse HEAD^{tree}` with the everyday source before relying on parity. Use the isolated runner with its scripted provider, sandbox `LOCALAPPDATA` and gateway locks, not live chats.\n\n   ```bash\n   \"$N\" --test tests/*.test.mjs\n   \"$N\" scripts/run-app-tests.mjs busy-selection.spec.ts --reporter=list\n   \"$N\" scripts/run-app-tests.mjs --reporter=list\n   INLINE_DEMO_AUTOCLOSE=1 \"$N\" scripts/run-app-tests.mjs --demo --reporter=list\n   ```\n\n   For specs honoring `INLINE_PLUGIN_FILE`, point it at the previous bundle for the failing baseline, then unset it for the candidate. Hold a second reply mid-stream; assert the old reply accepts a note, the running one refuses it, and the saved quote survives completion. Assert a nonempty selection before testing the chip. Use scripted ranges for exact markup boundaries and real drags for positioning and native selection. Check split panes, remount, ordinary Enter, Stop, recovery and saved history. Run builds and dependent tests in sequence; check the runner's own status, not the exit code of a log filter.\n\n## Pitfalls"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/desktop-plugins.md",
+        "old_string": "- The plugin's UI appears after **Reload desktop plugins**.",
+        "new_string": "- The expected UI appears in the intended test surface and returns after a remount."
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "templates/plugin.js",
+        "old_string": " * Hermes desktop plugin template. Save as:\n *   <hermes home>/desktop-plugins/<id>/plugin.js   (folder name == id)\n * where <hermes home> is ~/.hermes by default, or ~/.hermes/profiles/<name>/\n * when running a named profile (`hermes -p <name>`). Run `hermes doctor` (or\n * check the app's Settings → Plugins folder path) if unsure which is active.\n * Then run \"Reload desktop plugins\" from ⌘K in the desktop app.",
+        "new_string": " * Hermes desktop plugin template. Stage the runtime entry as:\n *   <isolated test home>/desktop-plugins/<id>/plugin.js   (folder name == id)\n * Verify hot reload in the test app. For the install procedure see\n * references/desktop-plugins.md in the hermes-agent skill."
+      }
+    ]
+  }
+}

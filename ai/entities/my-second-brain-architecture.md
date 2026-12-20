@@ -1,10 +1,10 @@
 ---
 title: My second brain (architecture)
 created: 2026-12-03
-updated: 2026-12-18
+updated: 2026-12-19
 type: entity
 tags: [setup, agent]
-sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, 'C:/Users/Hermes/AppData/Local/hermes/cron/jobs.json', _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, _config-backup/skills/web/blocked-page-recovery/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/skills/web/camofox-maintenance/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/', 'C:/Users/Hermes/Projects/hermes-browser-find/apps/desktop/src/app/chat/right-rail/preview-find.ts', 'C:/Users/Hermes/Projects/hermes-browser-find-data/install/Install-Browser-CtrlF.cmd', 'C:/Users/Hermes/AppData/Local/hermes/SOUL.md', 'C:/Users/Hermes/AppData/Local/hermes/config.yaml', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/install-stamp.json', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/.git/HEAD', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md', 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/accent-picker/plugin.js', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/inline-annotations/plugin.js', 'C:/Users/Hermes/Projects/hermes-inline-comments/README.md', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/apps/desktop/src/contrib/plugins-store.ts', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/auxiliary_client.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/curator.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/hermes_constants.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/hermes_cli/update_cmd.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/context_compressor.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/native_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/codex_responses_adapter.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/prepared_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/review_engine.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/subagents/config.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/tui_gateway/session_compression.py', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
+sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, 'C:/Users/Hermes/AppData/Local/hermes/cron/jobs.json', _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, _config-backup/skills/web/blocked-page-recovery/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/skills/web/camofox-maintenance/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/', 'C:/Users/Hermes/Projects/hermes-browser-find/apps/desktop/src/app/chat/right-rail/preview-find.ts', 'C:/Users/Hermes/Projects/hermes-browser-find-data/install/Install-Browser-CtrlF.cmd', 'C:/Users/Hermes/AppData/Local/hermes/SOUL.md', 'C:/Users/Hermes/AppData/Local/hermes/config.yaml', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/install-stamp.json', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/.git/HEAD', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md', 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/qqbot/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/weixin/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/accent-picker/plugin.js', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/inline-annotations/plugin.js', 'C:/Users/Hermes/Projects/hermes-inline-comments/README.md', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/apps/desktop/src/contrib/plugins-store.ts', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/auxiliary_client.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/curator.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/hermes_constants.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/hermes_cli/update_cmd.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/context_compressor.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/native_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/codex_responses_adapter.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/prepared_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/review_engine.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/subagents/config.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/tui_gateway/session_compression.py', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
 confidence: high
 ---
 
@@ -23,17 +23,17 @@ flowchart LR
     ts["Tailscale<br/>private https address"]
     subgraph laptop["Windows laptop · Hermes account"]
         gw["Hermes gateway<br/>starts at login"]
-        agent["Hermes Agent v1.0.3 + Browser Ctrl+F patch<br/>main: GPT-6.1 Sol · vision + /review: GPT-6.3 Astra<br/>configured fallbacks: claude-opus-5-5[1m] ×2<br/>then claude-sonnet-5-5[1m] · Claude Subscription DirectSDK"]
+        agent["Hermes Agent v1.0.3 + Browser Ctrl+F patch<br/>main: GPT-6.1 Sol · vision + /review: GPT-6.3 Astra<br/>Claude Subscription DirectSDK fallbacks:<br/>claude-opus-5-5[1m] → claude-sonnet-5-5[1m]<br/>then gpt-6.3-astra via openai-codex"]
         compression["Native Codex compaction: auto<br/>Hermes summaries: Sol · medium effort when needed<br/>60% base · standard Astra/Sol start at 85%"]
         curator["Configured skill curator: claude-opus-5-5[1m]<br/>Claude Subscription DirectSDK<br/>saved effort high · code uses global/model effort"]
-        plugins["Enabled Hermes plugins<br/>Claude Subscription DirectSDK (Experimental) v0.5.5<br/>google v1.1.1 · hermes-mobile-app-connector v2.0.3<br/>qqbot · weixin"]
+        plugins["Enabled Hermes plugins<br/>Claude Subscription DirectSDK (Experimental) v0.5.6<br/>google v1.2.0 · hermes-mobile-app-connector v2.0.4<br/>qqbot v2.0.2 · weixin v2.0.3"]
         recovery["Blocked public pages<br/>blocked-page-recovery, step 5<br/>Standard browser first"]
-        fox["Camofox v1.2.2<br/>Local, headless backup browser<br/>Configured for Hermes Windows sign-in"]
+        fox["Camofox v1.2.3<br/>Local, headless backup browser<br/>Configured for Hermes Windows sign-in"]
         foxCare["camofox-maintenance v1.0.0<br/>Failures, maintenance and requested checks only"]
         login["Sites requiring login<br/>Brian signs in via Desktop's in-app browser<br/>No private links to recovery services"]
         logo["Desktop appearance<br/>Classic Hermes Logo v1.1.0<br/>classic default · optional PNG"]
         accent["Desktop appearance<br/>Accent Picker installed<br/>optional status-bar color picker"]
-        annotations["Desktop chat<br/>Inline Annotations v0.1.0 (Brian's own)<br/>comment on quoted answer text · Send with notes"]
+        annotations["Desktop chat<br/>Inline Annotations v0.1.0 (Brian's own)<br/>text-only quote/comment bubbles · shared drafts and recovery"]
         logoAssets["Private plugin image folder<br/>logo.png optional<br/>classic PNG copies saved"]
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
         skills["Skills<br/>llm-wiki v2.2.0 · paper-intake v1.4.0 · built-ins<br/>papers: cited BibTeX · same-PDF reuse · newer-version check"]
@@ -55,7 +55,7 @@ flowchart LR
     pc --> annotations
     logo --> logoAssets
     gw --> agent
-    agent -- configured fallbacks --> plugins
+    agent -- Claude fallbacks --> plugins
     agent -- long conversations --> compression
     agent -- skill curation --> curator
     curator -- Claude provider --> plugins
@@ -118,21 +118,24 @@ Obsidian vault. ^[_config-backup/config.yaml] ^[Brian, 2026-12-04]
 
 `config.yaml` enables `camofox`, `claude-subscription-directsdk-experimental`, `google`,
 `hermes-mobile-app-connector`, `qqbot` and `weixin`. These are Hermes-side plugin
-packages, separate from the Desktop appearance plugins below. Installed versions include
-**google v1.1.1** and **hermes-mobile-app-connector v2.0.3**.
+packages, separate from the Desktop plugins below. Installed versions include
+**google v1.2.0**, **hermes-mobile-app-connector v2.0.4**, **qqbot v2.0.2** and
+**weixin v2.0.3**.
 Being enabled does not by itself confirm signed-in accounts, paired mobile devices or
 connected messaging channels. ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml]
 ^[C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml]
 ^[C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml]
+^[C:/Users/Hermes/AppData/Local/hermes/plugins/qqbot/plugin.yaml]
+^[C:/Users/Hermes/AppData/Local/hermes/plugins/weixin/plugin.yaml]
 
-**Camofox v1.2.2** is the backup browser plugin. The `Hermes Camofox` Windows task
+**Camofox v1.2.3** is the backup browser plugin. The `Hermes Camofox` Windows task
 is set to start the headless service at `127.0.0.1:9377` when the Hermes account signs in.
 The service uses Camofox Browser 1.19.0 with Playwright 1.62.1. Each session gets a
 fresh browser profile; no logins are saved for reuse. ^[Brian, 2026-12-14]
 ^[C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml]
 ^[C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md]
 
-**Claude Subscription DirectSDK (Experimental) v0.5.5** is a model-provider plugin for
+**Claude Subscription DirectSDK (Experimental) v0.5.6** is a model-provider plugin for
 Claude Pro/Max through the official Claude Code CLI (command-line program). Hermes keeps
 its tools, approvals and compaction (context compression). The package is installed and
 enabled; Claude sign-in and successful model calls on this laptop remain unverified.
@@ -195,18 +198,30 @@ Hermes closed, `Install-Browser-CtrlF.cmd` applies the patch and rebuilds the ap
 
 **Inline Annotations v0.1.0** (`inline-annotations`, Brian's own) is installed in
 `C:\Users\Hermes\AppData\Local\hermes\desktop-plugins\inline-annotations\`. Selecting text
-in a finished answer shows a small **Add comment** chip; each quote and comment becomes a
-removable bubble above the typing box, and its comment stays editable. Ordinary Send/Enter
-ignores the bubbles. **Send with N notes** sends one message: each exact quote in a shaded
-box, its comment below, then anything typed. ^[Brian, 2026-12-18]
+in a finished answer shows **Add comment**, even while another reply is running. Quotes
+can span headings, lists, tables and code blocks; the chip stays inside the visible chat
+near where the mouse was released. Each quote and comment becomes a removable bubble
+above the typing box, and its comment stays editable.
+^[C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/inline-annotations/plugin.js]
+
+Ordinary Send/Enter ignores the bubbles. **Send with N notes** sends one text message:
+each exact quote in a shaded box, its comment below, then anything typed. File attachments
+stay in the ordinary composer. ^[Brian, 2026-12-18]
 ^[C:/Users/Hermes/Projects/hermes-inline-comments/README.md]
 
-**Recover last batch** puts a chat's latest or up to 10 earlier sent batches back as
-bubbles. It never resends, and it never overwrites a newer draft. It is a plain desktop plugin, so Hermes
-updates leave it in place, but they can break it (it reads parts of Hermes's chat layout);
-the chip then just stops appearing. Turn it off under **Capabilities → Plugins → Inline
-annotations** or delete its folder. Source, unit tests and an isolated test app (no AI)
-are in `C:\Users\Hermes\Projects\hermes-inline-comments\`. Brian uses it in the everyday app.
+**Recover last batch** puts a chat's latest or up to 10 earlier saved batches back as
+bubbles. These are saved recovery copies, not delivery confirmations: check the chat or
+queue before sending again. Recovery never resends or overwrites a newer draft. Notes
+and recovery history are shared between Desktop windows, but duplicate sends from two
+windows are not blocked.
+^[C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/inline-annotations/plugin.js]
+^[C:/Users/Hermes/Projects/hermes-inline-comments/README.md]
+
+It is a plain desktop plugin, so Hermes updates leave it in place, but they can break it
+(it reads parts of Hermes's chat layout); the chip then just stops appearing. Turn it off
+under **Capabilities → Plugins → Inline annotations** or delete its folder. Source, unit
+tests and an isolated test app (no AI) are in
+`C:\Users\Hermes\Projects\hermes-inline-comments\`. Brian uses it in the everyday app.
 ^[C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/inline-annotations/plugin.js]
 ^[C:/Users/Hermes/Projects/hermes-inline-comments/README.md]
 
@@ -214,11 +229,10 @@ are in `C:\Users\Hermes\Projects\hermes-inline-comments\`. Brian uses it in the 
 
 - **Main:** GPT-6.1 Sol through Brian's ChatGPT sign-in (provider `openai-codex`),
   reasoning effort extra-high. ^[_config-backup/config.yaml]
-- **Configured fallbacks:** `claude-opus-5-5[1m]`, another `claude-opus-5-5[1m]`,
-  then `claude-sonnet-5-5[1m]`, all through
-  `claude-subscription-directsdk-experimental`. The first Opus entry includes
-  `base_url: https://api.kimi.com/coding`; the other two have no URL override.
-  Successful Claude failover remains unverified.
+- **Configured fallbacks, in order:** `claude-opus-5-5[1m]`, then
+  `claude-sonnet-5-5[1m]`, both through `claude-subscription-directsdk-experimental`,
+  then `gpt-6.3-astra` through `openai-codex`. None has a URL override.
+  Successful live failover remains unverified.
   ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml]
 - **Long conversations:** Native compaction is set to `auto`. Through Brian's ChatGPT
   sign-in, Hermes asks OpenAI for an encrypted checkpoint first. Hermes can still

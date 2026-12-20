@@ -442,3 +442,7 @@ sources: []
 ## [2026-12-18] update | Setup map reflects Claude fallbacks and paused digest
 
 - Updated only `entities/my-second-brain-architecture.md` and this `log.md`: diagram and text now show the configured Claude Opus/Opus/Sonnet fallbacks (including the first entry's Kimi URL override), paused Approval queue digest and google v1.1.1. Checked live config, jobs, plugin metadata and installed fallback/scheduler code; Inline Annotations v0.1.0 was already documented. Claude failover remains unverified. No settings, jobs, skills, scripts, rules or approvals changed; git commit left to Nightly backup.
+
+## [2026-12-19] update | Setup map reflects fallback order, plugin refreshes and annotation handling
+
+- Updated only `entities/my-second-brain-architecture.md` and this `log.md`: synchronized diagram and text with Opus → Sonnet → Astra fallbacks (no URL overrides), all six enabled plugin versions, and Inline Annotations' broader selections, text-only sends and shared-window recovery limits. Checked live config, manifests and installed annotation/composer code; live failover remains unverified. No settings, jobs, skills, scripts, rules or approvals changed; git commit left to Nightly backup.

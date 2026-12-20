@@ -1,0 +1,25 @@
+{
+  "id": "393f6eb1",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(2 ops: patch, patch) on browser-ctrl-f-patch",
+  "origin": "background_review",
+  "created_at": 1797669128.2237568,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "    related_skills: [hermes-agent, test-driven-development, systematic-debugging]\n---",
+        "new_string": "    related_skills: [hermes-agent, test-driven-development, systematic-debugging, hermes-desktop-plugins]\n---"
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "native find (live match count, Enter/Shift+Enter, arrows, Ctrl+G/Ctrl+Shift+G); chat\nsearch stays separate.",
+        "new_string": "native find (live match count, Enter/Shift+Enter, arrows, Ctrl+G/Ctrl+Shift+G); chat\nsearch stays separate.\n\nChanges that can be a standalone Desktop plugin (no edits to Hermes's own files) follow\n`hermes-desktop-plugins` instead; it reuses this dev copy's e2e harness."
+      }
+    ]
+  }
+}

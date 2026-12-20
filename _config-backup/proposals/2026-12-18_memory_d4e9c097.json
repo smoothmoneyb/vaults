@@ -1,0 +1,22 @@
+{
+  "id": "d4e9c097",
+  "subsystem": "memory",
+  "action": "batch",
+  "summary": "apply 2 op(s) to memory: - add: Brian's inline-annotations Desktop plugin (quote+comment bubbles, \"Send with N notes\") is installed at C:\\Users\\H",
+  "origin": "background_review",
+  "created_at": 1797656089.7463553,
+  "payload": {
+    "action": "batch",
+    "target": "memory",
+    "operations": [
+      {
+        "action": "add",
+        "content": "Brian's inline-annotations Desktop plugin (quote+comment bubbles, \"Send with N notes\") is installed at C:\\Users\\Hermes\\AppData\\Local\\hermes\\desktop-plugins\\inline-annotations\\plugin.js; source/tests in C:\\Users\\Hermes\\Projects\\hermes-inline-comments (not a git repo). RESTART.md there holds current state, installed hash and history. He reports its bugs in chat."
+      },
+      {
+        "action": "add",
+        "content": "Brian's laptop is not yet left on 24/7, so overnight jobs (e.g. the nightly setup check) can fail simply because the PC was off."
+      }
+    ]
+  }
+}

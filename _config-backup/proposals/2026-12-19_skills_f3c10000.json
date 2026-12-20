@@ -1,0 +1,19 @@
+{
+  "id": "f3c10000",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(1 ops: patch) on browser-ctrl-f-patch",
+  "origin": "background_review",
+  "created_at": 1797658360.7123818,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "| Test copy (isolated, no AI) | Desktop \"Hermes TEST - Browser Ctrl+F\" -> `...\\hermes-browser-find-data\\Launch-Test-Hermes-Browser-Find.cmd` |",
+        "new_string": "| Test copy (isolated, no AI) | Desktop \"Hermes TEST - Browser Ctrl+F\" -> `...\\hermes-browser-find-data\\Launch-Test-Hermes-Browser-Find.cmd` |\n| Shared e2e harness | The dev copy's `apps/desktop/e2e/core/harness.ts` and `provider.ts` (and its Playwright install) are also imported by Brian's Desktop plugin tests (`hermes-desktop-plugin-dev`). After a port or branch switch, rerun one plugin app test to confirm they still load. |"
+      }
+    ]
+  }
+}
