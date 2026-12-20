@@ -205,9 +205,14 @@ above the typing box, and its comment stays editable.
 ^[C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/inline-annotations/plugin.js]
 
 Ordinary Send/Enter ignores the bubbles. **Send with N notes** sends one text message:
-each exact quote in a shaded box, its comment below, then anything typed. File attachments
-stay in the ordinary composer. ^[Brian, 2026-12-18]
+each exact quote as email-style `>` lines, a blank line, its comment, then anything typed.
+File attachments stay in the ordinary composer. ^[Brian, 2026-12-20]
 ^[C:/Users/Hermes/Projects/hermes-inline-comments/README.md]
+
+In annotated messages, sent ones and Hermes's own edit box, quotes show in softer text on
+a faint shade with the `>` marks and header dimmed, and the edit box is taller. Only colours
+change; Hermes still does the editing and resending. Colours follow the current theme.
+^[C:/Users/Hermes/Projects/hermes-inline-comments/src/dresser.mjs]
 
 **Recover last batch** puts a chat's latest or up to 10 earlier saved batches back as
 bubbles. These are saved recovery copies, not delivery confirmations: check the chat or
@@ -218,7 +223,8 @@ windows are not blocked.
 ^[C:/Users/Hermes/Projects/hermes-inline-comments/README.md]
 
 It is a plain desktop plugin, so Hermes updates leave it in place, but they can break it
-(it reads parts of Hermes's chat layout); the chip then just stops appearing. Turn it off
+(it reads parts of Hermes's chat layout); the chip then just stops appearing and messages
+keep Hermes's plain look. Turn it off
 under **Capabilities → Plugins → Inline annotations** or delete its folder. Source, unit
 tests and an isolated test app (no AI) are in
 `C:\Users\Hermes\Projects\hermes-inline-comments\`. Brian uses it in the everyday app.

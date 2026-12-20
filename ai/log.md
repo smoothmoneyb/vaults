@@ -446,3 +446,7 @@ sources: []
 ## [2026-12-19] update | Setup map reflects fallback order, plugin refreshes and annotation handling
 
 - Updated only `entities/my-second-brain-architecture.md` and this `log.md`: synchronized diagram and text with Opus → Sonnet → Astra fallbacks (no URL overrides), all six enabled plugin versions, and Inline Annotations' broader selections, text-only sends and shared-window recovery limits. Checked live config, manifests and installed annotation/composer code; live failover remains unverified. No settings, jobs, skills, scripts, rules or approvals changed; git commit left to Nightly backup.
+
+## [2026-12-20] update | Inline Annotations: email-style quotes and shaded quotes
+
+- Updated only `entities/my-second-brain-architecture.md` (Desktop chat annotations) and this `log.md`: Send with N notes now sends each quote as `>` lines, a blank line, then its comment; annotated messages (sent and in Hermes's edit box) show quotes softer and shaded, with a taller edit box. Installed plugin sha256 9c67e0f8…3162 after unit 236/236, real app 8/8 and demo in the isolated test app. Next (approved by Brian): one-click "Send with picture and N notes", then boxed, locked quotes in the edit box. No settings, jobs, skills, scripts or rules changed.
