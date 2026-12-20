@@ -450,3 +450,7 @@ sources: []
 ## [2026-12-20] update | Inline Annotations: email-style quotes and shaded quotes
 
 - Updated only `entities/my-second-brain-architecture.md` (Desktop chat annotations) and this `log.md`: Send with N notes now sends each quote as `>` lines, a blank line, then its comment; annotated messages (sent and in Hermes's edit box) show quotes softer and shaded, with a taller edit box. Installed plugin sha256 9c67e0f8…3162 after unit 236/236, real app 8/8 and demo in the isolated test app. Next (approved by Brian): one-click "Send with picture and N notes", then boxed, locked quotes in the edit box. No settings, jobs, skills, scripts or rules changed.
+
+## [2026-12-20] update | Inline Annotations: one-click image send
+
+- Updated only `entities/my-second-brain-architecture.md` (Desktop chat annotations) and this `log.md`: with an image attached, the button reads "Send with image and N notes" and sends notes, typed text and image together through Hermes's own send; if that fails the message waits in the typing box with Press Enter and Undo. A bare @folder/file in a note is refused first. Installed plugin sha256 9b15a192…9e34 after unit 249/249, real app 9/9 and demo in the isolated test app. Not yet tested: image send while a reply is running. Next (approved): boxed, locked quotes in the edit box. No settings, jobs, skills, scripts or rules changed.

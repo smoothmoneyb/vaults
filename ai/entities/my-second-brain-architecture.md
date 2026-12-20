@@ -206,7 +206,10 @@ above the typing box, and its comment stays editable.
 
 Ordinary Send/Enter ignores the bubbles. **Send with N notes** sends one text message:
 each exact quote as email-style `>` lines, a blank line, its comment, then anything typed.
-File attachments stay in the ordinary composer. ^[Brian, 2026-12-20]
+With an image attached the button reads **Send with image and N notes**: the plugin puts
+the message in the typing box beside the image and triggers Hermes's own send, so both go
+together. If that ever fails, the message waits there with *Press Enter to send* and Undo.
+^[Brian, 2026-12-20]
 ^[C:/Users/Hermes/Projects/hermes-inline-comments/README.md]
 
 In annotated messages, sent ones and Hermes's own edit box, quotes show in softer text on
