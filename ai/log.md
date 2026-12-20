@@ -458,3 +458,7 @@ sources: []
 ## [2026-12-20] update | Inline Annotations: boxed, locked quotes in the edit box (4B)
 
 - Updated only `entities/my-second-brain-architecture.md` (Desktop chat annotations) and this `log.md`: clicking a sent annotated message opens Hermes's own edit box with each quote in an outlined box, the > marks hidden, quotes locked against typing, and a × per quote with Undo (Hermes's Ctrl+Z also restores exactly). Installed plugin sha256 a435316e…90d0 after unit 273/273, real app 10/10 and demo in the isolated test app. Not yet tested: real dictation into a quote, drag-and-drop, light theme, long wrapped quotes. No settings, jobs, skills, scripts or rules changed.
+
+## [2026-12-20] update | Inline Annotations: sent messages match the edit box
+
+- Updated only `entities/my-second-brain-architecture.md` (Desktop chat annotations) and this `log.md`: sent annotated messages now show boxed quotes with no > marks, like the edit box, and the gap where the hidden > sat is gone in both places. Installed plugin sha256 714387e8…0bd7 after unit 279/279, all 10 real-app tests and the demo in the isolated test app. No settings, jobs, skills, scripts or rules changed.
