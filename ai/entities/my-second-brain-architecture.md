@@ -33,7 +33,7 @@ flowchart LR
         login["Sites requiring login<br/>Brian signs in via Desktop's in-app browser<br/>No private links to recovery services"]
         logo["Desktop appearance<br/>Classic Hermes Logo v1.1.0<br/>classic default · optional PNG"]
         accent["Desktop appearance<br/>Accent Picker installed<br/>optional status-bar color picker"]
-        annotations["Desktop chat<br/>Inline Annotations v0.1.0 (Brian's own)<br/>text-only quote/comment bubbles · shared drafts and recovery"]
+        annotations["Desktop chat<br/>Inline Annotations v0.1.0 (Brian's own)<br/>quote/comment bubbles sent with Enter · shared drafts and recovery"]
         logoAssets["Private plugin image folder<br/>logo.png optional<br/>classic PNG copies saved"]
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
         skills["Skills<br/>llm-wiki v2.2.0 · paper-intake v1.4.0 · built-ins<br/>papers: cited BibTeX · same-PDF reuse · newer-version check"]
@@ -204,11 +204,15 @@ near where the mouse was released. Each quote and comment becomes a removable bu
 above the typing box, and its comment stays editable.
 ^[C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/inline-annotations/plugin.js]
 
-Ordinary Send/Enter ignores the bubbles. **Send with N notes** sends one text message:
-each exact quote as email-style `>` lines, a blank line, its comment, then anything typed.
-With an image attached the button reads **Send with image and N notes**: the plugin puts
-the message in the typing box beside the image and triggers Hermes's own send, so both go
-together. If that ever fails, the message waits there with *Press Enter to send* and Undo.
+Waiting notes go with the next message: Enter or Hermes's send arrow sends one text
+message, each exact quote as email-style `>` lines, a blank line, its comment, then
+anything typed, with any attached image or file. Idle, Hermes's official composer hook
+adds the notes, only to the message just sent from that chat's typing box; while a reply
+runs, the plugin sends them itself as an interrupt. Slash commands, an open `@` or `/`
+menu, a queued message, a pending question or approval, or an unsaved comment edit leave
+the notes waiting, with a line saying so. **Send with N notes** stays for notes with
+nothing typed. If an update removes the hook, the bubbles say *Normal Send/Enter sends
+ONLY typed text and attachments. Notes not included.*
 ^[Brian, 2026-12-20]
 ^[C:/Users/Hermes/Projects/hermes-inline-comments/README.md]
 
@@ -219,11 +223,11 @@ removes a quote with its comment (Undo or Ctrl+Z brings it back). Hermes still d
 editing and resending. Colours follow the current theme.
 ^[C:/Users/Hermes/Projects/hermes-inline-comments/src/dresser.mjs]
 
-**Recover last batch** puts a chat's latest or up to 10 earlier saved batches back as
-bubbles. These are saved recovery copies, not delivery confirmations: check the chat or
-queue before sending again. Recovery never resends or overwrites a newer draft. Notes
-and recovery history are shared between Desktop windows, but duplicate sends from two
-windows are not blocked.
+If a message with notes never shows up in the chat, a small prompt offers **Put notes
+back**. Right-click the typing box ▸ **Recover notes…** puts a chat's latest or up to 10
+earlier saved batches back as bubbles. Recovery never resends or overwrites a newer
+draft. Notes and recovery history are shared between Desktop windows, but duplicate
+sends from two windows are not blocked.
 ^[C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/inline-annotations/plugin.js]
 ^[C:/Users/Hermes/Projects/hermes-inline-comments/README.md]
 

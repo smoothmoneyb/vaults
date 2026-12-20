@@ -462,3 +462,7 @@ sources: []
 ## [2026-12-20] update | Inline Annotations: sent messages match the edit box
 
 - Updated only `entities/my-second-brain-architecture.md` (Desktop chat annotations) and this `log.md`: sent annotated messages now show boxed quotes with no > marks, like the edit box, and the gap where the hidden > sat is gone in both places. Installed plugin sha256 714387e8…0bd7 after unit 279/279, all 10 real-app tests and the demo in the isolated test app. No settings, jobs, skills, scripts or rules changed.
+
+## [2026-12-20] update | Inline Annotations: Enter and the send arrow carry the notes
+
+- Updated only `entities/my-second-brain-architecture.md` (Desktop chat annotations, diagram label) and this `log.md`: waiting notes now go with Enter or the send arrow (Hermes's official composer hook when idle, the plugin itself while a reply runs); the hint line under the bubbles is gone; recovery moved to right-click on the typing box, plus a Put notes back prompt if a sent message never shows up. Installed plugin sha256 7a646449…9fb6 after unit 290/290, all 11 real-app tests in one run and the demo in the isolated test app. No settings, jobs, skills, scripts or rules changed.
