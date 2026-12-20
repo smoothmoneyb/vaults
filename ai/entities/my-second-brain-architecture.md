@@ -212,9 +212,11 @@ together. If that ever fails, the message waits there with *Press Enter to send*
 ^[Brian, 2026-12-20]
 ^[C:/Users/Hermes/Projects/hermes-inline-comments/README.md]
 
-In annotated messages, sent ones and Hermes's own edit box, quotes show in softer text on
-a faint shade with the `>` marks and header dimmed, and the edit box is taller. Only colours
-change; Hermes still does the editing and resending. Colours follow the current theme.
+In sent annotated messages, quotes show in softer text on a faint shade with the `>` marks
+and header dimmed. Clicking one opens Hermes's own edit box, taller, with each quote in an
+outlined box (no `>`), locked against typing, and a × that removes a quote with its comment
+(Undo or Ctrl+Z brings it back). Hermes still does the editing and resending. Colours follow
+the current theme.
 ^[C:/Users/Hermes/Projects/hermes-inline-comments/src/dresser.mjs]
 
 **Recover last batch** puts a chat's latest or up to 10 earlier saved batches back as

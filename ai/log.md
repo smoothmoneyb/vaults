@@ -454,3 +454,7 @@ sources: []
 ## [2026-12-20] update | Inline Annotations: one-click image send
 
 - Updated only `entities/my-second-brain-architecture.md` (Desktop chat annotations) and this `log.md`: with an image attached, the button reads "Send with image and N notes" and sends notes, typed text and image together through Hermes's own send; if that fails the message waits in the typing box with Press Enter and Undo. A bare @folder/file in a note is refused first. Installed plugin sha256 9b15a192…9e34 after unit 249/249, real app 9/9 and demo in the isolated test app. Not yet tested: image send while a reply is running. Next (approved): boxed, locked quotes in the edit box. No settings, jobs, skills, scripts or rules changed.
+
+## [2026-12-20] update | Inline Annotations: boxed, locked quotes in the edit box (4B)
+
+- Updated only `entities/my-second-brain-architecture.md` (Desktop chat annotations) and this `log.md`: clicking a sent annotated message opens Hermes's own edit box with each quote in an outlined box, the > marks hidden, quotes locked against typing, and a × per quote with Undo (Hermes's Ctrl+Z also restores exactly). Installed plugin sha256 a435316e…90d0 after unit 273/273, real app 10/10 and demo in the isolated test app. Not yet tested: real dictation into a quote, drag-and-drop, light theme, long wrapped quotes. No settings, jobs, skills, scripts or rules changed.
