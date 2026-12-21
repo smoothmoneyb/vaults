@@ -1,0 +1,20 @@
+{
+  "id": "6ce9a6c9",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(1 ops: patch) on browser-ctrl-f-patch",
+  "origin": "background_review",
+  "created_at": 1797814864.6501408,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "file_path": "references/porting-and-verification.md",
+        "old_string": "running from either copy, matching on exe and working folder (never the command line,\nwhich matches the checking script itself):\n\n```bash\npython -I -c '\nimport psutil\nfor p in psutil.process_iter([\"pid\",\"name\"]):\n    try: where=(p.exe()+\" | \"+p.cwd()).lower()\n    except Exception: continue\n    if \"hermes-browser-find\\\\\" in where or \"hermes-ctrl-f\" in where: print(p.pid, p.info[\"name\"], where[-120:])'\n```",
+        "new_string": "running from either copy, matching on exe and working folder (never the command line,\nwhich matches the checking script itself). Run it from a neutral folder and skip its own\nprocess, or the checker and your shell match by working folder:\n\n```bash\ncd \"$TMPDIR\" && python -I -c '\nimport os, psutil\nmine = {os.getpid(), os.getppid()}\nfor p in psutil.process_iter([\"pid\",\"name\"]):\n    if p.pid in mine: continue\n    try: where=(p.exe()+\" | \"+p.cwd()).lower()\n    except Exception: continue\n    if \"hermes-browser-find\\\\\" in where or \"hermes-ctrl-f\" in where: print(p.pid, p.info[\"name\"], where[-120:])'\n```"
+      }
+    ]
+  }
+}

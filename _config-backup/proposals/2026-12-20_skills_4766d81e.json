@@ -1,0 +1,19 @@
+{
+  "id": "4766d81e",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(1 ops: patch) on browser-ctrl-f-patch",
+  "origin": "background_review",
+  "created_at": 1797812088.9055932,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "7. Brian tries the test copy, then closes Hermes and double-clicks the install shortcut.",
+        "new_string": "7. After a port, before Brian installs: the Inline Annotations plugin's app suite runs on\n   this dev copy's build, so run its full release run here (hermes-desktop-plugins skill)\n   and fix any break first. Don't run it while this copy is still mid-port.\n   Then Brian tries the test copy, closes Hermes and double-clicks the install shortcut."
+      }
+    ]
+  }
+}

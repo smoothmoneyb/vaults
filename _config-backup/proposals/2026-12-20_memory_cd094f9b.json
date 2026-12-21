@@ -1,0 +1,18 @@
+{
+  "id": "cd094f9b",
+  "subsystem": "memory",
+  "action": "batch",
+  "summary": "apply 1 op(s) to memory: - add: Brian's everyday Hermes Desktop carries a personal Browser Ctrl+F patch (source checkout on branch local/browser-",
+  "origin": "background_review",
+  "created_at": 1797808372.4784088,
+  "payload": {
+    "action": "batch",
+    "target": "memory",
+    "operations": [
+      {
+        "action": "add",
+        "content": "Brian's everyday Hermes Desktop carries a personal Browser Ctrl+F patch (source checkout on branch local/browser-ctrl-f, v1.0.3 base). Any Hermes update removes it; the browser-ctrl-f-patch skill holds the reapply procedure, patch and installers."
+      }
+    ]
+  }
+}

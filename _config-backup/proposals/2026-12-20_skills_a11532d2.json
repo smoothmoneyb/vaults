@@ -1,0 +1,19 @@
+{
+  "id": "a11532d2",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(1 ops: write_file) on hermes-desktop-plugin-dev",
+  "origin": "background_review",
+  "created_at": 1797806812.1120343,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "write_file",
+        "name": "hermes-desktop-plugin-dev",
+        "file_path": "references/test-harness.md",
+        "file_content": "# Isolated test app and release commands (Inline Annotations project)\n\nAll app tests run in an isolated Electron + sandbox backend with a **scripted model**\n(no paid AI calls, Brian's everyday app and chats untouched). The harness is borrowed\nfrom the Browser Ctrl+F dev copy (`C:\\Users\\Hermes\\Projects\\hermes-browser-find`);\nPlaywright/jsdom are loaded through\n`createRequire('C:/Users/Hermes/Projects/hermes-browser-find/apps/desktop/package.json')`.\n\n## Commands\n\n```sh\ncd /c/Users/Hermes/Projects/hermes-inline-comments\nNODE='C:/Users/Hermes/AppData/Local/hermes/tools/node-26.12.1-win32-x64/node.exe'\n\"$NODE\" --test tests/*.test.mjs 2>&1 | grep -E '^not ok|ℹ (pass|fail)'\n\"$NODE\" scripts/build.mjs && sha256sum dist/plugin.js\n\n# one or more specs (new build)\n\"$NODE\" scripts/run-app-tests.mjs edit-box.spec.ts --reporter=list > \"$LOCALAPPDATA/hermes/cache/scratch/x.log\" 2>&1\n\n# same spec against the INSTALLED build (expect RED for a new feature)\nINLINE_PLUGIN_FILE='C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/inline-annotations/plugin.js' \\\n  \"$NODE\" scripts/run-app-tests.mjs edit-box.spec.ts --reporter=list > \"$LOCALAPPDATA/hermes/cache/scratch/old.log\" 2>&1\n```\n\nRelease run (background, ~13 min; exit codes written into the logs):\n\n```sh\nL=\"$LOCALAPPDATA/hermes/cache/scratch\"\n(\"$NODE\" scripts/run-app-tests.mjs --reporter=list > \"$L/rel-app.log\" 2>&1; echo \"APP_EXIT=$?\" >> \"$L/rel-app.log\"; \\\n INLINE_DEMO_AUTOCLOSE=1 \"$NODE\" scripts/run-app-tests.mjs --demo --reporter=list > \"$L/rel-demo.log\" 2>&1; echo \"DEMO_EXIT=$?\" >> \"$L/rel-demo.log\")\n# then:\ngrep -E 'passed|failed|flaky|APP_EXIT|Error:|✘' \"$L/rel-app.log\"; grep -E 'passed|failed|DEMO_EXIT' \"$L/rel-demo.log\"\n```\n\nRecord the build hash before the run and check it is unchanged before installing.\nScreenshots land in `artifacts/app-runs/<timestamp>/<test>/`.\n\n## Harness rules\n\n- The sandbox env must point `LOCALAPPDATA` into the sandbox home and set\n  `HERMES_GATEWAY_LOCK_DIR`; otherwise the backend answers\n  `403 profile_scope_mismatch` (wrong profile scope), and nothing should be bypassed to\n  get past it.\n- Use scripted text selection, not real mouse drags, to create notes: in the test app a\n  real drag right after another mouse release often only places a caret.\n- Hermes can replace a just-finished reply's elements while a test reaches for them\n  (\"Element is not attached to the DOM\"): wrap locate-scroll-select in\n  `expect(async () => {...}).toPass({ timeout: 30000 })` with a fresh lookup each try.\n- The scripted model keys its replies on markers in the user message; when a message\n  holds several markers, key on the first one.\n- A test-only attribute (e.g. `data-test-copy`) is fine for locating one element in a\n  measurement helper; keep it out of production code.\n"
+      }
+    ]
+  }
+}

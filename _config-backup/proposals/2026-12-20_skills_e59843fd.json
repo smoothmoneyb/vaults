@@ -1,0 +1,55 @@
+{
+  "id": "e59843fd",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(7 ops: patch, patch, patch, patch, patch, patch, patch) on browser-ctrl-f-patch",
+  "origin": "background_review",
+  "created_at": 1797809199.6113548,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "native find (live match count, Enter/Shift+Enter, arrows, Ctrl+G/Ctrl+Shift+G); chat\nsearch stays separate.",
+        "new_string": "native find (live match count, Enter/Shift+Enter, arrows, Ctrl+G/Ctrl+Shift+G); chat\nsearch stays separate. The right-side panel is the **preview pane** in Hermes's code; the\nBrowser is one of the things it shows. Extending search to documents open there (Markdown,\nHTML, code files): `references/preview-document-search.md`."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "- Prove visual claims by measurement in the e2e (`boundingBox`, `getComputedStyle`), not\n  by eyeballing screenshots.",
+        "new_string": "- Prove visual claims by measurement in the e2e (`boundingBox`, `getComputedStyle`), not\n  by eyeballing screenshots.\n- Scope new work in increments, easiest useful slice first, each slice through the full\n  path above. Explain that it stays one feature, one patch and one install.\n- Long conversations are fine. Don't recommend a new chat just because the thread is long:\n  Brian judges by active context use and the quality of compaction summaries, and\n  continuing keeps the cache warm. Use session_search to recover compacted detail."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "- Hermes shows up as \"Electron\" or with an atom icon in the taskbar (see Pitfalls).",
+        "new_string": "- Hermes shows up as \"Electron\" or with an atom icon in the taskbar (see Pitfalls).\n- Brian wants Ctrl+F to search documents open in the preview pane (Markdown, HTML or code\n  files), not just web pages."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "1. Check state: is the everyday folder on `local/browser-ctrl-f`, or detached at a new\n   tag `vX` after an update?",
+        "new_string": "1. Check state, read-only (recipes in the reference): is the everyday folder on\n   `local/browser-ctrl-f`, or detached at a new tag `vX` after an update? What is the\n   newest release, and does it already ship what's being asked (Nous may have built it)?\n   Is another chat using the dev copy right now (see Pitfalls)? If a release newer than\n   the patch base exists and Brian asks for a change, offer to port first and then change,\n   so he gets one test round and one install; he decides whether to update."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "8. Copy the final patch and scripts into this skill, update \"Current patch base\", and\n   update the setup page (`C:\\vaults\\ai\\entities\\my-second-brain-architecture.md`) if the\n   install state changed.",
+        "new_string": "8. Copy the final patch and scripts into this skill, update \"Current patch base\", and\n   update the setup page (`C:\\vaults\\ai\\entities\\my-second-brain-architecture.md`) and the\n   idea's status in `C:\\vaults\\ai\\_ideas.md` if the install state changed (nothing updates\n   `_ideas.md` automatically). Skill edits wait in an approval queue that validates only\n   at approval: keep the description at 60 characters or fewer, prefer targeted patches\n   (a whole-page rewrite previews as \"patch would fail\"), and check `/skills pending` for a\n   background-review edit to this skill first; merge into one edit, since two queued\n   rewrites of the same page conflict."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "- Use the pinned Node 26.12.1 and pnpm 12.15.0 (PATH in the reference). The system\n  Node 24 fails the engine check.",
+        "new_string": "- **The dev copy is shared with Brian's other Hermes projects** (the inline-annotations\n  plugin chat tests in it too). Before building, testing, switching branches or writing\n  git state there, check for running Playwright/Electron processes whose working folder is\n  the dev copy (recipe in the reference); another chat's run, or its uncommitted work, would\n  be broken. While one is running, do read-only research only (read files, `git\n  --no-optional-locks`) and tell Brian it has to wait. If both projects must proceed, give\n  Ctrl+F work its own `git worktree` (it needs its own `pnpm install`).\n- Use the pinned Node 26.12.1 and pnpm 12.15.0 (PATH in the reference). The system\n  Node 24 fails the engine check."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "- MSYS path conversion is off in this shell, so Windows switches pass through as typed:\n  `cmd.exe /c`, not `//c` (that opens an interactive cmd that runs nothing).",
+        "new_string": "- MSYS path conversion is off in this shell, so Windows switches pass through as typed:\n  `cmd.exe /c`, not `//c` (that opens an interactive cmd that runs nothing).\n- Don't put Windows paths inside bash `printf` formats or Python `-c` string literals:\n  `\\U` in `C:\\Users` is read as a Unicode escape and the command fails or mangles the\n  text. Append with a quoted heredoc (`<<'EOF'`), use raw strings, or use the patch tool."
+      }
+    ]
+  }
+}
