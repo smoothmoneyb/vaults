@@ -1,7 +1,7 @@
 ---
 title: My second brain (architecture)
 created: 2026-12-03
-updated: 2026-12-20
+updated: 2026-12-21
 type: entity
 tags: [setup, agent]
 sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, 'C:/Users/Hermes/AppData/Local/hermes/cron/jobs.json', _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, _config-backup/skills/web/blocked-page-recovery/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/skills/web/camofox-maintenance/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/', 'C:/Users/Hermes/Projects/hermes-browser-find/apps/desktop/src/app/chat/right-rail/preview-find.ts', 'C:/Users/Hermes/Projects/hermes-browser-find-data/install/Install-Browser-CtrlF.cmd', 'C:/Users/Hermes/AppData/Local/hermes/SOUL.md', 'C:/Users/Hermes/AppData/Local/hermes/config.yaml', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/install-stamp.json', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/.git/HEAD', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md', 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/qqbot/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/weixin/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/accent-picker/plugin.js', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/inline-annotations/plugin.js', 'C:/Users/Hermes/Projects/hermes-inline-comments/README.md', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/apps/desktop/src/contrib/plugins-store.ts', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/auxiliary_client.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/curator.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/hermes_constants.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/hermes_cli/update_cmd.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/context_compressor.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/native_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/codex_responses_adapter.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/prepared_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/review_engine.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/subagents/config.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/tui_gateway/session_compression.py', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
@@ -23,7 +23,7 @@ flowchart LR
     ts["Tailscale<br/>private https address"]
     subgraph laptop["Windows laptop · Hermes account"]
         gw["Hermes gateway<br/>starts at login"]
-        agent["Hermes Agent v1.0.3 + Browser Ctrl+F patch<br/>main: GPT-6.1 Sol · vision + /review: GPT-6.3 Astra<br/>Claude Subscription DirectSDK fallbacks:<br/>claude-opus-5-5[1m] → claude-sonnet-5-5[1m]<br/>then gpt-6.3-astra via openai-codex"]
+        agent["Hermes Agent v1.0.8 + Browser Ctrl+F patch<br/>main: GPT-6.1 Sol · vision + /review: GPT-6.3 Astra<br/>Claude Subscription DirectSDK fallbacks:<br/>claude-opus-5-5[1m] → claude-sonnet-5-5[1m]<br/>then gpt-6.3-astra via openai-codex"]
         compression["Native Codex compaction: auto<br/>Hermes summaries: Sol · medium effort when needed<br/>60% base · standard Astra/Sol start at 85%"]
         curator["Configured skill curator: claude-opus-5-5[1m]<br/>Claude Subscription DirectSDK<br/>saved effort high · code uses global/model effort"]
         plugins["Enabled Hermes plugins<br/>Claude Subscription DirectSDK (Experimental) v0.5.6<br/>google v1.2.0 · hermes-mobile-app-connector v2.0.4<br/>qqbot v2.0.2 · weixin v2.0.3"]
@@ -85,7 +85,7 @@ flowchart LR
 
 ## In short
 
-Brian's second brain runs on Hermes Agent v1.0.3 from Nous Research, with his own Browser
+Brian's second brain runs on Hermes Agent v1.0.8 from Nous Research, with his own Browser
 Ctrl+F patch and Inline Annotations desktop plugin, in its own Windows
 account ("Hermes") on his laptop. A gateway process starts when that account logs in and
 connects Hermes to Discord. Brian also works through the Desktop app and the Webapp (the
@@ -179,15 +179,15 @@ wide/square/tall PNGs, fallbacks and late-read cleanup. ^[Brian, 2026-12-04]
 
 Brian's **Browser Ctrl+F patch** implements webpage search inside Desktop's embedded
 Browser pane, separate from chat search. It is installed: the everyday source checkout
-is on branch `local/browser-ctrl-f` (one commit on top of v1.0.3), and the Desktop app
-is built from it. Brian has tested it in the everyday app. ^[Brian, 2026-12-16]
+is on branch `local/browser-ctrl-f` (one commit on top of v1.0.8), and the Desktop app
+is built from it. Brian has tested it in the everyday app. ^[Brian, 2026-12-21]
 ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/.git/HEAD]
 
 Any Hermes update replaces the patched checkout, so Browser Ctrl+F disappears until it
 is reapplied. This source install never updates on its own: only **Update now** (or
 `hermes update`) installs one. The patch fits one exact release, so a port comes before
-each update. A v1.0.8 port is tested and waiting in the install folder; the everyday app
-stays on the v1.0.3 build until Brian updates and reinstalls. ^[Brian, 2026-12-20]
+each update: tell the agent before clicking **Update now**, so the patch is ported and
+tested first. ^[Brian, 2026-12-20]
 Changes are made and tested in their own copy, `C:\Users\Hermes\Projects\hermes-ctrl-f`,
 plus an isolated test app (desktop shortcut "Hermes TEST - Browser Ctrl+F") with no AI.
 The older `hermes-browser-find` copy is where the inline-annotations project tests. With

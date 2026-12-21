@@ -474,3 +474,7 @@ sources: []
 ## [2026-12-20] update | Browser Ctrl+F: v1.0.8 port ready, release tags in the nightly backup
 
 - Updated only `entities/my-second-brain-architecture.md` (Desktop Browser search, Nightly backup) and this `log.md`. The Ctrl+F patch was ported to Hermes v1.0.8 in a separate copy (`C:\Users\Hermes\Projects\hermes-ctrl-f`) and tested; it waits in the install folder until Brian updates. Found that with the patch installed, Hermes's update check can't see new releases (the local commit can't be compared on GitHub). With Brian's OK, the Nightly backup now downloads new release tags while the patch is installed and skips itself otherwise; the v1.0.8 tag was downloaded now and Hermes's own check then offered v1.0.8. Skill update `b9132438` is waiting for approval.
+
+## [2026-12-21] update | Browser Ctrl+F installed on Hermes v1.0.8
+
+- Updated only `entities/my-second-brain-architecture.md` (diagram, In short, Desktop Browser search) and this `log.md`. Brian clicked Update now and ran the install shortcut. Checked: the everyday folder is on `local/browser-ctrl-f`, one commit on v1.0.8, identical to the tested code, with the app rebuilt; Hermes's update check reports no update and no roll-back. Corrected the waiting skill edit `b9132438` to say the patch is installed.
