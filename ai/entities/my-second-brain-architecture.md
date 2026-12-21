@@ -1,7 +1,7 @@
 ---
 title: My second brain (architecture)
 created: 2026-12-03
-updated: 2026-12-19
+updated: 2026-12-20
 type: entity
 tags: [setup, agent]
 sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, 'C:/Users/Hermes/AppData/Local/hermes/cron/jobs.json', _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, _config-backup/skills/web/blocked-page-recovery/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/skills/web/camofox-maintenance/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/', 'C:/Users/Hermes/Projects/hermes-browser-find/apps/desktop/src/app/chat/right-rail/preview-find.ts', 'C:/Users/Hermes/Projects/hermes-browser-find-data/install/Install-Browser-CtrlF.cmd', 'C:/Users/Hermes/AppData/Local/hermes/SOUL.md', 'C:/Users/Hermes/AppData/Local/hermes/config.yaml', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/install-stamp.json', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/.git/HEAD', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md', 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/qqbot/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/weixin/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/accent-picker/plugin.js', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/inline-annotations/plugin.js', 'C:/Users/Hermes/Projects/hermes-inline-comments/README.md', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/apps/desktop/src/contrib/plugins-store.ts', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/auxiliary_client.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/curator.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/hermes_constants.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/hermes_cli/update_cmd.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/context_compressor.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/native_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/codex_responses_adapter.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/prepared_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/review_engine.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/subagents/config.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/tui_gateway/session_compression.py', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
@@ -195,6 +195,7 @@ Hermes closed, `Install-Browser-CtrlF.cmd` applies the patch and rebuilds the ap
 `Remove-Browser-CtrlF.cmd` returns it to the official version.
 ^[C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/SKILL.md]
 ^[C:/Users/Hermes/Projects/hermes-ctrl-f/apps/desktop/src/app/chat/right-rail/preview-find.ts]
+^[C:/Users/Hermes/Projects/hermes-browser-find-data/install/Install-Browser-CtrlF.cmd]
 
 While the patch is installed, Hermes can't tell on its own that a newer release exists:
 the patch's commit exists only on the laptop, so the update check can't compare it and
@@ -202,7 +203,6 @@ reports "latest version". The nightly backup works around this by downloading ne
 release tags; it does this only while the patch is installed and skips itself otherwise.
 If the patch is ever retired for good, that backup step can be deleted.
 ^[_config-backup/scripts/vault-backup.py]
-^[C:/Users/Hermes/Projects/hermes-browser-find-data/install/Install-Browser-CtrlF.cmd]
 
 ### Desktop chat annotations
 

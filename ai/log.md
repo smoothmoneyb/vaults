@@ -470,3 +470,7 @@ sources: []
 ## [2026-12-21] update | Inline Annotations: divider before typed text; button only for notes alone
 
 - Updated only `entities/my-second-brain-architecture.md` (Desktop chat annotations) and this `log.md`: a divider line now separates the last comment from the typed words; the plugin's button appears only as **Send N notes** with an empty typing box and nothing attached; the "hasn't shown up" check also trusts Hermes's turn-start signal and compares only the notes part. Installed plugin sha256 0a2494da…edf5 after unit 296/296 and the real-app suite in the isolated test app (one test rerun after a test-timing fix). No settings, jobs, skills, scripts or rules changed.
+
+## [2026-12-20] update | Browser Ctrl+F: v1.0.8 port ready, release tags in the nightly backup
+
+- Updated only `entities/my-second-brain-architecture.md` (Desktop Browser search, Nightly backup) and this `log.md`. The Ctrl+F patch was ported to Hermes v1.0.8 in a separate copy (`C:\Users\Hermes\Projects\hermes-ctrl-f`) and tested; it waits in the install folder until Brian updates. Found that with the patch installed, Hermes's update check can't see new releases (the local commit can't be compared on GitHub). With Brian's OK, the Nightly backup now downloads new release tags while the patch is installed and skips itself otherwise; the v1.0.8 tag was downloaded now and Hermes's own check then offered v1.0.8. Skill update `b9132438` is waiting for approval.
