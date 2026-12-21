@@ -466,3 +466,7 @@ sources: []
 ## [2026-12-20] update | Inline Annotations: Enter and the send arrow carry the notes
 
 - Updated only `entities/my-second-brain-architecture.md` (Desktop chat annotations, diagram label) and this `log.md`: waiting notes now go with Enter or the send arrow (Hermes's official composer hook when idle, the plugin itself while a reply runs); the hint line under the bubbles is gone; recovery moved to right-click on the typing box, plus a Put notes back prompt if a sent message never shows up. Installed plugin sha256 7a646449…9fb6 after unit 290/290, all 11 real-app tests in one run and the demo in the isolated test app. No settings, jobs, skills, scripts or rules changed.
+
+## [2026-12-21] update | Inline Annotations: divider before typed text; button only for notes alone
+
+- Updated only `entities/my-second-brain-architecture.md` (Desktop chat annotations) and this `log.md`: a divider line now separates the last comment from the typed words; the plugin's button appears only as **Send N notes** with an empty typing box and nothing attached; the "hasn't shown up" check also trusts Hermes's turn-start signal and compares only the notes part. Installed plugin sha256 0a2494da…edf5 after unit 296/296 and the real-app suite in the isolated test app (one test rerun after a test-timing fix). No settings, jobs, skills, scripts or rules changed.

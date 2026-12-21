@@ -185,13 +185,23 @@ is built from it. Brian has tested it in the everyday app. ^[Brian, 2026-12-16]
 
 Any Hermes update replaces the patched checkout, so Browser Ctrl+F disappears until it
 is reapplied. This source install never updates on its own: only **Update now** (or
-`hermes update`) installs one.
-Changes are made and tested in `C:\Users\Hermes\Projects\hermes-browser-find`, plus an
-isolated test app (desktop shortcut "Hermes TEST - Browser Ctrl+F") with no AI. With
+`hermes update`) installs one. The patch fits one exact release, so a port comes before
+each update. A v1.0.8 port is tested and waiting in the install folder; the everyday app
+stays on the v1.0.3 build until Brian updates and reinstalls. ^[Brian, 2026-12-20]
+Changes are made and tested in their own copy, `C:\Users\Hermes\Projects\hermes-ctrl-f`,
+plus an isolated test app (desktop shortcut "Hermes TEST - Browser Ctrl+F") with no AI.
+The older `hermes-browser-find` copy is where the inline-annotations project tests. With
 Hermes closed, `Install-Browser-CtrlF.cmd` applies the patch and rebuilds the app;
 `Remove-Browser-CtrlF.cmd` returns it to the official version.
 ^[C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/SKILL.md]
-^[C:/Users/Hermes/Projects/hermes-browser-find/apps/desktop/src/app/chat/right-rail/preview-find.ts]
+^[C:/Users/Hermes/Projects/hermes-ctrl-f/apps/desktop/src/app/chat/right-rail/preview-find.ts]
+
+While the patch is installed, Hermes can't tell on its own that a newer release exists:
+the patch's commit exists only on the laptop, so the update check can't compare it and
+reports "latest version". The nightly backup works around this by downloading new
+release tags; it does this only while the patch is installed and skips itself otherwise.
+If the patch is ever retired for good, that backup step can be deleted.
+^[_config-backup/scripts/vault-backup.py]
 ^[C:/Users/Hermes/Projects/hermes-browser-find-data/install/Install-Browser-CtrlF.cmd]
 
 ### Desktop chat annotations
@@ -206,13 +216,14 @@ above the typing box, and its comment stays editable.
 
 Waiting notes go with the next message: Enter or Hermes's send arrow sends one text
 message, each exact quote as email-style `>` lines, a blank line, its comment, then
-anything typed, with any attached image or file. Idle, Hermes's official composer hook
+a divider line and anything typed, with any attached image or file. Idle, Hermes's official composer hook
 adds the notes, only to the message just sent from that chat's typing box; while a reply
 runs, the plugin sends them itself as an interrupt. Slash commands, an open `@` or `/`
 menu, a queued message, a pending question or approval, or an unsaved comment edit leave
-the notes waiting, with a line saying so. **Send with N notes** stays for notes with
-nothing typed. If an update removes the hook, the bubbles say *Normal Send/Enter sends
-ONLY typed text and attachments. Notes not included.*
+the notes waiting, with a line saying so. A **Send N notes** button appears only when
+the typing box is empty with nothing attached, where Enter does nothing. If an update
+removes the hook, the button does every send with notes and the bubbles say *Normal
+Send/Enter sends ONLY typed text and attachments. Notes not included.*
 ^[Brian, 2026-12-20]
 ^[C:/Users/Hermes/Projects/hermes-inline-comments/README.md]
 
@@ -401,8 +412,10 @@ Load each skill once per conversation; reuse its text while it remains in contex
 - **Nightly backup:** 11 PM, script `vault-backup.py`, working folder `C:\vaults`. It
   mirrors config, SOUL.md, memories, scripts and skills into `_config-backup\` (never
   secrets), writes `cron-jobs.json` and `pdf-list.md`, then commits and pushes if anything
-  changed. It also copies waiting proposals into the proposals archive. It posts to
-  `#reports` after a push or a failure and stays quiet otherwise.
+  changed. It also copies waiting proposals into the proposals archive. While the Browser
+  Ctrl+F patch is installed, it first downloads new Hermes release tags so update checks
+  still work (see Desktop Browser search). It posts to `#reports` after a push or a failure
+  and stays quiet otherwise.
   ^[_config-backup/scripts/vault-backup.py]
 - **Approval queue digest (paused):** does not run or post while paused. Its saved
   schedule is Sundays at 11 AM Eastern, with delivery to Discord's home channel
