@@ -497,3 +497,6 @@ sources: []
 ## [2026-12-22] update | Ctrl+F document search installed
 
 - Updated only `entities/my-second-brain-architecture.md` (diagram node, Desktop Browser search) and this `log.md`. Brian tried Ctrl+F for Markdown and HTML files in the test app and installed it. Checked: the everyday folder is one commit on v1.0.8, identical to the tested code. Code, plain-text files, Source view and PDFs remain uncovered. Skill update `6cbd283d` (the Ctrl+F copy is now a standalone repo shared with the inline-annotations tests) is waiting for approval.
+
+## [2026-12-22] update | Setup map: context-window overrides removed
+- Claude subscription plugin 0.5.7 lists Opus 5.6 and Sonnet 5.6 at 1M, so the config.yaml model_overrides entry and its Models line are gone.
