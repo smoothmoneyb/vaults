@@ -1,0 +1,18 @@
+{
+  "id": "1feee606",
+  "subsystem": "memory",
+  "action": "batch",
+  "summary": "apply 1 op(s) to user profile: - add: Brian often replies via his inline-annotations plugin: `>` quotes from my last reply, each followed by his commen",
+  "origin": "background_review",
+  "created_at": 1797828900.7824342,
+  "payload": {
+    "action": "batch",
+    "target": "user",
+    "operations": [
+      {
+        "action": "add",
+        "content": "Brian often replies via his inline-annotations plugin: `>` quotes from my last reply, each followed by his comment."
+      }
+    ]
+  }
+}

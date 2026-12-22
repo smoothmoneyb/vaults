@@ -1,4 +1,4 @@
-From ee43ba13cb5189590c67220338a6a52712dc3106 Mon Sep 17 00:00:00 2001
+From 133c74ef699e6833f75f83d0a477b8900b003ae8 Mon Sep 17 00:00:00 2001
 From: Hermes Agent <hermes@localhost>
 Date: Wed, 16 Dec 2026 02:30:59 -0500
 Subject: [PATCH] feat(desktop): Ctrl/Cmd+F find-in-page for the embedded
@@ -250,10 +250,10 @@ index 0000000000..6a53634d92
 +  }
 +})
 diff --git a/apps/desktop/electron/main.ts b/apps/desktop/electron/main.ts
-index 14c86e2408..46ae30c146 100644
+index 6d5a5d32e9..8dda79125b 100644
 --- a/apps/desktop/electron/main.ts
 +++ b/apps/desktop/electron/main.ts
-@@ -264,12 +264,7 @@ import {
+@@ -281,12 +281,7 @@ import {
  } from './external-terminal'
  import { f12ShortcutDecision, toF12KeyboardEventPayload } from './f12-shortcut'
  import { resolveLaunchFacts, sshGatewayAttachEnabled } from './feature-flags'
@@ -267,7 +267,7 @@ index 14c86e2408..46ae30c146 100644
  import { createFirstRunSetupGate, type LocalSetupKind } from './first-run-setup-gate'
  import { registerFsIpc } from './fs-ipc'
  import { directoryExists, fileExists, isGitCheckout } from './fs-probes'
-@@ -456,6 +451,7 @@ import { attachPresenceSource, sendToEveryWindow } from './presence'
+@@ -473,6 +468,7 @@ import { attachPresenceSource, sendToEveryWindow } from './presence'
  import { capturePreviewContents } from './preview-capture'
  import { installPreviewFileScope } from './preview-file-scope'
  import { onPreviewWatchOwnerDestroyed, sendPreviewFileChangedToOwner } from './preview-file-watch'
@@ -275,7 +275,7 @@ index 14c86e2408..46ae30c146 100644
  import { previewGuestInputAction } from './preview-guest-escape'
  import { registerPreviewGuestIpc } from './preview-guest-ipc'
  import { commandFocusedGuest } from './preview-guest-offscreen'
-@@ -4596,6 +4592,13 @@ const appEntry = () => ({
+@@ -4540,6 +4536,13 @@ const appEntry = () => ({
    rendererIndexes: [path.join(APP_ROOT, 'dist', 'index.html'), path.join(resolveWebDist(), 'index.html')]
  })
  
@@ -289,9 +289,9 @@ index 14c86e2408..46ae30c146 100644
  function resolvePrimaryRenderer(bootRenderer?: { index: string; missing: string[] } | null) {
    return bootRenderer !== undefined ? bootRenderer : DEV_SERVER ? null : resolveRendererIndexWithMissing()
  }
-@@ -11369,14 +11372,11 @@ function wireCommonWindowHandlers(win, { zoom = true }: { zoom?: boolean } = {})
-   installDevToolsShortcut(win)
-   installBrowserNavGestures(win)
+@@ -11254,14 +11257,11 @@ function wireCommonWindowHandlers(win, { zoom = true }: { zoom?: boolean } = {})
+     focusedWebContents: () => electronWebContents.getFocusedWebContents()
+   })
  
 -  // Claim Ctrl/Cmd+F in the main process — on Pop!_OS / GNOME-based Linux
 -  // distros the Ctrl+F keydown does not reach the renderer's `view.findInPage`
@@ -350,7 +350,7 @@ index 0000000000..b08d9eee0a
 +  expect(ipc.listenerCount('hermes:preview-find-shortcut')).toBe(0)
 +})
 diff --git a/apps/desktop/electron/preload.ts b/apps/desktop/electron/preload.ts
-index 1c152291d6..22d03e32be 100644
+index 052b180214..f58c43a565 100644
 --- a/apps/desktop/electron/preload.ts
 +++ b/apps/desktop/electron/preload.ts
 @@ -5,6 +5,7 @@ import { unwrapCloudSignInIpc } from '../../shared/src/cloud-signin-ipc'
@@ -361,7 +361,7 @@ index 1c152291d6..22d03e32be 100644
  import { customWindowControlsEnabled } from './window-controls'
  
  // Which translucency the OS can back. Asked synchronously because the renderer
-@@ -830,6 +831,14 @@ contextBridge.exposeInMainWorld('hermesDesktop', {
+@@ -852,6 +853,14 @@ contextBridge.exposeInMainWorld('hermesDesktop', {
    // `onFoundInPage` returns the unsubscribe fn; the renderer wires it via
    // `initFindInPageListener` in store/find-in-page.ts and tears it down
    // when the FindBar unmounts.
@@ -1868,10 +1868,10 @@ index ef311637fa..a6285e9a7a 100644
 +  return true
  }
 diff --git a/apps/desktop/src/app/chat/right-rail/preview-pane.tsx b/apps/desktop/src/app/chat/right-rail/preview-pane.tsx
-index 3e0277ecce..106d71ca75 100644
+index 5fcb02d728..4535019485 100644
 --- a/apps/desktop/src/app/chat/right-rail/preview-pane.tsx
 +++ b/apps/desktop/src/app/chat/right-rail/preview-pane.tsx
-@@ -82,6 +82,8 @@ import { previewConsoleState } from './preview-console-store'
+@@ -83,6 +83,8 @@ import { previewConsoleState } from './preview-console-store'
  import { runPreviewGuestScript, usePreviewDriveChannels, withPreviewDeadline } from './preview-drive-channels'
  import { LocalFilePreview, PreviewEmptyState, PreviewModeSwitcher } from './preview-file'
  import { usePreviewFileWatch, usePreviewReloads, useRemoteHtmlPreviewData } from './preview-file-watch'
@@ -1880,7 +1880,7 @@ index 3e0277ecce..106d71ca75 100644
  import { usePreviewGuestOffscreen } from './preview-guest-offscreen'
  import { type PreviewInputEvent } from './preview-input'
  import { PREVIEW_BROWSER_ATTR, registerPreviewNav } from './preview-nav'
-@@ -97,6 +99,8 @@ type PreviewWebview = HTMLElement &
+@@ -98,6 +100,8 @@ type PreviewWebview = HTMLElement &
      copy?: () => void
      cut?: () => void
      executeJavaScript?: (code: string) => Promise<unknown>
@@ -1889,7 +1889,7 @@ index 3e0277ecce..106d71ca75 100644
      getTitle?: () => string
      getURL?: () => string
      getWebContentsId?: () => number
-@@ -461,6 +465,7 @@ export function PreviewPane({
+@@ -516,6 +520,7 @@ export function PreviewPane({
    const webSurface = webPreviewSurface(isWebPreview, isRemoteHtml)
    const usesBrowserIframe = webSurface === 'iframe'
    const usesWebview = webSurface === 'webview'
@@ -1897,7 +1897,7 @@ index 3e0277ecce..106d71ca75 100644
  
    const remoteHtml = useRemoteHtmlPreviewData(target, isRemoteHtml, sessionId)
    const reloads = usePreviewReloads(setLoadError, isRemoteHtml, isRemoteHtmlTarget, isWebPreview, navigationRef, remoteHtml.reload, target.url, webviewRef)
-@@ -866,7 +871,7 @@ export function PreviewPane({
+@@ -910,7 +915,7 @@ export function PreviewPane({
    // note), Escape keeps its native meaning for that control and does not
    // also navigate.
    const onPaneKeyDown = useCallback((event: React.KeyboardEvent<HTMLElement>) => {
@@ -1906,7 +1906,7 @@ index 3e0277ecce..106d71ca75 100644
        return
      }
  
-@@ -894,8 +899,13 @@ export function PreviewPane({
+@@ -933,8 +938,13 @@ export function PreviewPane({
        return
      }
  
@@ -1922,7 +1922,7 @@ index 3e0277ecce..106d71ca75 100644
  
    // Publish the PAGE reader for this tab (the read_preview tool): extract the
    // rendered page's title + visible text from the webview. innerText (not
-@@ -1452,33 +1462,46 @@ export function PreviewPane({
+@@ -1487,33 +1497,46 @@ export function PreviewPane({
          {usesBrowserIframe && !isBlankPage && <PreviewBrowserFrameHint target={target} />}
  
          {webSurface && (
@@ -1997,7 +1997,7 @@ index 3e0277ecce..106d71ca75 100644
  
          {/* First-open real-profile consent offer — Browser tabs only (URL
 diff --git a/apps/desktop/src/app/hooks/use-keybinds.ts b/apps/desktop/src/app/hooks/use-keybinds.ts
-index ed0ea2f008..1552e46c69 100644
+index 79c0badd3f..6e45720263 100644
 --- a/apps/desktop/src/app/hooks/use-keybinds.ts
 +++ b/apps/desktop/src/app/hooks/use-keybinds.ts
 @@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
@@ -2009,7 +2009,7 @@ index ed0ea2f008..1552e46c69 100644
  import { hudTargetSessionId } from '@/app/hud/handoff'
  import { toggleDeveloperToolPanel } from '@/app/redesign/developer-tool-panel'
  import { setTerminalTakeover } from '@/app/right-sidebar/store'
-@@ -519,6 +521,14 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
+@@ -523,6 +525,14 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
      'view.closeTab': () => void closeActiveTab((id, owner) => promoteSessionToMain(id, navigate, owner)),
      'view.reopenTab': reopenLastClosedTile,
      'view.findInPage': () => {
@@ -2024,7 +2024,7 @@ index ed0ea2f008..1552e46c69 100644
        const view = appViewForPath(location.pathname)
  
        // Settings owns ⌘F: focus the page's own search when it has one, else
-@@ -542,8 +552,22 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
+@@ -546,8 +556,22 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
      // registry handlers cover a user-assigned dedicated chord: stepping is a
      // no-op unless the bar is open with a query, so a bound key can't search
      // invisibly.
@@ -2049,7 +2049,7 @@ index ed0ea2f008..1552e46c69 100644
  
      'appearance.toggleMode': () => setMode(resolvedMode === 'dark' ? 'light' : 'dark'),
  
-@@ -620,6 +644,46 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
+@@ -624,6 +648,46 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
      })
    }, [])
  
@@ -2096,7 +2096,7 @@ index ed0ea2f008..1552e46c69 100644
    useEffect(() => {
      const stopF12Shortcut = window.hermesDesktop?.onF12Shortcut?.(input => {
        const target = document.activeElement ?? document.body ?? document.documentElement
-@@ -690,6 +754,10 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
+@@ -754,6 +818,10 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
          return
        }
  
@@ -2108,10 +2108,10 @@ index ed0ea2f008..1552e46c69 100644
  
        if (!combo) {
 diff --git a/apps/desktop/src/global.d.ts b/apps/desktop/src/global.d.ts
-index 960c66adec..2731e5dc29 100644
+index d7cb064a96..81eb743031 100644
 --- a/apps/desktop/src/global.d.ts
 +++ b/apps/desktop/src/global.d.ts
-@@ -891,6 +891,15 @@ declare global {
+@@ -917,6 +917,15 @@ declare global {
        // searches that window (not the primary). `onFoundInPage` returns the
        // unsubscribe fn; the renderer wires it via `initFindInPageListener`
        // in store/find-in-page.ts and tears it down when the FindBar unmounts.
@@ -2128,7 +2128,7 @@ index 960c66adec..2731e5dc29 100644
        stopFindInPage: () => Promise<void>
        onFoundInPage: (callback: (result: { activeMatchOrdinal: number; count: number }) => void) => () => void
 
-base-commit: 0d1146454c1f98757ec420f14ab480c29dc8367e
+base-commit: a6a705983d77be85fa50121eb5f7768f4f6c321d
 -- 
 2.56.1.windows.1
 

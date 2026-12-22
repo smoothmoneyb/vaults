@@ -23,7 +23,7 @@ flowchart LR
     ts["Tailscale<br/>private https address"]
     subgraph laptop["Windows laptop · Hermes account"]
         gw["Hermes gateway<br/>starts at login"]
-        agent["Hermes Agent v1.0.8 + Browser Ctrl+F patch<br/>main: GPT-6.1 Sol · vision + /review: GPT-6.3 Astra<br/>Claude Subscription DirectSDK fallbacks:<br/>claude-opus-5-5[1m] → claude-sonnet-5-5[1m]<br/>then gpt-6.3-astra via openai-codex"]
+        agent["Hermes Agent v1.0.8 + Browser Ctrl+F patch<br/>main: GPT-6.1 Sol · vision + /review: GPT-6.3 Astra<br/>Configured fallbacks: gpt-6.1-sol (openai-codex)<br/>→ claude-sonnet-5-5[1m] (Claude Subscription DirectSDK)<br/>→ gpt-6.3-astra (openai-codex)"]
         compression["Native Codex compaction: auto<br/>Hermes summaries: Sol · medium effort when needed<br/>60% base · standard Astra/Sol start at 85%"]
         curator["Configured skill curator: claude-opus-5-5[1m]<br/>Claude Subscription DirectSDK<br/>saved effort high · code uses global/model effort"]
         plugins["Enabled Hermes plugins<br/>Claude Subscription DirectSDK (Experimental) v0.5.6<br/>google v1.2.0 · hermes-mobile-app-connector v2.0.4<br/>qqbot v2.0.2 · weixin v2.0.3"]
@@ -37,7 +37,7 @@ flowchart LR
         logoAssets["Private plugin image folder<br/>logo.png optional<br/>classic PNG copies saved"]
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
         skills["Skills<br/>llm-wiki v2.2.0 · paper-intake v1.4.0 · built-ins<br/>papers: cited BibTeX · same-PDF reuse · newer-version check"]
-        browserFind["browser-ctrl-f-patch v1.1.0<br/>Browser Ctrl+F: installed in the everyday app<br/>removed by any Hermes update · reapply via skill"]
+        browserFind["browser-ctrl-f-patch v1.2.0<br/>Browser Ctrl+F: installed in the everyday app<br/>removed by any Hermes update · reapply via skill"]
         jobs["Scheduled jobs<br/>Heartbeat 9 AM · Setup check 10:30 PM · Backup 11 PM<br/>Approval queue digest paused · saved Sun 11 AM Eastern"]
         pending["Pending skill edits and memory notes<br/>manual approval only"]
         archive[("Proposals archive<br/>_config-backup/proposals<br/>Queued proposals saved at 9 AM and 11 PM<br/>approval/rejection leaves copies")]
@@ -55,7 +55,7 @@ flowchart LR
     pc --> annotations
     logo --> logoAssets
     gw --> agent
-    agent -- Claude fallbacks --> plugins
+    agent -- Claude fallback --> plugins
     agent -- long conversations --> compression
     agent -- skill curation --> curator
     curator -- Claude provider --> plugins
@@ -255,8 +255,8 @@ tests and an isolated test app (no AI) are in
 
 - **Main:** GPT-6.1 Sol through Brian's ChatGPT sign-in (provider `openai-codex`),
   reasoning effort extra-high. ^[_config-backup/config.yaml]
-- **Configured fallbacks, in order:** `claude-opus-5-5[1m]`, then
-  `claude-sonnet-5-5[1m]`, both through `claude-subscription-directsdk-experimental`,
+- **Configured fallbacks, in order:** `gpt-6.1-sol` through `openai-codex`, then
+  `claude-sonnet-5-5[1m]` through `claude-subscription-directsdk-experimental`,
   then `gpt-6.3-astra` through `openai-codex`. None has a URL override.
   Successful live failover remains unverified.
   ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml]
@@ -387,8 +387,8 @@ Load each skill once per conversation; reuse its text while it remains in contex
   when requested or when the plugin, service or tab fails. Routine step 5B and a single
   website refusing access don't call for it.
   ^[C:/Users/Hermes/AppData/Local/hermes/skills/web/camofox-maintenance/SKILL.md]
-- **browser-ctrl-f-patch** (v1.1.0, Brian's own): maintains the local Desktop Browser
-  search patch and its reapply/remove procedures. Stable release updates replace the
+- **browser-ctrl-f-patch** (v1.2.0, Brian's own): maintains the local Desktop Browser
+  search patch, release-by-release ports and reapply/remove procedures. Stable release updates replace the
   modified checkout, so the patch needs reapplying. The working patch and installers are
   in `C:\Users\Hermes\Projects\hermes-browser-find-data\install\`; identical copies sit in
   the skill's `assets\` and `scripts\`, so the nightly backup carries them to GitHub.

@@ -1,0 +1,70 @@
+{
+  "id": "1c28b686",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(9 ops: patch, patch, patch, patch, patch, patch, patch, patch, patch) on browser-ctrl-f-patch",
+  "origin": "assistant_tool",
+  "created_at": 1797838790.9262123,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "version: 1.2.0",
+        "new_string": "version: 1.3.0"
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "Brian's personal change to Hermes Desktop: **Ctrl+F (find in page) inside the embedded\nBrowser pane**. It is not in official Hermes. It searches the web page with Chromium's\nnative find (live match count, Enter/Shift+Enter, arrows, Ctrl+G/Ctrl+Shift+G); chat\nsearch stays separate.",
+        "new_string": "Brian's personal change to Hermes Desktop: **Ctrl+F (find in page) inside the preview\npane** (the right-hand panel). It is not in official Hermes. Web pages and HTML files are\nsearched with Chromium's native find; rendered Markdown with our own document search\n(`preview-find-document.ts`). Both use one chat-style box (live match count,\nEnter/Shift+Enter, arrows, Ctrl+G/Ctrl+Shift+G); chat search stays separate. Planned next,\none file type at a time: code/plain text (virtualized `SourceView`, needs a text-based\nsearch), then maybe PDFs."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "**Current patch: v1.0.8 (`a6a705983d`), install commit `133c74ef69` (branch\n`install/browser-ctrl-f`; the v1.0.3 one is kept as `install/browser-ctrl-f-v1.0.3`, its patch\nin `assets/previous/`). Installed in Brian's everyday app on 2026-12-21 (Update now, then\nthe install shortcut); the installer recreates the commit there under its own id.** Update\nthis line after every port and install.",
+        "new_string": "**Current patch: v1.0.8 (`a6a705983d`) with document search, install commit `d7b36bed62`\n(branch `install/browser-ctrl-f`; dev history on `browser-find-v1.0.8`, tip `1a1827b4e2`).\nEarlier install commits are kept as `install/browser-ctrl-f-v1.0.8-browser` (`133c74ef69`,\nBrowser only) and `install/browser-ctrl-f-v1.0.3`; their patches are in `previous\\`. As of\n2026-12-21 the document-search patch is in the install folder and the test copy, waiting for\nBrian to try it; his everyday app still runs the Browser-only build until he reruns the\ninstall shortcut.** Update this line after every port and install."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "`preview-pane.tsx`, `preview-find.ts` (new), `preview-find-bar.tsx` (new). Tests:\n`preview-find-in-page.test.tsx`, `electron/preview-find-shortcuts.test.ts`,\n`electron/preload-preview-find-shortcuts.test.ts`, `e2e/core/browser-find.spec.ts`.",
+        "new_string": "`preview-pane.tsx`, `preview-find.ts` (new), `preview-find-bar.tsx` (new),\n`preview-find-document.ts` (new), `preview-find.css` (new). Tests:\n`preview-find-in-page.test.tsx`, `preview-find-document.test.tsx`,\n`electron/preview-find-shortcuts.test.ts`, `electron/preload-preview-find-shortcuts.test.ts`,\n`e2e/core/browser-find.spec.ts`, `e2e/core/document-find.spec.ts`."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "- Known and harmless: if you clicked on a word, the count can start at 2 (Chromium\n  searches from the click).",
+        "new_string": "- Known and harmless: if you clicked on a word, the count can start at 2 (Chromium\n  searches from the click).\n- HTML files show in the Browser's webview, so they use the same native search (the\n  search must not be limited to URL tabs).\n- Markdown: matches are painted with the CSS Custom Highlight API (`::highlight()` in\n  `preview-find.css`), never by wrapping text, so React's DOM is untouched. Case-insensitive;\n  whitespace runs match one space; a match may cross inline formatting but never two blocks\n  or two code lines; hidden text is skipped, but `display:contents` wrappers are searched\n  (`checkVisibility()` wrongly calls them hidden). Current match orange, others yellow.\n- A click on document text leaves keyboard focus on `<body>`, so Ctrl+F, Ctrl+G and Escape\n  go to the pane clicked last (`$activeTreeGroup`, the record Ctrl+W uses); with chat\n  clicked last, Ctrl+F still opens chat search.\n- The Markdown search recounts when the file changes on disk (keeping your place), waits\n  through the refresh's loader, and closes when the view switches to Source, Edit or Diff."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "- An e2e that times out before the Browser opens (app stuck on \"Loading the desktop app\"\n  or \"Could not load chats\") is a sandbox boot stall, likely on a new test engine's first\n  start: rerun once before debugging. `HERMES_E2E_CORE_KEEP=1` keeps a failed run's sandbox.",
+        "new_string": "- **Keep e2e sandboxes outside Brian's real Hermes folder.** The harness puts them in\n  `os.tmpdir()`, and our `TMP` is Hermes's scratch folder, inside\n  `%LOCALAPPDATA%\\hermes`. A sandbox there gets \"Could not load chats\" and \"Chat\n  unavailable: profile_mismatch\", and the harness warns that it can reach the real\n  install's profiles. Always set `HERMES_E2E_CORE_ROOT` (see the reference).\n- With a working sandbox backend, Browser tabs show \"Stay signed in to your sites\" at no\n  fixed moment, covering the app. `browser-find.spec.ts` answers it with\n  `page.addLocatorHandler`; do the same in any new Browser e2e.\n- An e2e that still times out before the Browser opens (\"Loading the desktop app\") is a\n  boot stall, likely on a new test engine's first start: rerun once before debugging.\n  `HERMES_E2E_CORE_KEEP=1` keeps a failed run's sandbox.\n- Commits in the Ctrl+F copy need an identity: `git -c user.name='Hermes Agent' -c\n  user.email='hermes@localhost' commit ...` (what every install commit uses). Don't set one\n  globally.\n- To open a file preview in an e2e, script a reply linking the file\n  (`[notes.md](C:/.../notes.md)`) and click the card's \"Open preview\". An open file's\n  button then reads \"Hide\", so the next \"Open preview\" is the only one left."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "file_path": "references/porting-and-verification.md",
+        "old_string": "export HERMES_E2E_PYTHON='C:/Users/Hermes/Projects/hermes-browser-find-data/installs/b3416aacfe8f3180/environments/5abb56484ef14b5b8ccd5417eac7a33d/venv/Scripts/python.exe'  # v1.0.8 engine",
+        "new_string": "export HERMES_E2E_PYTHON='C:/Users/Hermes/Projects/hermes-browser-find-data/installs/b3416aacfe8f3180/environments/5abb56484ef14b5b8ccd5417eac7a33d/venv/Scripts/python.exe'  # v1.0.8 engine\n# e2e sandboxes must live outside %LOCALAPPDATA%\\hermes (TMP above is inside it): see SKILL.md Pitfalls\nexport HERMES_E2E_CORE_ROOT='C:/Users/Hermes/Projects/hermes-browser-find-data/e2e-sandboxes'"
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "file_path": "references/porting-and-verification.md",
+        "old_string": "pnpm exec vitest run --project ui --project ui-node --project electron --maxWorkers=3 src/app/chat/right-rail/preview-find-in-page.test.tsx src/app/chat/right-rail/preview-pane.test.tsx",
+        "new_string": "pnpm exec vitest run --project ui --project ui-node --project electron --maxWorkers=3 src/app/chat/right-rail/preview-find-document.test.tsx src/app/chat/right-rail/preview-find-in-page.test.tsx src/app/chat/right-rail/preview-pane.test.tsx"
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "file_path": "references/porting-and-verification.md",
+        "old_string": "pnpm exec playwright test -c e2e/core/playwright.config.ts e2e/core/browser-find.spec.ts --reporter=list\n```\n\nAt v1.0.8: 198 unit tests pass; the e2e passes in about 1.5 minutes (v1.0.3: 192).",
+        "new_string": "pnpm exec playwright test -c e2e/core/playwright.config.ts e2e/core/browser-find.spec.ts e2e/core/document-find.spec.ts --reporter=list --workers=1\n```\n\nAt v1.0.8 with document search: 213 unit tests pass; the two e2e tests take about 2.5\nminutes together (Browser only: 198 tests; v1.0.3: 192). Note `.test.ts` files run in a\nnode project without a DOM; anything needing `document` must be `.test.tsx`."
+      }
+    ]
+  }
+}

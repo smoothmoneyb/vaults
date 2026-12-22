@@ -12,6 +12,11 @@ exits with an error (which Hermes posts as an alert) if anything fails.
 Written by Claude, 2026-11-26; hardened 2026-11-27 (waits for Wi-Fi after wake, never hangs on a pop-up).
 2026-12-07: also copies waiting skill edits and memory notes into _config-backup\\proposals
 (proposal_archive.py), which keeps them after they're approved or rejected.
+2026-12-20: while Brian's Browser Ctrl+F patch is installed (Hermes folder on branch
+local/browser-ctrl-f), also downloads new Hermes release tags (vX.Y.Z) into the Hermes source
+folder: with the patch, Hermes's update check can only offer a release whose tag is already
+local (see the browser-ctrl-f-patch skill). Skips itself on the standard build. Adds git data
+only; no files change, and a failure never stops the backup.
 """
 import datetime as dt
 import fnmatch
@@ -136,11 +141,11 @@ def wait_for_network(host: str, minutes: int = 3) -> None:
             time.sleep(10)
 
 
-def git(*args: str, timeout: int = 300) -> str:
-    """Run git in C:\\vaults without ever waiting on a pop-up: on a timeout the whole process
-    tree (git plus any credential helper it started) is killed, so the job fails loudly."""
+def git(*args: str, timeout: int = 300, repo: Path = VAULTS) -> str:
+    """Run git in C:\\vaults (or ``repo``) without ever waiting on a pop-up: on a timeout the whole
+    process tree (git plus any credential helper it started) is killed, so the job fails loudly."""
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
-    proc = subprocess.Popen([find_git(), "-C", str(VAULTS), *args], stdin=subprocess.DEVNULL,
+    proc = subprocess.Popen([find_git(), "-C", str(repo), *args], stdin=subprocess.DEVNULL,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                             encoding="utf-8", errors="replace", env=env)
     try:
@@ -161,7 +166,36 @@ def git(*args: str, timeout: int = 300) -> str:
     return out
 
 
+CTRL_F_BRANCH = "local/browser-ctrl-f"
+
+
+def ctrl_f_patch_installed(src: Path) -> bool:
+    """True while the Hermes source folder runs Brian's Browser Ctrl+F patch (its own branch)."""
+    if not (src / ".git").exists():
+        return False
+    return git("branch", "--show-current", timeout=30, repo=src).strip() == CTRL_F_BRANCH
+
+
+def fetch_hermes_release_tags() -> None:
+    """Download new release tags into the Hermes source folder, so Hermes's update check can
+    prove a new release isn't installed yet (with Ctrl+F's local commit it can't otherwise tell,
+    and offers nothing). Existing tags are never overwritten.
+
+    Only needed while the Ctrl+F patch is installed, so it switches itself off otherwise: on the
+    standard build (or right after an update, before the patch is reapplied) Hermes's own check
+    works and this does nothing. If the patch is retired for good, this step can be deleted."""
+    src = HERMES / "hermes-agent"
+    if not ctrl_f_patch_installed(src):
+        return
+    wait_for_network("github.com")
+    git("fetch", "--no-tags", "--quiet", "origin", "refs/tags/v*:refs/tags/v*", timeout=180, repo=src)
+
+
 def main() -> None:
+    try:  # never let the release-tag download break the backup
+        fetch_hermes_release_tags()
+    except Exception:
+        pass
     backup_hermes_files()
     try:  # the proposals archive must never break the backup
         from proposal_archive import archive_pending

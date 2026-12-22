@@ -478,3 +478,7 @@ sources: []
 ## [2026-12-21] update | Browser Ctrl+F installed on Hermes v1.0.8
 
 - Updated only `entities/my-second-brain-architecture.md` (diagram, In short, Desktop Browser search) and this `log.md`. Brian clicked Update now and ran the install shortcut. Checked: the everyday folder is on `local/browser-ctrl-f`, one commit on v1.0.8, identical to the tested code, with the app rebuilt; Hermes's update check reports no update and no roll-back. Corrected the waiting skill edit `b9132438` to say the patch is installed.
+
+## [2026-12-21] update | Setup map reflects Sol-first fallbacks and Ctrl+F skill v1.2.0
+
+- Updated only `entities/my-second-brain-architecture.md` and this `log.md`: synchronized the diagram and text with the configured Sol → Sonnet → Astra fallback order and browser-ctrl-f-patch v1.2.0. Checked live config, skill, install stamp, backup script and annotation code; Hermes v1.0.8, the conditional release-tag download and installed annotation changes were already documented. No settings, jobs, skills, scripts, rules or approvals changed; git commit left to Nightly backup.

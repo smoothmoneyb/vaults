@@ -1,0 +1,18 @@
+{
+  "id": "e136bb85",
+  "subsystem": "memory",
+  "action": "batch",
+  "summary": "apply 1 op(s) to memory: - add: Brian's everyday Hermes (source install, stable channel) runs his Browser Ctrl+F patch on branch local/browser-ct",
+  "origin": "background_review",
+  "created_at": 1797828900.771931,
+  "payload": {
+    "action": "batch",
+    "target": "memory",
+    "operations": [
+      {
+        "action": "add",
+        "content": "Brian's everyday Hermes (source install, stable channel) runs his Browser Ctrl+F patch on branch local/browser-ctrl-f. Any Hermes update removes it and the patch fits one exact release, so updating Hermes goes through the browser-ctrl-f-patch skill first (port, then Update now, then the install shortcut)."
+      }
+    ]
+  }
+}

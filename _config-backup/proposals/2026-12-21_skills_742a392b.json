@@ -1,0 +1,19 @@
+{
+  "id": "742a392b",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(1 ops: patch) on browser-ctrl-f-patch",
+  "origin": "background_review",
+  "created_at": 1797839423.123828,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "    related_skills: [hermes-agent, test-driven-development, systematic-debugging]\n---",
+        "new_string": "    related_skills: [hermes-agent, hermes-desktop-plugins, test-driven-development, systematic-debugging]\n---"
+      }
+    ]
+  }
+}

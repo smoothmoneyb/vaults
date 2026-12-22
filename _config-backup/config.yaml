@@ -7,7 +7,7 @@
 # Schema version of this file. The installers copy it to seed config.yaml, and
 # `hermes update` uses it to know which one-time migrations the file already
 # has. Hermes manages it: do not copy it into another config.
-_config_version: 58
+_config_version: 60
 
 # =============================================================================
 # Database Configuration
@@ -2370,8 +2370,8 @@ onboarding:
     profile_build_offered: true
 timezone: US/Eastern
 fallback_providers:
-  - provider: claude-subscription-directsdk-experimental
-    model: claude-opus-5-5[1m]
+  - provider: openai-codex
+    model: gpt-6.1-sol
   - provider: claude-subscription-directsdk-experimental
     model: claude-sonnet-5-5[1m]
   - provider: openai-codex

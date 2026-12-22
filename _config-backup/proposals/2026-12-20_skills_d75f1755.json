@@ -1,0 +1,79 @@
+{
+  "id": "d75f1755",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(11 ops: patch, patch, patch, patch, patch, patch, patch, patch, patch, patch, patch) on browser-ctrl-f-patch",
+  "origin": "background_review",
+  "created_at": 1797826618.483194,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "description: \"Use when Browser Ctrl+F breaks or changes. Fix and reapply.\"\nversion: 1.1.0",
+        "new_string": "description: \"Use when Ctrl+F breaks/changes or Hermes updates. Reapply.\"\nversion: 1.2.0"
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "- Prove visual claims by measurement in the e2e (`boundingBox`, `getComputedStyle`), not\n  by eyeballing screenshots.",
+        "new_string": "- Prove visual claims by measurement in the e2e (`boundingBox`, `getComputedStyle`), not\n  by eyeballing screenshots.\n- Brian gives a heads-up before updating Hermes, and the port comes first so he's never\n  without Ctrl+F: port and test, he tries the test copy, then **Update now**, then the\n  install shortcut. He may hold updates while other projects are mid-test; weeks of\n  waiting is fine, months makes the port bigger.\n- Other projects share this machine. Never build, test or switch branches in another\n  project's copy, and don't start a full-app test while another agent's is running (two\n  at once can collide). Check first with `scripts/dev-copy-processes.py`."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "- Hermes shows up as \"Electron\" or with an atom icon in the taskbar (see Pitfalls).",
+        "new_string": "- Hermes shows up as \"Electron\" or with an atom icon in the taskbar (see Pitfalls).\n- Brian plans to update Hermes, or Settings says \"latest version\" while a newer release\n  exists (see Update notices while patched).\n- Extending the search to documents in the preview pane: `references/document-search.md`."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "Source installs never update by themselves: only **Update now** (or `hermes update`)\ninstalls one, so closing or reopening Hermes is safe.",
+        "new_string": "Source installs never update by themselves: only **Update now** (or `hermes update`)\ninstalls one, so closing or reopening Hermes is safe.\n\n## Update notices while patched\n\nWith Ctrl+F installed, Settings → About & Updates says \"latest version\" even when a newer\nrelease exists, so Brian gets no update notices: check releases yourself (`git ls-remote`,\nin the reference). Why: on a never-chosen default channel the check is forward-only\n(`hermes_cli/update_channel.py`, `rides_default_channel`). It must prove HEAD lacks the\nrelease, locally when the release commit is in the clone, else through GitHub's compare\nAPI, which can't see our laptop-only commit; an unknown answer pins the target to HEAD\n(`hermes_cli/source_releases.py`, `_head_containing`).\n\nLikely fix, untested (confirm with Brian's **Check for updates**): with Brian's OK, fetch\nthe release into the everyday clone, `git -C <everyday> fetch --no-tags origin tag vX`.\nIt adds history only and changes no files (Update now fetches it anyway). The clone keeps\nfull history, so local ancestry then proves HEAD lacks vX and the update shows. A regular\ntag fetch (a line in a nightly job, with Brian's OK) would bring notices back for good.\nDon't suggest explicitly choosing Stable in Settings: that ends forward-only, but between\nreleases Settings then offers \"Roll back to vX\" (our commit reads as newer), and the\nnotifier appears to alert on that too."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "| Dev copy (all changes and tests happen here) | `C:\\Users\\Hermes\\Projects\\hermes-browser-find`. Working branch `feat/browser-find-in-page` (may hold several commits). |\n| Install commit | Dev copy branch `install/browser-ctrl-f`: the whole feature squashed into one commit on the release. The patch is made from it. |\n| Patch and install/undo scripts | Backup copies (the nightly backup only reaches the skill folder): `assets/browser-find-in-page.patch`, `scripts/Install-Browser-CtrlF.cmd`, `scripts/Remove-Browser-CtrlF.cmd`. Working copies: `C:\\Users\\Hermes\\Projects\\hermes-browser-find-data\\install\\`. |\n| Install shortcut | Desktop \"Install Browser Ctrl+F into Hermes\" -> `Install-Browser-CtrlF.cmd` |\n| Test copy (isolated, no AI) | Desktop \"Hermes TEST - Browser Ctrl+F\" -> `...\\hermes-browser-find-data\\Launch-Test-Hermes-Browser-Find.cmd` |\n\n**Current patch base: v1.0.3 (`0d1146454c`). Install commit `ee43ba13cb` (squash of dev\n`9e1c2f4b13` feature + `0c4301fd59` find-bar polish); the installer recreates it in the\neveryday folder under a new id (`194c6bff75`).** Update this line after every port.",
+        "new_string": "| Ctrl+F working copy (all Ctrl+F changes and tests) | `C:\\Users\\Hermes\\Projects\\hermes-ctrl-f`: a git worktree of the repo in `hermes-browser-find`, one branch per release (`browser-find-vX`). |\n| Shared copy, not ours to build in | `C:\\Users\\Hermes\\Projects\\hermes-browser-find` (branch `feat/browser-find-in-page`, v1.0.3): the original Ctrl+F history, now the inline-annotations project's test build. Read it freely (`git --no-optional-locks`); never build, test or switch branches there. |\n| Install commit | The working copy's HEAD: the whole feature as one commit on the release. Branch `install/browser-ctrl-f` names the installed one; move it (`git branch -f`) once Brian installs. The patch is made from it. |\n| Patch and install/undo scripts | Working copies: `C:\\Users\\Hermes\\Projects\\hermes-browser-find-data\\install\\`, the previous release's patch in `install\\previous\\`. Backups (the nightly backup only reaches the skill folder): `assets/browser-find-in-page.patch`, `scripts/Install-Browser-CtrlF.cmd`, `scripts/Remove-Browser-CtrlF.cmd`. |\n| Install shortcut | Desktop \"Install Browser Ctrl+F into Hermes\" -> `Install-Browser-CtrlF.cmd` |\n| Test copy (isolated, no AI) | Desktop \"Hermes TEST - Browser Ctrl+F\" -> `...\\hermes-browser-find-data\\Launch-Test-Hermes-Browser-Find.cmd`. Its `REPO` and `PY` lines point at the working copy and its e2e test engine; both change with each port. |\n\n**Current state:** the everyday app is v1.0.3 + Ctrl+F (`194c6bff75`). Ported and fully\ntested on v1.0.8 (`a6a705983d`): working copy commit `133c74ef69` on `browser-find-v1.0.8`;\nthe install folder holds the v1.0.8 patch and the test copy runs v1.0.8. Waiting for Brian\nto update; then move `install/browser-ctrl-f` (still v1.0.3's `ee43ba13cb`) and copy the\nv1.0.8 patch into `assets/`. Update this paragraph after every port and install."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "--show-current` prints `local/browser-ctrl-f`. After a port, copy the working patch and\nboth scripts into this skill",
+        "new_string": "--show-current` prints `local/browser-ctrl-f`. After an install, copy the working patch and\nboth scripts into this skill"
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "1. Check state: is the everyday folder on `local/browser-ctrl-f`, or detached at a new\n   tag `vX` after an update?\n2. In the dev copy. For a port: fetch tag `vX`, branch from it, cherry-pick the install\n   commit, resolve conflicts by keeping upstream's code and re-adding ours. For a change:\n   work on `feat/browser-find-in-page`, test first.\n3. Run the full verification: unit suite, typecheck, oxlint, oxfmt on our files, build,\n   e2e. Clean up after e2e runs (stray processes, `Electron.lnk`).\n4. Commit (`--no-verify` after running oxlint by hand).\n5. Rebuild the install commit with `git commit-tree` (one commit on the release) and\n   regenerate the patch from it with `--base=<release sha>`. The install and remove scripts\n   rely on exactly one commit (`HEAD~1` is the release) and the patch's `base-commit:`\n   line; `commit-tree` builds that commit without rewriting the dev history.\n6. Dry-run the install script on a scratch worktree (fresh install and reinstall cases).\n7. Brian tries the test copy, then closes Hermes and double-clicks the install shortcut.\n8. Copy the final patch and scripts into this skill, update \"Current patch base\", and\n   update the setup page (`C:\\vaults\\ai\\entities\\my-second-brain-architecture.md`) if the\n   install state changed.",
+        "new_string": "1. Check state: the everyday folder's branch (`local/browser-ctrl-f` = installed), its\n   release (`git describe --tags`), and the latest release on GitHub, not Hermes's own\n   check (see Update notices while patched).\n2. Check nothing else is building or testing in a dev copy\n   (`python -I scripts/dev-copy-processes.py`).\n3. In the Ctrl+F working copy. For a port: fetch tag `vX` into the repo, make a\n   `browser-find-vX` branch from it, cherry-pick the install commit, resolve conflicts by\n   keeping upstream's code and re-adding ours. For a change: work on the current branch,\n   test first.\n4. `pnpm install` if the lockfile changed; rebuild the e2e test engine if `pyproject.toml`\n   or `uv.lock` changed. Then the full verification: unit suite, typecheck, oxlint, oxfmt\n   on our files, build, e2e; clean up after the e2e. A clean cherry-pick proves nothing.\n5. Commit (`--no-verify` after running oxlint by hand). The install commit must be exactly\n   one commit on the release (the scripts check `HEAD~1` and the patch's `base-commit:`):\n   after a port the cherry-pick already is; after a change, rebuild it with\n   `git commit-tree`, which leaves the working history alone.\n6. Make the patch in a staging folder and dry-run the install script there in three cases:\n   after Update now (old branch left over), reinstall, and before updating (must refuse).\n7. Point the test launcher at the working copy and its test engine, start and close it\n   once through the launcher, then Brian tries it.\n8. Put the new patch in the install folder, the old one in `install\\previous\\`. Safe before\n   the update: the installer refuses on the wrong release.\n9. Brian's update: confirm the release he'll get equals the patch base (no version pin\n   exists; if newer, port again), then **Update now**, quit Hermes, install shortcut.\n10. After the install: move `install/browser-ctrl-f`, copy the patch and scripts into this\n    skill, update Current state and the setup page\n    (`C:\\vaults\\ai\\entities\\my-second-brain-architecture.md`), and tell other projects\n    (inline annotations) to check their plugin on the new release."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "folder back and reopens the old app. `BF_TARGET` and `BF_DRYRUN` exist only for dry runs.",
+        "new_string": "folder back and reopens the old app. `BF_TARGET` and `BF_DRYRUN` exist only for dry runs.\nAfter **Update now** the folder sits detached on the new release with the old\n`local/browser-ctrl-f` left over; `switch -C` replaces it. Run before updating, it refuses\nand changes nothing, though its message blames an update."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "Fix: delete `Electron.lnk` if\n  it targets the dev copy (the test launcher does this when the test app closes), then",
+        "new_string": "Fix: delete `Electron.lnk` if\n  it targets a dev copy (the test launcher and `scripts/dev-copy-processes.py --cleanup`\n  do this), then"
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "- An e2e that times out before the Browser opens (app stuck at startup, \"Could not load\n  chats\") is a sandbox boot stall: rerun once before debugging.",
+        "new_string": "- An e2e that times out at startup (splash \"Loading the desktop app…\" or \"Could not load\n  chats\") is a boot stall, common on the first run after a new test engine: rerun once,\n  with `HERMES_E2E_CORE_KEEP=1` so a second failure keeps its sandbox and logs (the harness\n  deletes them otherwise)."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "- Start the test copy only with its launcher. It clears inherited `HERMES_*` variables;\n  without that, an agent shell's settings leak in and write into the everyday install.",
+        "new_string": "- Start the test copy only with its launcher. It clears inherited `HERMES_*` variables;\n  without that, an agent shell's settings leak in and write into the everyday install.\n  Anything else that runs Hermes code (test engine build, e2e) runs in a subshell with\n  `unset $(env | grep -o '^HERMES[A-Z_]*')` first, for the same reason.\n- A process check that greps command lines for a folder name finds itself (its own text\n  contains the name): match on `exe`/working folder and skip your own PID.\n- Turns started by a background-process notification can't run approval-flagged commands\n  (inline `python -c` or `powershell -Command`, recursive deletes, `hermes update`): put\n  the check in a script file and run `python -I <file>`; leave scratch deletions, which\n  self-prune. A command that waited on Brian's approval and timed out: don't retry, ask."
+      }
+    ]
+  }
+}

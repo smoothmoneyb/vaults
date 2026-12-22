@@ -1,0 +1,19 @@
+{
+  "id": "df755cf8",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(1 ops: patch) on browser-ctrl-f-patch",
+  "origin": "background_review",
+  "created_at": 1797829640.160999,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "| Test copy (isolated, no AI) | Desktop \"Hermes TEST - Browser Ctrl+F\" -> `...\\hermes-browser-find-data\\Launch-Test-Hermes-Browser-Find.cmd` |",
+        "new_string": "| Test copy (isolated, no AI) | Desktop \"Hermes TEST - Browser Ctrl+F\" -> `...\\hermes-browser-find-data\\Launch-Test-Hermes-Browser-Find.cmd` |\n| Shared with plugin tests | The Inline Annotations plugin's isolated test app is built from this dev copy (`hermes-desktop-plugins` skill). Don't port while plugin tests run there; after a port, have the plugin suite run on the new build before Brian updates. |"
+      }
+    ]
+  }
+}
