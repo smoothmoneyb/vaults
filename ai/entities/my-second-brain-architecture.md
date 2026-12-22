@@ -1,7 +1,7 @@
 ---
 title: My second brain (architecture)
 created: 2026-12-03
-updated: 2026-12-21
+updated: 2026-12-22
 type: entity
 tags: [setup, agent]
 sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, 'C:/Users/Hermes/AppData/Local/hermes/cron/jobs.json', _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, _config-backup/skills/web/blocked-page-recovery/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/skills/web/camofox-maintenance/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/', 'C:/Users/Hermes/Projects/hermes-ctrl-f/apps/desktop/src/app/chat/right-rail/preview-find.ts', 'C:/Users/Hermes/Projects/hermes-browser-find-data/install/Install-Browser-CtrlF.cmd', 'C:/Users/Hermes/AppData/Local/hermes/SOUL.md', 'C:/Users/Hermes/AppData/Local/hermes/config.yaml', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/install-stamp.json', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/.git/HEAD', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md', 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/qqbot/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/weixin/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/accent-picker/plugin.js', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/inline-annotations/plugin.js', 'C:/Users/Hermes/Projects/hermes-inline-comments/README.md', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/apps/desktop/src/contrib/plugins-store.ts', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/auxiliary_client.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/curator.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/hermes_constants.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/hermes_cli/update_cmd.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/context_compressor.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/native_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/codex_responses_adapter.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/prepared_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/review_engine.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/subagents/config.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/tui_gateway/session_compression.py', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
@@ -37,7 +37,7 @@ flowchart LR
         logoAssets["Private plugin image folder<br/>logo.png optional<br/>classic PNG copies saved"]
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
         skills["Skills<br/>llm-wiki v2.2.0 · paper-intake v1.4.0 · built-ins<br/>papers: cited BibTeX · same-PDF reuse · newer-version check"]
-        browserFind["browser-ctrl-f-patch v1.2.0<br/>Browser Ctrl+F: installed in the everyday app<br/>removed by any Hermes update · reapply via skill"]
+        browserFind["browser-ctrl-f-patch v1.3<br/>Ctrl+F in the preview pane: web pages, HTML, Markdown<br/>removed by any Hermes update · reapply via skill"]
         jobs["Scheduled jobs<br/>Heartbeat 9 AM · Setup check 10:30 PM · Backup 11 PM<br/>Approval queue digest paused · saved Sun 11 AM Eastern"]
         pending["Pending skill edits and memory notes<br/>manual approval only"]
         archive[("Proposals archive<br/>_config-backup/proposals<br/>Queued proposals saved at 9 AM and 11 PM<br/>approval/rejection leaves copies")]
@@ -177,10 +177,12 @@ wide/square/tall PNGs, fallbacks and late-read cleanup. ^[Brian, 2026-12-04]
 
 ### Desktop Browser search
 
-Brian's **Browser Ctrl+F patch** implements webpage search inside Desktop's embedded
-Browser pane, separate from chat search. It is installed: the everyday source checkout
-is on branch `local/browser-ctrl-f` (one commit on top of v1.0.8), and the Desktop app
-is built from it. Brian has tested it in the everyday app. ^[Brian, 2026-12-21]
+Brian's **Browser Ctrl+F patch** adds Ctrl+F search to Desktop's preview pane (the
+right-hand panel), separate from chat search. Web pages and HTML files use Chromium's own
+search; rendered Markdown files use the patch's document search. Code and plain-text
+files, Source view and PDFs aren't covered yet. It is installed: the everyday source
+checkout is on branch `local/browser-ctrl-f` (one commit on top of v1.0.8), and the
+Desktop app is built from it. Brian has tested it in the everyday app. ^[Brian, 2026-12-22]
 ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/.git/HEAD]
 
 Any Hermes update replaces the patched checkout, so Browser Ctrl+F disappears until it

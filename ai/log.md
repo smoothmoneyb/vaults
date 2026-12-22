@@ -493,3 +493,7 @@ sources: []
 ## [2026-12-22] update | One Hermes test copy instead of two
 
 - Updated only `entities/my-second-brain-architecture.md` (Desktop Browser search, Desktop chat annotations, diagram, one source path) and this `log.md`: the Ctrl+F copy `hermes-ctrl-f` now holds its own Git history and is the only test copy; the older `hermes-browser-find` folder and the v1.0.3 test engine were deleted with Brian's OK. The diagram now names the highlighted passages. No settings, jobs, scripts or rules changed.
+
+## [2026-12-22] update | Ctrl+F document search installed
+
+- Updated only `entities/my-second-brain-architecture.md` (diagram node, Desktop Browser search) and this `log.md`. Brian tried Ctrl+F for Markdown and HTML files in the test app and installed it. Checked: the everyday folder is one commit on v1.0.8, identical to the tested code. Code, plain-text files, Source view and PDFs remain uncovered. Skill update `6cbd283d` (the Ctrl+F copy is now a standalone repo shared with the inline-annotations tests) is waiting for approval.
