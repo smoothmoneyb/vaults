@@ -190,7 +190,8 @@ each update: tell the agent before clicking **Update now**, so the patch is port
 tested first. ^[Brian, 2026-12-20]
 Changes are made and tested in their own copy, `C:\Users\Hermes\Projects\hermes-ctrl-f`,
 plus an isolated test app (desktop shortcut "Hermes TEST - Browser Ctrl+F") with no AI.
-The older `hermes-browser-find` copy is where the inline-annotations project tests. With
+The inline-annotations project tests against the same copy. The older
+`hermes-browser-find` folder (v1.0.3) now only holds the Git history both share. With
 Hermes closed, `Install-Browser-CtrlF.cmd` applies the patch and rebuilds the app;
 `Remove-Browser-CtrlF.cmd` returns it to the official version.
 ^[C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/SKILL.md]
