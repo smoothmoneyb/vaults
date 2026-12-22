@@ -482,3 +482,7 @@ sources: []
 ## [2026-12-21] update | Setup map reflects Sol-first fallbacks and Ctrl+F skill v1.2.0
 
 - Updated only `entities/my-second-brain-architecture.md` and this `log.md`: synchronized the diagram and text with the configured Sol → Sonnet → Astra fallback order and browser-ctrl-f-patch v1.2.0. Checked live config, skill, install stamp, backup script and annotation code; Hermes v1.0.8, the conditional release-tag download and installed annotation changes were already documented. No settings, jobs, skills, scripts, rules or approvals changed; git commit left to Nightly backup.
+
+## [2026-12-22] update | Inline Annotations: highlights, native Reply, review fixes
+
+- Updated only `entities/my-second-brain-architecture.md` (Desktop chat annotations) and this `log.md`: noted passages stay highlighted with the comment on hover; Hermes's own Reply travels with the notes; mid-reply sends go through Hermes's own send; the "hasn't shown up" clock stops while a reply runs. Installed plugin sha256 291c8500…faae after a GPT-6.3 Astra review (12 findings, all fixed), unit 330/330, and all 14 real-app tests plus the demo on a Hermes v1.0.8 test copy (three passed on a rerun after test-setup failures). No settings, jobs, skills, scripts or rules changed.

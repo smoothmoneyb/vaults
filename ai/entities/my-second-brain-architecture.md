@@ -211,14 +211,17 @@ If the patch is ever retired for good, that backup step can be deleted.
 in a finished answer shows **Add comment**, even while another reply is running. Quotes
 can span headings, lists, tables and code blocks; the chip stays inside the visible chat
 near where the mouse was released. Each quote and comment becomes a removable bubble
-above the typing box, and its comment stays editable.
+above the typing box, and its comment stays editable. While it waits, the quoted passage
+stays highlighted in the answer and hovering it shows the comment; sending or removing the
+note clears the highlight.
 ^[C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/inline-annotations/plugin.js]
 
 Waiting notes go with the next message: Enter or Hermes's send arrow sends one text
 message, each exact quote as email-style `>` lines, a blank line, its comment, then
-a divider line and anything typed, with any attached image or file. Idle, Hermes's official composer hook
-adds the notes, only to the message just sent from that chat's typing box; while a reply
-runs, the plugin sends them itself as an interrupt. Slash commands, an open `@` or `/`
+a divider line and anything typed, with any attached image or file and Hermes's own Reply
+header. Idle, Hermes's official composer hook adds the notes, only to the message just sent
+from that chat's typing box; while a reply runs, the plugin puts the whole message in the
+typing box and triggers Hermes's own send (an interrupt here; with a Reply it is queued). Slash commands, an open `@` or `/`
 menu, a queued message, a pending question or approval, or an unsaved comment edit leave
 the notes waiting, with a line saying so. A **Send N notes** button appears only when
 the typing box is empty with nothing attached, where Enter does nothing. If an update
@@ -234,7 +237,7 @@ removes a quote with its comment (Undo or Ctrl+Z brings it back). Hermes still d
 editing and resending. Colours follow the current theme.
 ^[C:/Users/Hermes/Projects/hermes-inline-comments/src/dresser.mjs]
 
-If a message with notes never shows up in the chat, a small prompt offers **Put notes
+If a message with notes never shows up in the chat (30 seconds with no reply running), a small prompt offers **Put notes
 back**. Right-click the typing box ▸ **Recover notes…** puts a chat's latest or up to 10
 earlier saved batches back as bubbles. Recovery never resends or overwrites a newer
 draft. Notes and recovery history are shared between Desktop windows, but duplicate
