@@ -281,6 +281,10 @@ tests and an isolated test app (no AI) are in
   instead, with a 75% minimum for windows below 512,000 tokens. Switching models can
   carry the previous percentage into the new window. There are no per-model overrides.
   ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/tui_gateway/session_compression.py] ^[C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/context_compressor.py] ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml]
+- **Context-window overrides:** `model_overrides` sets `claude-opus-5-6` and
+  `claude-sonnet-5-6` (Claude subscription provider) to 1,000,000 tokens, because the
+  plugin's model table doesn't list them yet and reports 200K. Delete the entries once a
+  plugin update lists both as 1M. ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml]
 - **Helper jobs:** chat titles and MCP run on Kimi K3.1. Vision uses GPT-6.3 Astra;
   voice chat uses Sol. ^[C:/Users/Hermes/AppData/Local/hermes/config.yaml]
 - **Skill curator:** configured for `claude-opus-5-5[1m]` through

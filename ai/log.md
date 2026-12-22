@@ -486,3 +486,6 @@ sources: []
 ## [2026-12-22] update | Inline Annotations: highlights, native Reply, review fixes
 
 - Updated only `entities/my-second-brain-architecture.md` (Desktop chat annotations) and this `log.md`: noted passages stay highlighted with the comment on hover; Hermes's own Reply travels with the notes; mid-reply sends go through Hermes's own send; the "hasn't shown up" clock stops while a reply runs. Installed plugin sha256 291c8500…faae after a GPT-6.3 Astra review (12 findings, all fixed), unit 330/330, and all 14 real-app tests plus the demo on a Hermes v1.0.8 test copy (three passed on a rerun after test-setup failures). No settings, jobs, skills, scripts or rules changed.
+
+## [2026-12-22] update | Setup map: context-window overrides for Opus/Sonnet 5.6
+- Added a Models line: config.yaml model_overrides sets claude-opus-5-6 and claude-sonnet-5-6 to 1M until the Claude subscription plugin lists them.
