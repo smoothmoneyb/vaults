@@ -4,7 +4,7 @@ created: 2026-12-03
 updated: 2026-12-21
 type: entity
 tags: [setup, agent]
-sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, 'C:/Users/Hermes/AppData/Local/hermes/cron/jobs.json', _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, _config-backup/skills/web/blocked-page-recovery/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/skills/web/camofox-maintenance/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/', 'C:/Users/Hermes/Projects/hermes-browser-find/apps/desktop/src/app/chat/right-rail/preview-find.ts', 'C:/Users/Hermes/Projects/hermes-browser-find-data/install/Install-Browser-CtrlF.cmd', 'C:/Users/Hermes/AppData/Local/hermes/SOUL.md', 'C:/Users/Hermes/AppData/Local/hermes/config.yaml', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/install-stamp.json', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/.git/HEAD', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md', 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/qqbot/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/weixin/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/accent-picker/plugin.js', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/inline-annotations/plugin.js', 'C:/Users/Hermes/Projects/hermes-inline-comments/README.md', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/apps/desktop/src/contrib/plugins-store.ts', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/auxiliary_client.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/curator.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/hermes_constants.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/hermes_cli/update_cmd.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/context_compressor.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/native_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/codex_responses_adapter.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/prepared_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/review_engine.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/subagents/config.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/tui_gateway/session_compression.py', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
+sources: [_config-backup/config.yaml, _config-backup/cron-jobs.json, 'C:/Users/Hermes/AppData/Local/hermes/cron/jobs.json', _config-backup/SOUL.md, _config-backup/scripts/vault-backup.py, _config-backup/scripts/heartbeat.py, _config-backup/scripts/pending_review.py, _config-backup/proposals/README.md, _config-backup/skills/research/paper-intake/SKILL.md, _config-backup/skills/web/blocked-page-recovery/SKILL.md, 'C:/Users/Hermes/AppData/Local/hermes/skills/web/camofox-maintenance/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/SKILL.md', 'C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/', 'C:/Users/Hermes/Projects/hermes-ctrl-f/apps/desktop/src/app/chat/right-rail/preview-find.ts', 'C:/Users/Hermes/Projects/hermes-browser-find-data/install/Install-Browser-CtrlF.cmd', 'C:/Users/Hermes/AppData/Local/hermes/SOUL.md', 'C:/Users/Hermes/AppData/Local/hermes/config.yaml', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/install-stamp.json', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/.git/HEAD', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/camofox/README.md', 'C:/Users/Hermes/AppData/Local/hermes/plugins/claude-subscription-directsdk-experimental/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/google/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/hermes-mobile-app-connector/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/qqbot/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/plugins/weixin/plugin.yaml', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/accent-picker/plugin.js', 'C:/Users/Hermes/AppData/Local/hermes/desktop-plugins/inline-annotations/plugin.js', 'C:/Users/Hermes/Projects/hermes-inline-comments/README.md', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/apps/desktop/src/contrib/plugins-store.ts', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/auxiliary_client.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/curator.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/hermes_constants.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/hermes_cli/update_cmd.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/context_compressor.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/native_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/codex_responses_adapter.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/prepared_compaction.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/review_engine.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/agent/subagents/config.py', 'C:/Users/Hermes/AppData/Local/hermes/hermes-agent/tui_gateway/session_compression.py', AGENTS.md, ai/AGENTS.md, ai/SCHEMA.md, .gitignore]
 confidence: high
 ---
 
@@ -33,7 +33,7 @@ flowchart LR
         login["Sites requiring login<br/>Brian signs in via Desktop's in-app browser<br/>No private links to recovery services"]
         logo["Desktop appearance<br/>Classic Hermes Logo v1.1.0<br/>classic default · optional PNG"]
         accent["Desktop appearance<br/>Accent Picker installed<br/>optional status-bar color picker"]
-        annotations["Desktop chat<br/>Inline Annotations v0.1.0 (Brian's own)<br/>quote/comment bubbles sent with Enter · shared drafts and recovery"]
+        annotations["Desktop chat<br/>Inline Annotations v0.1.0 (Brian's own)<br/>quote/comment bubbles sent with Enter · noted passages highlighted · shared drafts and recovery"]
         logoAssets["Private plugin image folder<br/>logo.png optional<br/>classic PNG copies saved"]
         rules["Rule files<br/>SOUL · USER · AGENTS · SCHEMA"]
         skills["Skills<br/>llm-wiki v2.2.0 · paper-intake v1.4.0 · built-ins<br/>papers: cited BibTeX · same-PDF reuse · newer-version check"]
@@ -190,9 +190,9 @@ each update: tell the agent before clicking **Update now**, so the patch is port
 tested first. ^[Brian, 2026-12-20]
 Changes are made and tested in their own copy, `C:\Users\Hermes\Projects\hermes-ctrl-f`,
 plus an isolated test app (desktop shortcut "Hermes TEST - Browser Ctrl+F") with no AI.
-The inline-annotations project tests against the same copy. The older
-`hermes-browser-find` folder (v1.0.3) now only holds the Git history both share. With
-Hermes closed, `Install-Browser-CtrlF.cmd` applies the patch and rebuilds the app;
+The copy holds its own Git history, and the inline-annotations project tests against it
+too. `hermes-browser-find-data` beside it holds the test engine, the test app's launcher and
+the install scripts. With Hermes closed, `Install-Browser-CtrlF.cmd` applies the patch and rebuilds the app;
 `Remove-Browser-CtrlF.cmd` returns it to the official version.
 ^[C:/Users/Hermes/AppData/Local/hermes/skills/software-development/browser-ctrl-f-patch/SKILL.md]
 ^[C:/Users/Hermes/Projects/hermes-ctrl-f/apps/desktop/src/app/chat/right-rail/preview-find.ts]
@@ -222,9 +222,9 @@ message, each exact quote as email-style `>` lines, a blank line, its comment, t
 a divider line and anything typed, with any attached image or file and Hermes's own Reply
 header. Idle, Hermes's official composer hook adds the notes, only to the message just sent
 from that chat's typing box; while a reply runs, the plugin puts the whole message in the
-typing box and triggers Hermes's own send (an interrupt here; with a Reply it is queued). Slash commands, an open `@` or `/`
-menu, a queued message, a pending question or approval, or an unsaved comment edit leave
-the notes waiting, with a line saying so. A **Send N notes** button appears only when
+typing box and triggers Hermes's own send (an interrupt here; with a Reply it is queued).
+Slash commands, an open `@` or `/` menu, a queued message, a pending question or approval,
+or an unsaved comment edit leave the notes waiting, with a line saying so. A **Send N notes** button appears only when
 the typing box is empty with nothing attached, where Enter does nothing. If an update
 removes the hook, the button does every send with notes and the bubbles say *Normal
 Send/Enter sends ONLY typed text and attachments. Notes not included.*
@@ -238,8 +238,8 @@ removes a quote with its comment (Undo or Ctrl+Z brings it back). Hermes still d
 editing and resending. Colours follow the current theme.
 ^[C:/Users/Hermes/Projects/hermes-inline-comments/src/dresser.mjs]
 
-If a message with notes never shows up in the chat (30 seconds with no reply running), a small prompt offers **Put notes
-back**. Right-click the typing box ▸ **Recover notes…** puts a chat's latest or up to 10
+If a message with notes never shows up in the chat (30 seconds with no reply running), a
+small prompt offers **Put notes back**. Right-click the typing box ▸ **Recover notes…** puts a chat's latest or up to 10
 earlier saved batches back as bubbles. Recovery never resends or overwrites a newer
 draft. Notes and recovery history are shared between Desktop windows, but duplicate
 sends from two windows are not blocked.

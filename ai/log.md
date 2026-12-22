@@ -489,3 +489,7 @@ sources: []
 
 ## [2026-12-22] update | Setup map: context-window overrides for Opus/Sonnet 5.6
 - Added a Models line: config.yaml model_overrides sets claude-opus-5-6 and claude-sonnet-5-6 to 1M until the Claude subscription plugin lists them.
+
+## [2026-12-22] update | One Hermes test copy instead of two
+
+- Updated only `entities/my-second-brain-architecture.md` (Desktop Browser search, Desktop chat annotations, diagram, one source path) and this `log.md`: the Ctrl+F copy `hermes-ctrl-f` now holds its own Git history and is the only test copy; the older `hermes-browser-find` folder and the v1.0.3 test engine were deleted with Brian's OK. The diagram now names the highlighted passages. No settings, jobs, scripts or rules changed.
