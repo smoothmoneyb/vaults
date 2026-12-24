@@ -1,0 +1,18 @@
+{
+  "id": "76da1285",
+  "subsystem": "memory",
+  "action": "batch",
+  "summary": "apply 1 op(s) to memory: - add: Hermes Desktop here is a source install carrying Brian's personal Ctrl+F patch (preview pane: Browser, HTML, Mark",
+  "origin": "background_review",
+  "created_at": 1797930482.8898811,
+  "payload": {
+    "action": "batch",
+    "target": "memory",
+    "operations": [
+      {
+        "action": "add",
+        "content": "Hermes Desktop here is a source install carrying Brian's personal Ctrl+F patch (preview pane: Browser, HTML, Markdown; branch local/browser-ctrl-f; skill browser-ctrl-f-patch). Every Hermes update drops it and the patch fits one exact release, so it gets ported and tested in C:\\Users\\Hermes\\Projects\\hermes-ctrl-f before Brian clicks Update now. C:\\Users\\Hermes\\Projects\\hermes-browser-find is the inline-annotations project's test copy."
+      }
+    ]
+  }
+}

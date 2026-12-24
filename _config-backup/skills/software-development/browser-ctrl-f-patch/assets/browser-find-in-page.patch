@@ -1,53 +1,60 @@
-From 133c74ef699e6833f75f83d0a477b8900b003ae8 Mon Sep 17 00:00:00 2001
+From d7b36bed627042f59e900f06bb382492cb132e20 Mon Sep 17 00:00:00 2001
 From: Hermes Agent <hermes@localhost>
-Date: Wed, 16 Dec 2026 02:30:59 -0500
-Subject: [PATCH] feat(desktop): Ctrl/Cmd+F find-in-page for the embedded
- Browser
+Date: Mon, 21 Dec 2026 02:29:04 -0500
+Subject: [PATCH] feat(desktop): Ctrl/Cmd+F find-in-page for the Browser and
+ document previews
 
-Searches the Browser pane's web page with Chromium's native find
-(findInPage / found-in-page / stopFindInPage), separate from chat search.
+Ctrl/Cmd+F in the preview pane searches what it shows, with a copy of
+Hermes's chat search box docked at the pane's top right:
 
-- The find bar looks exactly like Hermes's chat search box and appears in
-  the same spot when the Browser is the rightmost pane; its fixed-width
-  counter keeps it still as counts change. Live match count,
-  Enter/Shift+Enter, arrows, Ctrl/Cmd+G stepping.
-- Shortcut keys reach the page through a guest before-input-event bridge
-  that follows the user's (rebound or cleared) find bindings.
-- An open search claims keys only while focus is inside its own Browser
-  pane; Escape in chat or the address bar keeps its normal meaning.
-- Closes on top-level navigation; retries a query issued before the page
-  is ready; publishes the page id once it attaches.
-- Tests: renderer (incl. parity with the chat find bar), preload/main
-  bridge, and a real-app Playwright e2e (counts, keys, look, position).
+- Web pages and HTML files: Chromium's native find in the webview
+  (findInPage / found-in-page / stopFindInPage), including when the key is
+  pressed inside the page (main-process shortcut bridge).
+- Rendered Markdown: a DOM search painted with the CSS Custom Highlight
+  API (preview-find-document.ts), case-insensitive, whitespace-tolerant,
+  never across blocks; it recounts when the file changes on disk.
+
+Enter / Shift+Enter, the arrow buttons and Ctrl+G / Ctrl+Shift+G step;
+Escape closes. Keys belong to the pane holding focus, or to the pane
+clicked last when a click on plain text leaves focus on <body>; chat
+search keeps working everywhere else.
 ---
- apps/desktop/e2e/core/browser-find.spec.ts    | 201 ++++++++
+ apps/desktop/e2e/core/browser-find.spec.ts    | 206 +++++++++
+ apps/desktop/e2e/core/document-find.spec.ts   | 215 +++++++++
  apps/desktop/electron/main.ts                 |  26 +-
  .../preload-preview-find-shortcuts.test.ts    |  35 ++
  apps/desktop/electron/preload.ts              |   9 +
  .../electron/preview-find-shortcuts.test.ts   | 437 ++++++++++++++++++
  .../electron/preview-find-shortcuts.ts        | 282 +++++++++++
- .../app/chat/right-rail/preview-find-bar.tsx  | 194 ++++++++
+ .../app/chat/right-rail/preview-find-bar.tsx  | 360 +++++++++++++++
+ .../right-rail/preview-find-document.test.tsx | 368 +++++++++++++++
+ .../chat/right-rail/preview-find-document.ts  | 289 ++++++++++++
  .../right-rail/preview-find-in-page.test.tsx  | 331 +++++++++++++
- .../src/app/chat/right-rail/preview-find.ts   | 147 ++++++
- .../src/app/chat/right-rail/preview-nav.ts    |  39 +-
- .../src/app/chat/right-rail/preview-pane.tsx  |  83 ++--
+ .../src/app/chat/right-rail/preview-find.css  |  12 +
+ .../src/app/chat/right-rail/preview-find.ts   | 171 +++++++
+ .../src/app/chat/right-rail/preview-nav.ts    |  85 +++-
+ .../src/app/chat/right-rail/preview-pane.tsx  | 113 +++--
  apps/desktop/src/app/hooks/use-keybinds.ts    |  72 ++-
  apps/desktop/src/global.d.ts                  |   9 +
- 13 files changed, 1815 insertions(+), 50 deletions(-)
+ 17 files changed, 2969 insertions(+), 51 deletions(-)
  create mode 100644 apps/desktop/e2e/core/browser-find.spec.ts
+ create mode 100644 apps/desktop/e2e/core/document-find.spec.ts
  create mode 100644 apps/desktop/electron/preload-preview-find-shortcuts.test.ts
  create mode 100644 apps/desktop/electron/preview-find-shortcuts.test.ts
  create mode 100644 apps/desktop/electron/preview-find-shortcuts.ts
  create mode 100644 apps/desktop/src/app/chat/right-rail/preview-find-bar.tsx
+ create mode 100644 apps/desktop/src/app/chat/right-rail/preview-find-document.test.tsx
+ create mode 100644 apps/desktop/src/app/chat/right-rail/preview-find-document.ts
  create mode 100644 apps/desktop/src/app/chat/right-rail/preview-find-in-page.test.tsx
+ create mode 100644 apps/desktop/src/app/chat/right-rail/preview-find.css
  create mode 100644 apps/desktop/src/app/chat/right-rail/preview-find.ts
 
 diff --git a/apps/desktop/e2e/core/browser-find.spec.ts b/apps/desktop/e2e/core/browser-find.spec.ts
 new file mode 100644
-index 0000000000..6a53634d92
+index 0000000000..9609697a11
 --- /dev/null
 +++ b/apps/desktop/e2e/core/browser-find.spec.ts
-@@ -0,0 +1,201 @@
+@@ -0,0 +1,206 @@
 +import { createServer } from 'node:http'
 +import * as path from 'node:path'
 +
@@ -126,6 +133,11 @@ index 0000000000..6a53634d92
 +    )
 +    application = app
 +    await waitForInteractive(app, page)
++    // A Browser tab offers "Stay signed in to your sites" once the backend reports a default browser
++    // on this machine, at no fixed moment. Answer it the way a user would whenever it shows.
++    await page.addLocatorHandler(page.getByRole('dialog').filter({ hasText: 'Stay signed in to your sites' }), dialog =>
++      dialog.getByRole('button', { name: "Don't show again" }).click()
++    )
 +    await page.keyboard.press('Control+Shift+l')
 +    const addressInput = page.getByRole('textbox', { name: 'Address' })
 +    await expect(addressInput).toBeVisible()
@@ -246,6 +258,227 @@ index 0000000000..6a53634d92
 +    await application?.close().catch(() => undefined)
 +    await provider.close()
 +    await new Promise<void>((resolve, reject) => fixture.close(error => (error ? reject(error) : resolve())))
++    box.cleanup()
++  }
++})
+diff --git a/apps/desktop/e2e/core/document-find.spec.ts b/apps/desktop/e2e/core/document-find.spec.ts
+new file mode 100644
+index 0000000000..bdc389e881
+--- /dev/null
++++ b/apps/desktop/e2e/core/document-find.spec.ts
+@@ -0,0 +1,215 @@
++import * as fs from 'node:fs'
++import * as path from 'node:path'
++
++import { type ElectronApplication, expect, type Locator, test } from '@playwright/test'
++import type { KeyboardInputEvent } from 'electron'
++
++import {
++  composer,
++  coreAppEnv,
++  createCoreSandbox,
++  launchCoreApp,
++  send,
++  waitForInteractive,
++  writeProviderHome
++} from './harness'
++import { startScriptedProvider } from './provider'
++
++// What a find bar looks like after the real stylesheets apply, minus where it sits and how wide
++// its query field is (the same measure browser-find.spec.ts uses).
++const findBarLook = (bar: Locator) =>
++  bar.evaluate(element => {
++    const css = (node: Element | null, fixedWidth: boolean) => {
++      if (!node) {
++        return null
++      }
++      const style = getComputedStyle(node)
++
++      return {
++        border: style.borderTopColor,
++        color: style.color,
++        font: `${style.fontSize} ${style.fontWeight} ${style.fontFamily}`,
++        height: style.height,
++        radius: style.borderTopLeftRadius,
++        shadow: style.boxShadow,
++        ...(fixedWidth ? { width: style.width } : {})
++      }
++    }
++
++    return {
++      bar: { ...css(element, false), background: getComputedStyle(element).backgroundColor },
++      buttons: Array.from(element.querySelectorAll('button'), button => css(button, true)),
++      count: css(element.querySelector('[aria-live]'), true),
++      input: css(element.querySelector('input'), false)
++    }
++  })
++
++// Real Electron shell, renderer and file previews. A scripted reply links two files; the test opens
++// each from its chat card, the way a user does, and searches it with Ctrl+F.
++test('Ctrl+F searches a Markdown file and an HTML file open in the preview pane', async () => {
++  const box = createCoreSandbox('document-find')
++  const provider = await startScriptedProvider()
++  const docs = path.join(box.root, 'docs')
++  fs.mkdirSync(docs, { recursive: true })
++  const notes = path.join(docs, 'notes.md').replaceAll('\\', '/')
++  const html = path.join(docs, 'page.html').replaceAll('\\', '/')
++  const filler = Array.from({ length: 60 }, (_, index) => `Filler paragraph number ${index}.`)
++  fs.writeFileSync(
++    notes,
++    [
++      '# Needle notes',
++      'A needle sits in **bold needle** text.',
++      ...filler,
++      'The last needle is far down the page.'
++    ].join('\n\n')
++  )
++  fs.writeFileSync(
++    html,
++    '<!doctype html><html><body style="background:#fff;color:#111"><p>needle one</p><p>needle two</p></body></html>'
++  )
++  provider.script('U1-docfind', [{ text: [`Notes: [notes.md](${notes})\n\nPage: [page.html](${html})`] }])
++  writeProviderHome(box.hermesHome, provider.url)
++  let application: ElectronApplication | undefined
++  try {
++    const { app, page } = await launchCoreApp(
++      coreAppEnv(box, {
++        // See browser-find.spec.ts: keeps a developer's live gateway from making this one stand down.
++        HERMES_GATEWAY_LOCK_DIR: path.join(box.root, 'locks')
++      })
++    )
++    application = app
++    await waitForInteractive(app, page)
++    await send(page, 'Open the files for U1-docfind', 'Enter')
++    const openButtons = page.getByRole('button', { name: 'Open preview' })
++    await expect(openButtons).toHaveCount(2, { timeout: 60_000 })
++
++    // ── Markdown ────────────────────────────────────────────────────────────────────────────────
++    await openButtons.first().click()
++    const pane = page.locator('[data-preview-document]').filter({ visible: true })
++    const markdown = pane.locator('[data-preview-markdown]')
++    await expect(markdown).toContainText('Needle notes', { timeout: 30_000 })
++    // Click plain text, as a reader does: it leaves keyboard focus on the page body.
++    await markdown.getByText('Filler paragraph number 3.', { exact: true }).click()
++    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true)
++    await page.keyboard.press('Control+f')
++    const bar = pane.locator('[role="search"]')
++    const search = bar.getByRole('searchbox', { name: 'Find in page' })
++    await expect(search).toBeFocused()
++    await expect(page.locator('[data-slot="find-bar"]')).toHaveCount(1)
++    const counter = bar.getByText(/^\d+\/\d+$/)
++    await search.fill('needle')
++    await expect(counter).toHaveText('1/4')
++    await search.press('Enter')
++    await expect(counter).toHaveText('2/4')
++    // Three matches on screen: the current one orange, the others yellow.
++    await page.screenshot({ path: test.info().outputPath('markdown-find-top.png') })
++    await search.press('Shift+Enter')
++    await search.press('Shift+Enter')
++    await expect(counter).toHaveText('4/4')
++
++    // The fourth match is far below the fold: it was scrolled into view, below the search box.
++    const placement = await page.evaluate(() => {
++      const range = [...(CSS.highlights.get('hermes-preview-find-active') ?? [])][0] as Range | undefined
++      const scroller = document.querySelector('[data-preview-markdown]')?.parentElement
++      const box = document.querySelector('[data-preview-document] [role="search"]')?.getBoundingClientRect()
++      if (!range || !scroller || !box) {
++        return null
++      }
++      const match = range.getBoundingClientRect()
++      const view = scroller.getBoundingClientRect()
++
++      return {
++        all: CSS.highlights.get('hermes-preview-find')?.size,
++        scrolled: scroller.scrollTop,
++        text: range.toString(),
++        visible: match.top >= Math.max(view.top, box.bottom) && match.bottom <= view.bottom
++      }
++    })
++    expect(placement).toEqual({ all: 4, scrolled: expect.any(Number), text: 'needle', visible: true })
++    expect(placement!.scrolled).toBeGreaterThan(0)
++    await page.screenshot({ path: test.info().outputPath('markdown-find.png') })
++    const documentBox = await bar.boundingBox()
++    const documentLook = await findBarLook(bar)
++
++    // Ctrl+G with focus back on the page body (after a click on plain text) still steps this search.
++    await markdown.getByText('Filler paragraph number 5.', { exact: true }).click()
++    await page.keyboard.press('Control+g')
++    await expect(counter).toHaveText('1/4')
++    await page.keyboard.press('Escape')
++    await expect(bar).toHaveCount(0)
++    expect(await page.evaluate(() => CSS.highlights.has('hermes-preview-find'))).toBe(false)
++
++    // Chat search is untouched, and the document box is a copy of it.
++    await composer(page).click()
++    await page.keyboard.press('Control+f')
++    const chatBar = page.locator('[data-slot="find-bar"]')
++    await expect(chatBar).toBeVisible()
++    await expect(pane.locator('[role="search"]')).toHaveCount(0)
++    await chatBar.getByRole('searchbox').fill('needle')
++    await expect(chatBar.getByText(/^\d+\/\d+$/)).toBeVisible()
++    await page.screenshot({ path: test.info().outputPath('chat-find.png') })
++    expect(documentLook).toEqual(await findBarLook(chatBar))
++    const chatBox = await chatBar.boundingBox()
++    test.info().annotations.push({
++      description: `document ${JSON.stringify(documentBox)} vs chat ${JSON.stringify(chatBox)}`,
++      type: 'find-bar boxes'
++    })
++    await page.keyboard.press('Escape')
++    await expect(chatBar).toHaveCount(0)
++
++    // ── HTML file: shown in the Browser's page view, so Chromium's own search ───────────────────
++    // An open file's card says "Hide" instead, so the HTML file's button is the only one left.
++    await expect(openButtons).toHaveCount(1)
++    await openButtons.click()
++    const guestElement = page.locator('[data-preview-browser] webview').filter({ visible: true })
++    await expect(guestElement).toBeVisible({ timeout: 30_000 })
++    let guestId = 0
++    await expect
++      .poll(async () => {
++        guestId = await guestElement.evaluate(element => {
++          try {
++            return (element as unknown as { getWebContentsId: () => number }).getWebContentsId()
++          } catch {
++            return 0
++          }
++        })
++        return (
++          guestId > 0 && (await app.evaluate(({ webContents }, id) => webContents.fromId(id)?.isLoading(), guestId))
++        )
++      })
++      .toBe(false)
++    const guestKey = async (keyCode: string, modifiers: NonNullable<KeyboardInputEvent['modifiers']> = []) => {
++      await app.evaluate(
++        ({ webContents }, input) => {
++          const guest = webContents.fromId(input.guestId)
++          if (!guest) {
++            throw new Error('preview guest disappeared')
++          }
++          guest.sendInputEvent({ type: 'keyDown', keyCode: input.keyCode, modifiers: input.modifiers })
++          guest.sendInputEvent({ type: 'keyUp', keyCode: input.keyCode, modifiers: input.modifiers })
++        },
++        { guestId, keyCode, modifiers }
++      )
++    }
++    const frame = await guestElement.boundingBox()
++    if (!frame) {
++      throw new Error('webview has no layout box')
++    }
++    await guestElement.click({ position: { x: frame.width - 24, y: frame.height - 24 } })
++    await guestKey('F', ['control'])
++    const htmlBar = page.locator('[data-preview-browser]').filter({ visible: true }).locator('[role="search"]')
++    const htmlSearch = htmlBar.getByRole('searchbox', { name: 'Find in page' })
++    await expect(htmlSearch).toBeFocused()
++    await htmlSearch.fill('needle')
++    await expect(htmlBar.getByText(/^\d+\/\d+$/)).toHaveText('1/2')
++    await htmlSearch.press('Enter')
++    await expect(htmlBar.getByText(/^\d+\/\d+$/)).toHaveText('2/2')
++    await page.screenshot({ path: test.info().outputPath('html-find.png') })
++    await htmlSearch.press('Escape')
++    await expect(htmlBar).toHaveCount(0)
++  } finally {
++    await application?.close().catch(() => undefined)
++    await provider.close()
 +    box.cleanup()
 +  }
 +})
@@ -1109,10 +1342,12 @@ index 0000000000..374dcd790e
 +}
 diff --git a/apps/desktop/src/app/chat/right-rail/preview-find-bar.tsx b/apps/desktop/src/app/chat/right-rail/preview-find-bar.tsx
 new file mode 100644
-index 0000000000..1f0de2623d
+index 0000000000..09c6f82d0b
 --- /dev/null
 +++ b/apps/desktop/src/app/chat/right-rail/preview-find-bar.tsx
-@@ -0,0 +1,194 @@
+@@ -0,0 +1,360 @@
++import './preview-find.css'
++
 +import { type RefObject, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 +
 +import { Tip } from '@/components/ui/tooltip'
@@ -1120,33 +1355,38 @@ index 0000000000..1f0de2623d
 +import { formatMatchLabel } from '@/lib/find-in-page'
 +
 +import type { PreviewFindCommands, PreviewFindWebview } from './preview-find'
++import { clearMatches, findDocumentRoot, findTextRanges, paintMatches, revealRange } from './preview-find-document'
 +
++interface Matches {
++  activeMatchOrdinal: number
++  count: number
++}
++
++const NO_MATCHES: Matches = { activeMatchOrdinal: 0, count: 0 }
++
++interface FindBarProps {
++  commandsRef: RefObject<PreviewFindCommands | null>
++  focusRequest: number
++  onClose: (restoreFocus?: boolean) => void
++}
++
++/** Search a web page or HTML file with Chromium's own find (matches, counts and scrolling). */
 +export function PreviewFindBar({
 +  commandsRef,
 +  focusRequest,
 +  onClose,
 +  onGuestReady,
 +  webviewRef
-+}: {
-+  commandsRef: RefObject<PreviewFindCommands | null>
-+  focusRequest: number
-+  onClose: (restoreFocus?: boolean) => void
++}: FindBarProps & {
 +  onGuestReady: () => void
 +  webviewRef: RefObject<PreviewFindWebview | null>
 +}) {
-+  const { t } = useI18n()
-+  const inputRef = useRef<HTMLInputElement>(null)
 +  const requestRef = useRef<number | null>(null)
 +  const [query, setQuery] = useState('')
 +  const queryRef = useRef('')
-+  const [matches, setMatches] = useState({ activeMatchOrdinal: 0, count: 0 })
++  const [matches, setMatches] = useState(NO_MATCHES)
 +  const waitingForReady = useRef(false)
 +  const [pending, setPending] = useState(false)
-+
-+  useEffect(() => {
-+    inputRef.current?.focus({ preventScroll: true })
-+    inputRef.current?.select()
-+  }, [focusRequest])
 +
 +  const search = useCallback(
 +    (value: string, findNext: boolean, forward: boolean) => {
@@ -1176,8 +1416,6 @@ index 0000000000..1f0de2623d
 +    },
 +    [search]
 +  )
-+
-+  useImperativeHandle(commandsRef, () => ({ step }), [step])
 +
 +  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- teardown invalidates a native request id, not a reactive state mirror
 +  useEffect(() => {
@@ -1221,6 +1459,172 @@ index 0000000000..1f0de2623d
 +  }, [onClose, onGuestReady, search, webviewRef])
 +
 +  return (
++    <FindBox
++      commandsRef={commandsRef}
++      focusRequest={focusRequest}
++      label={pending ? '…' : formatMatchLabel(query, matches.activeMatchOrdinal, matches.count)}
++      onClose={onClose}
++      onQuery={value => {
++        queryRef.current = value
++        setQuery(value)
++        setMatches(NO_MATCHES)
++        search(value, true, true)
++      }}
++      onStep={step}
++      pending={pending}
++      query={query}
++    />
++  )
++}
++
++/** Search a rendered document (Markdown) in the pane: matching and painting live in preview-find-document.ts. */
++export function PreviewDocumentFindBar({
++  commandsRef,
++  containerRef,
++  focusRequest,
++  onClose
++}: FindBarProps & {
++  /** The pane's content area; the document inside it can be replaced (reload, view switch). */
++  containerRef: RefObject<HTMLElement | null>
++}) {
++  const [query, setQuery] = useState('')
++  const queryRef = useRef('')
++  const [matches, setMatches] = useState(NO_MATCHES)
++  const rangesRef = useRef<Range[]>([])
++  const activeRef = useRef(-1)
++  const boxRef = useRef<HTMLDivElement>(null)
++  // Identity for the shared highlight registry, so closing never clears another pane's search.
++  const [owner] = useState(() => ({}))
++
++  const show = useCallback(
++    (ranges: Range[], active: number, reveal: boolean) => {
++      rangesRef.current = ranges
++      activeRef.current = active
++      paintMatches(owner, ranges, active)
++
++      if (reveal && ranges[active]) {
++        revealRange(ranges[active], boxRef.current)
++      }
++
++      setMatches({ activeMatchOrdinal: active + 1, count: ranges.length })
++    },
++    [owner]
++  )
++
++  const search = useCallback(
++    (value: string, forward: boolean) => {
++      const root = findDocumentRoot(containerRef.current)
++      const ranges = root && value ? findTextRanges(root, value) : []
++      show(ranges, ranges.length === 0 ? -1 : forward ? 0 : ranges.length - 1, true)
++    },
++    [containerRef, show]
++  )
++
++  const step = useCallback(
++    (forward: boolean) => {
++      const ranges = rangesRef.current
++
++      if (!queryRef.current) {
++        return
++      }
++
++      if (ranges.length === 0 || activeRef.current < 0) {
++        search(queryRef.current, forward)
++
++        return
++      }
++
++      show(ranges, (activeRef.current + (forward ? 1 : -1) + ranges.length) % ranges.length, true)
++    },
++    [search, show]
++  )
++
++  // The document re-renders under an open search (the file changed on disk, code blocks finished
++  // highlighting): recount, keeping the user's place. A refresh shows a loader for a moment, so the
++  // search waits for the document to come back; any other view (Source, Edit, a diff) closes it.
++  useEffect(() => {
++    const container = containerRef.current
++
++    if (!container) {
++      return
++    }
++
++    const observer = new MutationObserver(records => {
++      if (records.every(record => boxRef.current?.contains(record.target))) {
++        return
++      }
++
++      const root = findDocumentRoot(container)
++
++      if (!root) {
++        if (!container.querySelector('[role="status"]')) {
++          onClose()
++        }
++
++        return
++      }
++
++      if (queryRef.current) {
++        const ranges = findTextRanges(root, queryRef.current)
++        show(ranges, ranges.length === 0 ? -1 : Math.min(Math.max(activeRef.current, 0), ranges.length - 1), false)
++      }
++    })
++    observer.observe(container, { characterData: true, childList: true, subtree: true })
++
++    return () => {
++      observer.disconnect()
++      clearMatches(owner)
++    }
++  }, [containerRef, onClose, owner, show])
++
++  return (
++    <FindBox
++      boxRef={boxRef}
++      commandsRef={commandsRef}
++      focusRequest={focusRequest}
++      label={formatMatchLabel(query, matches.activeMatchOrdinal, matches.count)}
++      onClose={onClose}
++      onQuery={value => {
++        queryRef.current = value
++        setQuery(value)
++        search(value, true)
++      }}
++      onStep={step}
++      pending={false}
++      query={query}
++    />
++  )
++}
++
++function FindBox({
++  boxRef,
++  commandsRef,
++  focusRequest,
++  label,
++  onClose,
++  onQuery,
++  onStep,
++  pending,
++  query
++}: FindBarProps & {
++  boxRef?: RefObject<HTMLDivElement | null>
++  label: string
++  onQuery: (value: string) => void
++  onStep: (forward: boolean) => void
++  pending: boolean
++  query: string
++}) {
++  const { t } = useI18n()
++  const inputRef = useRef<HTMLInputElement>(null)
++
++  useEffect(() => {
++    inputRef.current?.focus({ preventScroll: true })
++    inputRef.current?.select()
++  }, [focusRequest])
++
++  useImperativeHandle(commandsRef, () => ({ step: onStep }), [onStep])
++
++  return (
 +    <div
 +      // A copy of Hermes's chat search box (components/find-bar.tsx), placed where that box
 +      // appears when the Browser is the rightmost pane, so switching between them shows no change.
@@ -1237,6 +1641,7 @@ index 0000000000..1f0de2623d
 +      // them. 400 is literal: the redesign maps Tailwind's font-normal to 500 (tokens/type.css).
 +      className="pointer-events-auto absolute right-2.25 z-40 flex max-w-[calc(100%-7.5rem)] items-center gap-2 rounded-lg border border-(--ui-stroke-tertiary) bg-(--ui-surface-background) px-2 py-1.5 font-(family-name:--dt-font-sans) font-[400] text-(--dt-foreground) shadow-md [&>button]:shrink-0"
 +      data-slot="find-bar"
++      ref={boxRef}
 +      role="search"
 +      style={{ top: 0 }}
 +    >
@@ -1245,13 +1650,7 @@ index 0000000000..1f0de2623d
 +        autoComplete="off"
 +        className="h-6 w-40 min-w-0 shrink bg-transparent text-xs text-(--ui-text-primary) placeholder:text-(--ui-text-tertiary) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
 +        data-preview-find-input=""
-+        onChange={event => {
-+          const value = event.target.value
-+          queryRef.current = value
-+          setQuery(value)
-+          setMatches({ activeMatchOrdinal: 0, count: 0 })
-+          search(value, true, true)
-+        }}
++        onChange={event => onQuery(event.target.value)}
 +        placeholder={t.keybinds.actions['view.findInPage'] ?? 'Find in page'}
 +        ref={inputRef}
 +        type="search"
@@ -1264,7 +1663,7 @@ index 0000000000..1f0de2623d
 +          aria-live="polite"
 +          className="min-w-[3rem] text-center text-[0.6875rem] text-(--ui-text-tertiary)"
 +        >
-+          {pending ? '…' : formatMatchLabel(query, matches.activeMatchOrdinal, matches.count)}
++          {label}
 +        </span>
 +      )}
 +
@@ -1272,7 +1671,7 @@ index 0000000000..1f0de2623d
 +        <button
 +          aria-label={t.findInPage.previous}
 +          className="flex h-7 w-7 items-center justify-center rounded text-(--ui-text-secondary) hover:bg-(--ui-control-hover-background)"
-+          onClick={() => step(false)}
++          onClick={() => onStep(false)}
 +          type="button"
 +        >
 +          <svg height="14" viewBox="0 0 16 16" width="14">
@@ -1285,7 +1684,7 @@ index 0000000000..1f0de2623d
 +        <button
 +          aria-label={t.findInPage.next}
 +          className="flex h-7 w-7 items-center justify-center rounded text-(--ui-text-secondary) hover:bg-(--ui-control-hover-background)"
-+          onClick={() => step(true)}
++          onClick={() => onStep(true)}
 +          type="button"
 +        >
 +          <svg height="14" viewBox="0 0 16 16" width="14">
@@ -1306,6 +1705,675 @@ index 0000000000..1f0de2623d
 +      </button>
 +    </div>
 +  )
++}
+diff --git a/apps/desktop/src/app/chat/right-rail/preview-find-document.test.tsx b/apps/desktop/src/app/chat/right-rail/preview-find-document.test.tsx
+new file mode 100644
+index 0000000000..6252f207f9
+--- /dev/null
++++ b/apps/desktop/src/app/chat/right-rail/preview-find-document.test.tsx
+@@ -0,0 +1,368 @@
++import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
++import { MemoryRouter } from 'react-router'
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
++
++import { useKeybinds } from '@/app/hooks/use-keybinds'
++import { $layoutTree, noteActiveTreeGroup } from '@/components/pane-shell/tree/store'
++import { $findInPage, closeFindBar } from '@/store/find-in-page'
++import { resetBinding, setBinding } from '@/store/keybinds'
++import type { PreviewTarget } from '@/store/preview'
++import { PREVIEW_TILE_PREFIX } from '@/store/preview-explicit'
++
++import { findTextRanges } from './preview-find-document'
++import { PreviewPane } from './preview-pane'
++
++vi.mock('./real-profile-consent-dialog', () => ({ RealProfileConsentDialog: () => null }))
++vi.mock('@/components/chat/shiki-highlighter', () => ({
++  LazyShiki: ({ code }: { code: string }) => <pre>{code}</pre>
++}))
++
++const document = window.document
++const originalDesktop = window.hermesDesktop
++const TAB = 'md:find-test'
++const MATCHES = 'hermes-preview-find'
++const ACTIVE = 'hermes-preview-find-active'
++
++// jsdom has no CSS Custom Highlight API; this stands in for the browser's registry.
++class FakeHighlight extends Set<Range> {
++  priority = 0
++
++  constructor(...ranges: Range[]) {
++    super(ranges)
++  }
++}
++
++const registry = new Map<string, FakeHighlight>()
++const painted = (name: string) => [...(registry.get(name) ?? [])].map(range => range.toString())
++
++const NOTE = [
++  '# Needle heading',
++  '',
++  'First paragraph has a needle and a [link](https://example.com).',
++  '',
++  'Second paragraph: NEEDLE in capitals, and the needle',
++  'alpha spans a soft line break.'
++].join('\n')
++
++const markdownTarget: PreviewTarget = {
++  kind: 'file',
++  label: 'notes.md',
++  language: 'markdown',
++  path: '/srv/notes.md',
++  previewKind: 'text',
++  source: '/srv/notes.md',
++  url: 'file:///srv/notes.md'
++}
++
++beforeEach(() => {
++  Object.defineProperty(CSS, 'highlights', { configurable: true, value: registry })
++  vi.stubGlobal('Highlight', FakeHighlight)
++  setBinding('view.findInPage', ['mod+f'])
++})
++
++afterEach(() => {
++  cleanup()
++  registry.clear()
++  Reflect.deleteProperty(CSS, 'highlights')
++  vi.unstubAllGlobals()
++  window.hermesDesktop = originalDesktop
++  closeFindBar()
++  $layoutTree.set(null)
++  noteActiveTreeGroup(null)
++  resetBinding('view.findInPage')
++})
++
++function KeybindHarness() {
++  useKeybinds({} as never)
++
++  return null
++}
++
++/** A Markdown file preview whose disk text can change (the watcher then reloads it). */
++async function openMarkdown(text = NOTE) {
++  let diskText = text
++  let emitChange: ((payload: { id: string; path: string; url: string }) => void) | null = null
++  window.hermesDesktop = {
++    api: async () => ({ root: null }),
++    readFileText: async () => ({
++      binary: false,
++      byteSize: diskText.length,
++      language: 'markdown',
++      path: '/srv/notes.md',
++      text: diskText
++    }),
++    onPreviewFileChanged: (callback: typeof emitChange) => {
++      emitChange = callback
++
++      return () => undefined
++    },
++    stopPreviewFileWatch: async () => true,
++    watchPreviewFile: async () => ({ id: 'watch-md', path: '/srv/notes.md' })
++  } as unknown as Window['hermesDesktop']
++
++  const rendered = render(
++    <MemoryRouter>
++      <PreviewPane tabId={TAB} target={markdownTarget} />
++      <KeybindHarness />
++    </MemoryRouter>
++  )
++  await waitFor(() =>
++    expect(rendered.container.querySelector('[data-preview-markdown]')?.textContent).toContain('soft')
++  )
++
++  const changeOnDisk = async (next: string) => {
++    diskText = next
++    await act(async () => {
++      emitChange?.({ id: 'watch-md', path: '/srv/notes.md', url: 'file:///srv/notes.md' })
++      await new Promise(resolve => window.setTimeout(resolve, 260))
++    })
++  }
++
++  return { ...rendered, changeOnDisk }
++}
++
++/** Ctrl+F with keyboard focus on the link inside the document (a click on a link focuses it). */
++function findFromLink() {
++  const link = screen.getByRole('link', { name: 'link' })
++  act(() => link.focus())
++  fireEvent.keyDown(link, { key: 'f', ctrlKey: true })
++
++  return screen.getByRole('searchbox', { name: 'Find in page' })
++}
++
++const counter = () => screen.getByRole('search').querySelector('[aria-live]')?.textContent
++
++describe('Document search: matching what the reader sees', () => {
++  function documentOf(html: string) {
++    const root = document.createElement('div')
++    root.innerHTML = html
++    document.body.appendChild(root)
++
++    return root
++  }
++
++  it('matches case-insensitively, across bold and links, and a soft line break counts as a space', () => {
++    const root = documentOf(
++      '<p>Needle <strong>alpha</strong></p><p>needle\nalpha</p><p>see <a href="#">needle</a> alpha</p>'
++    )
++    try {
++      expect(findTextRanges(root, 'needle alpha').map(range => range.toString())).toEqual([
++        'Needle alpha',
++        'needle\nalpha',
++        'needle alpha'
++      ])
++    } finally {
++      root.remove()
++    }
++  })
++
++  it('never runs a match across two paragraphs, headings or list items', () => {
++    const root = documentOf('<h2>end</h2><p>start</p><ul><li>one</li><li>two</li></ul>')
++    try {
++      expect(findTextRanges(root, 'endstart')).toEqual([])
++      expect(findTextRanges(root, 'end start')).toEqual([])
++      expect(findTextRanges(root, 'one two')).toEqual([])
++      expect(findTextRanges(root, 'two')).toHaveLength(1)
++    } finally {
++      root.remove()
++    }
++  })
++
++  it('skips text nobody can see and counts like a browser (no overlapping matches)', () => {
++    const root = documentOf(
++      '<p>needle</p><script>needle</script><style>.needle{}</style><span hidden>needle</span>' +
++        '<span class="katex"><span class="katex-mathml">needle</span><span class="katex-html">x</span></span><p>aaaa</p>'
++    )
++    try {
++      expect(findTextRanges(root, 'needle')).toHaveLength(1)
++      expect(findTextRanges(root, 'aa')).toHaveLength(2)
++    } finally {
++      root.remove()
++    }
++  })
++
++  it("searches inside layout-only wrappers that the browser's visibility check calls boxless", () => {
++    // Chromium's checkVisibility() is false for display:none AND for display:contents, whose
++    // children still show. jsdom has no checkVisibility, so this stands in for Chromium's.
++    const proto = Element.prototype as Element & { checkVisibility?: () => boolean }
++    const original = proto.checkVisibility
++    proto.checkVisibility = function (this: Element) {
++      const display = (this as HTMLElement).style?.display
++
++      return display !== 'none' && display !== 'contents'
++    }
++    const root = documentOf(
++      '<div style="display:contents"><p>needle</p></div><div style="display:none"><p>needle</p></div>'
++    )
++    try {
++      expect(findTextRanges(root, 'needle')).toHaveLength(1)
++    } finally {
++      root.remove()
++      if (original) {
++        proto.checkVisibility = original
++      } else {
++        Reflect.deleteProperty(proto, 'checkVisibility')
++      }
++    }
++  })
++
++  it('keeps code lines apart: a match never joins the end of one code line to the next', () => {
++    const root = documentOf('<pre><code>let a = 1\nlet b = 2</code></pre>')
++    try {
++      expect(findTextRanges(root, '1 let')).toEqual([])
++      expect(findTextRanges(root, 'let').map(range => range.toString())).toEqual(['let', 'let'])
++    } finally {
++      root.remove()
++    }
++  })
++})
++
++describe('Document search in the preview pane (Markdown)', () => {
++  it('Ctrl+F inside a Markdown preview opens its own search, not chat search, and highlights every match', async () => {
++    await openMarkdown()
++    const query = findFromLink()
++    expect(query).toBe(document.activeElement)
++    expect($findInPage.get().active).toBe(false)
++    fireEvent.change(query, { target: { value: 'needle' } })
++    expect(counter()).toBe('1/4')
++    expect(painted(MATCHES).map(text => text.toLowerCase())).toEqual(['needle', 'needle', 'needle', 'needle'])
++    expect(painted(ACTIVE)).toEqual(['Needle'])
++    expect(registry.get(ACTIVE)!.priority).toBeGreaterThan(registry.get(MATCHES)!.priority)
++  })
++
++  it('steps with Enter, Shift+Enter, the arrow buttons and Ctrl+G, wrapping around', async () => {
++    await openMarkdown()
++    const query = findFromLink()
++    fireEvent.change(query, { target: { value: 'needle' } })
++    fireEvent.keyDown(query, { key: 'Enter' })
++    expect(counter()).toBe('2/4')
++    fireEvent.keyDown(query, { key: 'Enter', shiftKey: true })
++    fireEvent.keyDown(query, { key: 'Enter', shiftKey: true })
++    expect(counter()).toBe('4/4')
++    expect(painted(ACTIVE)).toEqual(['needle'])
++    fireEvent.click(screen.getByRole('button', { name: 'Next match' }))
++    expect(counter()).toBe('1/4')
++    fireEvent.click(screen.getByRole('button', { name: 'Previous match' }))
++    expect(counter()).toBe('4/4')
++    fireEvent.keyDown(query, { key: 'g', ctrlKey: true })
++    expect(counter()).toBe('1/4')
++  })
++
++  it('finds a phrase broken over two lines of the Markdown source, and says 0/0 when nothing matches', async () => {
++    await openMarkdown()
++    const query = findFromLink()
++    fireEvent.change(query, { target: { value: 'needle alpha' } })
++    expect(counter()).toBe('1/1')
++    fireEvent.change(query, { target: { value: 'not in this file' } })
++    expect(counter()).toBe('0/0')
++    expect(painted(MATCHES)).toEqual([])
++  })
++
++  it('Escape and the close button end the search and remove every highlight', async () => {
++    await openMarkdown()
++    let query = findFromLink()
++    fireEvent.change(query, { target: { value: 'needle' } })
++    fireEvent.keyDown(query, { key: 'Escape' })
++    expect(screen.queryByRole('searchbox', { name: 'Find in page' })).toBeNull()
++    expect(registry.has(MATCHES)).toBe(false)
++    expect(registry.has(ACTIVE)).toBe(false)
++
++    query = findFromLink()
++    fireEvent.change(query, { target: { value: 'needle' } })
++    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
++    expect(screen.queryByRole('searchbox', { name: 'Find in page' })).toBeNull()
++    expect(registry.size).toBe(0)
++  })
++
++  it('reopening keeps the last query selected, like the Browser search', async () => {
++    await openMarkdown()
++    const query = findFromLink() as HTMLInputElement
++    fireEvent.change(query, { target: { value: 'needle' } })
++    findFromLink()
++    expect(query).toBe(document.activeElement)
++    expect(query.value).toBe('needle')
++    expect([query.selectionStart, query.selectionEnd]).toEqual([0, 6])
++  })
++
++  describe('after a click on plain document text (keyboard focus stays on the page body)', () => {
++    function lastClicked(paneId: string) {
++      $layoutTree.set({ active: paneId, id: 'zone-a', panes: [paneId], type: 'group' })
++      noteActiveTreeGroup('zone-a')
++      act(() => (document.activeElement as HTMLElement | null)?.blur())
++      expect(document.activeElement).toBe(document.body)
++    }
++
++    it('Ctrl+F searches the document the user last clicked, and Escape there closes it', async () => {
++      await openMarkdown()
++      lastClicked(`${PREVIEW_TILE_PREFIX}:${TAB}`)
++      fireEvent.keyDown(document.body, { key: 'f', ctrlKey: true })
++      const query = screen.getByRole('searchbox', { name: 'Find in page' })
++      expect($findInPage.get().active).toBe(false)
++      fireEvent.change(query, { target: { value: 'needle' } })
++      act(() => query.blur())
++      fireEvent.keyDown(document.body, { key: 'g', ctrlKey: true })
++      expect(counter()).toBe('2/4')
++      fireEvent.keyDown(document.body, { key: 'Escape' })
++      expect(screen.queryByRole('searchbox', { name: 'Find in page' })).toBeNull()
++    })
++
++    it('Ctrl+F still opens chat search when the chat was clicked last', async () => {
++      await openMarkdown()
++      lastClicked('workspace')
++      fireEvent.keyDown(document.body, { key: 'f', ctrlKey: true })
++      expect(screen.queryByRole('searchbox', { name: 'Find in page' })).toBeNull()
++      expect($findInPage.get().active).toBe(true)
++    })
++  })
++
++  it('switching the file to Source view closes the search (code search comes later)', async () => {
++    await openMarkdown()
++    fireEvent.change(findFromLink(), { target: { value: 'needle' } })
++    fireEvent.click(screen.getByRole('button', { name: 'SOURCE' }))
++    await waitFor(() => expect(screen.queryByRole('searchbox', { name: 'Find in page' })).toBeNull())
++    expect(registry.size).toBe(0)
++  })
++
++  it('stays open while the file changes on disk, and recounts the new text', async () => {
++    const { changeOnDisk } = await openMarkdown()
++    const query = findFromLink()
++    fireEvent.change(query, { target: { value: 'needle' } })
++    fireEvent.keyDown(query, { key: 'Enter' })
++    expect(counter()).toBe('2/4')
++    await changeOnDisk(`${NOTE}\n\nA fifth needle arrives.`)
++    await waitFor(() => expect(counter()).toBe('2/5'))
++    expect(screen.getByRole('searchbox', { name: 'Find in page' })).toBeTruthy()
++    expect(painted(MATCHES)).toHaveLength(5)
++  })
++})
++
++describe('Document search in an HTML file preview', () => {
++  it("uses the same in-page search as the Browser (an HTML file is shown in the Browser's page view)", () => {
++    window.hermesDesktop = {} as Window['hermesDesktop']
++    const rendered = render(
++      <MemoryRouter>
++        <PreviewPane
++          tabId="html:find-test"
++          target={{
++            kind: 'file',
++            label: 'page.html',
++            language: 'html',
++            path: '/srv/page.html',
++            previewKind: 'html',
++            source: '/srv/page.html',
++            url: 'file:///srv/page.html'
++          }}
++        />
++        <KeybindHarness />
++      </MemoryRouter>
++    )
++    const webview = rendered.container.querySelector('webview')!
++    const findInPage = vi.fn(() => 5)
++    Object.assign(webview, { findInPage, getWebContentsId: () => 72, stopFindInPage: vi.fn() })
++    const address = screen.getByRole('textbox', { name: 'Address' })
++    act(() => address.focus())
++    fireEvent.keyDown(address, { key: 'f', ctrlKey: true })
++    fireEvent.change(screen.getByRole('searchbox', { name: 'Find in page' }), { target: { value: 'needle' } })
++    expect(findInPage).toHaveBeenCalledWith('needle', { findNext: true, forward: true })
++  })
++})
+diff --git a/apps/desktop/src/app/chat/right-rail/preview-find-document.ts b/apps/desktop/src/app/chat/right-rail/preview-find-document.ts
+new file mode 100644
+index 0000000000..8f10e204d5
+--- /dev/null
++++ b/apps/desktop/src/app/chat/right-rail/preview-find-document.ts
+@@ -0,0 +1,289 @@
++/**
++ * Find in page for documents in the preview pane (rendered Markdown), behind the pane's own
++ * search box. Web pages and HTML files use Chromium's native search instead (preview-find-bar.tsx).
++ *
++ * Matches are painted with the CSS Custom Highlight API, never by wrapping them in elements, so the
++ * React-owned document is untouched: a re-render can't strand, split or duplicate a highlight.
++ * Matching follows what the reader sees, like a browser's find: case-insensitive, any run of
++ * whitespace equals one space (so a phrase broken over two Markdown source lines still matches),
++ * a match may run through inline formatting (bold, links, inline code), but never joins two blocks
++ * (paragraphs, headings, list items, table cells, code lines), and hidden text is skipped.
++ */
++
++import { isElementInHiddenPane } from '@/components/pane-shell/pane-visibility'
++
++/** A rendered document the search can read (see MarkdownPreview in preview-file.tsx). */
++export const PREVIEW_DOCUMENT_SELECTOR = '[data-preview-markdown]'
++
++const MATCHES = 'hermes-preview-find'
++const ACTIVE = 'hermes-preview-find-active'
++
++// Never read: not text the reader sees. KaTeX keeps a hidden MathML copy of every formula.
++const UNSEEN = 'script, style, noscript, template, [hidden], .katex-mathml'
++
++// Elements that flow inside a line of text. Anything else starts a new block.
++const INLINE = new Set([
++  'A',
++  'ABBR',
++  'B',
++  'BDI',
++  'BDO',
++  'CITE',
++  'CODE',
++  'DATA',
++  'DEL',
++  'DFN',
++  'EM',
++  'FONT',
++  'I',
++  'INS',
++  'KBD',
++  'LABEL',
++  'MARK',
++  'Q',
++  'S',
++  'SAMP',
++  'SMALL',
++  'SPAN',
++  'STRONG',
++  'SUB',
++  'SUP',
++  'TIME',
++  'U',
++  'VAR'
++])
++
++const SEPARATOR = '\n'
++
++/** The visible rendered document inside `container`, if one is showing. */
++export function findDocumentRoot(container: Element | null | undefined): Element | null {
++  const root = container?.querySelector(PREVIEW_DOCUMENT_SELECTOR)
++
++  return root && !isElementInHiddenPane(root) ? root : null
++}
++
++/** Lower-case one UTF-16 unit, unless that would change the text's length (offsets must line up). */
++function fold(unit: string): string {
++  const lower = unit.toLowerCase()
++
++  return lower.length === 1 ? lower : unit
++}
++
++/** Not rendered (display:none, a collapsed section). checkVisibility() also says no for a
++ *  display:contents wrapper, which draws no box of its own while its children show. */
++function isHiddenBox(element: Element): boolean {
++  if (typeof element.checkVisibility !== 'function' || element.checkVisibility()) {
++    return false
++  }
++
++  return getComputedStyle(element).display !== 'contents'
++}
++
++function normalizeQuery(query: string): string {
++  let out = ''
++
++  for (const unit of query) {
++    if (/\s/.test(unit)) {
++      if (!out.endsWith(' ')) {
++        out += ' '
++      }
++    } else {
++      out += [...unit].map(fold).join('')
++    }
++  }
++
++  return out
++}
++
++/** Every case-insensitive occurrence of `query` in `root`'s visible text, in reading order. */
++export function findTextRanges(root: Element, query: string): Range[] {
++  const needle = normalizeQuery(query)
++
++  if (!needle.trim()) {
++    return []
++  }
++
++  const owner = root.ownerDocument
++  // The visible text as one string, with where each of its units came from.
++  const units: string[] = []
++  const nodes: (Text | null)[] = []
++  const offsets: number[] = []
++  const blocks = new Map<Element, Element>()
++  const preformatted = new Map<Element, boolean>()
++  let block: Element | null = null
++  let afterSpace = true
++
++  const push = (unit: string, node: Text | null, offset: number) => {
++    units.push(unit)
++    nodes.push(node)
++    offsets.push(offset)
++  }
++
++  const separate = () => {
++    if (units.length > 0 && units[units.length - 1] !== SEPARATOR) {
++      push(SEPARATOR, null, 0)
++    }
++
++    afterSpace = true
++  }
++
++  const blockOf = (element: Element): Element => {
++    let found = blocks.get(element)
++
++    if (!found) {
++      found = element
++      while (found !== root && INLINE.has(found.tagName) && found.parentElement) {
++        found = found.parentElement
++      }
++      blocks.set(element, found)
++    }
++
++    return found
++  }
++
++  const isPreformatted = (element: Element): boolean => {
++    let found = preformatted.get(element)
++
++    if (found === undefined) {
++      found = Boolean(element.closest('pre'))
++      preformatted.set(element, found)
++    }
++
++    return found
++  }
++
++  const walker = owner.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
++    acceptNode: node => {
++      if (node.nodeType === Node.TEXT_NODE) {
++        return NodeFilter.FILTER_ACCEPT
++      }
++
++      const element = node as Element
++
++      // Reject drops the whole subtree; skip only steps over the element itself.
++      return element.matches(UNSEEN) || isHiddenBox(element) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP
++    }
++  })
++
++  while (walker.nextNode()) {
++    const node = walker.currentNode as Text
++    const parent = node.parentElement
++
++    if (!parent) {
++      continue
++    }
++
++    const nodeBlock = blockOf(parent)
++
++    if (nodeBlock !== block) {
++      separate()
++      block = nodeBlock
++    }
++
++    const pre = isPreformatted(parent)
++    const text = node.data
++
++    for (let index = 0; index < text.length; index++) {
++      const unit = text[index]!
++
++      if (!/\s/.test(unit)) {
++        push(fold(unit), node, index)
++        afterSpace = false
++      } else if (pre && (unit === '\n' || unit === '\r')) {
++        // Each line of a code block is its own block.
++        separate()
++      } else if (pre || !afterSpace) {
++        push(' ', node, index)
++        afterSpace = !pre
++      }
++    }
++  }
++
++  const haystack = units.join('')
++  const ranges: Range[] = []
++  let from = 0
++
++  while (from <= haystack.length - needle.length) {
++    const at = haystack.indexOf(needle, from)
++
++    if (at < 0) {
++      break
++    }
++
++    const last = at + needle.length - 1
++    const start = nodes[at]
++    const end = nodes[last]
++
++    if (start && end) {
++      const range = owner.createRange()
++      range.setStart(start, offsets[at]!)
++      range.setEnd(end, offsets[last]! + 1)
++      ranges.push(range)
++    }
++
++    // Like a browser, matches don't overlap: "aa" in "aaaa" is two matches.
++    from = at + needle.length
++  }
++
++  return ranges
++}
++
++const canPaint = () =>
++  typeof CSS !== 'undefined' && typeof CSS.highlights !== 'undefined' && typeof Highlight !== 'undefined'
++
++let painter: object | null = null
++
++/** Paint every match, with `active` (an index into `ranges`, or -1) as the current one. One search
++ *  paints at a time: `owner` takes the highlights over from any other. */
++export function paintMatches(owner: object, ranges: readonly Range[], active: number): void {
++  if (!canPaint()) {
++    return
++  }
++
++  painter = owner
++  CSS.highlights.set(MATCHES, new Highlight(...ranges))
++  const current = new Highlight(...(ranges[active] ? [ranges[active]] : []))
++  current.priority = 1
++  CSS.highlights.set(ACTIVE, current)
++}
++
++/** Remove `owner`'s highlights (another search's are left alone). */
++export function clearMatches(owner: object): void {
++  if (painter !== owner || !canPaint()) {
++    return
++  }
++
++  painter = null
++  CSS.highlights.delete(MATCHES)
++  CSS.highlights.delete(ACTIVE)
++}
++
++/** Scroll every scrolling ancestor just enough to show `range`, centred like a browser's find.
++ *  `cover` (the search box) hides the top of the pane, so a match under it counts as hidden. */
++export function revealRange(range: Range, cover?: Element | null): void {
++  if (typeof range.getBoundingClientRect !== 'function') {
++    return
++  }
++
++  for (let scroller = range.startContainer.parentElement; scroller; scroller = scroller.parentElement) {
++    const style = getComputedStyle(scroller)
++    const scrollsY = scroller.scrollHeight > scroller.clientHeight && /auto|scroll/.test(style.overflowY)
++    const scrollsX = scroller.scrollWidth > scroller.clientWidth && /auto|scroll/.test(style.overflowX)
++
++    if (!scrollsY && !scrollsX) {
++      continue
++    }
++
++    const match = range.getBoundingClientRect()
++    const box = scroller.getBoundingClientRect()
++    const hiddenTop = cover ? Math.max(0, cover.getBoundingClientRect().bottom - box.top) : 0
++
++    if (scrollsY && (match.top < box.top + hiddenTop || match.bottom > box.bottom)) {
++      scroller.scrollTop += match.top - box.top - (scroller.clientHeight - match.height) / 2
++    }
++
++    if (scrollsX && (match.left < box.left || match.right > box.right)) {
++      scroller.scrollLeft += match.left - box.left - (scroller.clientWidth - match.width) / 2
++    }
++  }
 +}
 diff --git a/apps/desktop/src/app/chat/right-rail/preview-find-in-page.test.tsx b/apps/desktop/src/app/chat/right-rail/preview-find-in-page.test.tsx
 new file mode 100644
@@ -1644,12 +2712,30 @@ index 0000000000..a4a630d398
 +  useKeybinds({} as never)
 +  return null
 +}
+diff --git a/apps/desktop/src/app/chat/right-rail/preview-find.css b/apps/desktop/src/app/chat/right-rail/preview-find.css
+new file mode 100644
+index 0000000000..7e9f8609d7
+--- /dev/null
++++ b/apps/desktop/src/app/chat/right-rail/preview-find.css
+@@ -0,0 +1,12 @@
++/* Document search (preview-find-document.ts) colours matches as Chromium's own find does, which the
++   Browser search uses: every match in the system highlight colours that chat search's <mark>s also
++   get (yellow), the current one in Chromium's orange so stepping shows where you are. */
++::highlight(hermes-preview-find) {
++  background-color: Mark;
++  color: MarkText;
++}
++
++::highlight(hermes-preview-find-active) {
++  background-color: #ff9632;
++  color: #000;
++}
 diff --git a/apps/desktop/src/app/chat/right-rail/preview-find.ts b/apps/desktop/src/app/chat/right-rail/preview-find.ts
 new file mode 100644
-index 0000000000..137d7c905f
+index 0000000000..3397fb3dae
 --- /dev/null
 +++ b/apps/desktop/src/app/chat/right-rail/preview-find.ts
-@@ -0,0 +1,147 @@
+@@ -0,0 +1,171 @@
 +import { useStore } from '@nanostores/react'
 +import { atom } from 'nanostores'
 +import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
@@ -1661,7 +2747,7 @@ index 0000000000..137d7c905f
 +import { $findInPage, closeFindBar } from '@/store/find-in-page'
 +import { PREVIEW_TILE_PREFIX } from '@/store/preview-explicit'
 +
-+import { PREVIEW_BROWSER_ATTR } from './preview-nav'
++import { PREVIEW_BROWSER_ATTR, PREVIEW_DOCUMENT_ATTR, previewTabOfActivePane } from './preview-nav'
 +
 +export interface PreviewFindWebview extends HTMLElement {
 +  findInPage?: (query: string, options: { findNext: boolean; forward: boolean }) => number
@@ -1690,18 +2776,37 @@ index 0000000000..137d7c905f
 +export const $activePreviewFind = atom<PreviewFindHandle | null>(null)
 +export const $previewFindGuestId = atom<number | null>(null)
 +
-+export function usePreviewFind(webviewRef: RefObject<PreviewFindWebview | null>, enabled: boolean, tabId?: string) {
++/**
++ * One pane's search: its open state, and the handle the keyboard routing (preview-nav.ts) drives.
++ * `webviewRef` is what gets searched: a Browser page's webview, or for a document the pane's
++ * content area. `canSearch` adds a check of its own (a document must be showing its rendered view).
++ */
++export function usePreviewFind(
++  webviewRef: RefObject<PreviewFindWebview | null>,
++  enabled: boolean,
++  tabId?: string,
++  canSearch?: () => boolean
++) {
 +  const visible = usePaneVisible()
 +  const parked = useStore($parkedTreePanes).has(`${PREVIEW_TILE_PREFIX}:${tabId}`)
 +  const availableRef = useRef(false)
 +  availableRef.current = enabled && visible && !parked
++  const canSearchRef = useRef(canSearch)
++  canSearchRef.current = canSearch
++  const tabIdRef = useRef(tabId)
++  tabIdRef.current = tabId
 +  const commandsRef = useRef<PreviewFindCommands | null>(null)
 +  const [open, setOpen] = useState(false)
 +  const [focusRequest, setFocusRequest] = useState(0)
 +  const handle = useMemo<PreviewFindHandle>(() => {
 +    const current: PreviewFindHandle = {
 +      available: () =>
-+        Boolean(availableRef.current && webviewRef.current?.isConnected && !isElementInHiddenPane(webviewRef.current)),
++        Boolean(
++          availableRef.current &&
++          webviewRef.current?.isConnected &&
++          !isElementInHiddenPane(webviewRef.current) &&
++          (canSearchRef.current?.() ?? true)
++        ),
 +      close: (restoreFocus = false) => {
 +        if ($activePreviewFind.get() === current) {
 +          $activePreviewFind.set(null)
@@ -1735,9 +2840,14 @@ index 0000000000..137d7c905f
 +        setFocusRequest(value => value + 1)
 +      },
 +      owns: target => {
-+        const pane = webviewRef.current?.closest(`[${PREVIEW_BROWSER_ATTR}]`)
++        const pane = webviewRef.current?.closest(`[${PREVIEW_BROWSER_ATTR}], [${PREVIEW_DOCUMENT_ATTR}]`)
 +
-+        return Boolean(pane && target instanceof Node && pane.contains(target))
++        if (pane && target instanceof Node && pane.contains(target)) {
++          return true
++        }
++
++        // A click on document text leaves focus on <body>: the pane clicked last owns the keys.
++        return target === document.body && Boolean(tabIdRef.current) && previewTabOfActivePane() === tabIdRef.current
 +      },
 +      step: forward => commandsRef.current?.step(forward),
 +      syncGuestId: () => {
@@ -1798,10 +2908,16 @@ index 0000000000..137d7c905f
 +  return true
 +}
 diff --git a/apps/desktop/src/app/chat/right-rail/preview-nav.ts b/apps/desktop/src/app/chat/right-rail/preview-nav.ts
-index ef311637fa..a6285e9a7a 100644
+index ef311637fa..1014be2145 100644
 --- a/apps/desktop/src/app/chat/right-rail/preview-nav.ts
 +++ b/apps/desktop/src/app/chat/right-rail/preview-nav.ts
-@@ -13,6 +13,7 @@ import { isElementInHiddenPane } from '@/components/pane-shell/pane-visibility'
+@@ -10,23 +10,34 @@
+  */
+ 
+ import { isElementInHiddenPane } from '@/components/pane-shell/pane-visibility'
++import { findGroup } from '@/components/pane-shell/tree/model'
++import { $activeTreeGroup, $layoutTree } from '@/components/pane-shell/tree/store'
++import { PREVIEW_TILE_PREFIX } from '@/store/preview-explicit'
  import type { PreviewOwner } from '@/store/preview-ownership'
  
  import { activePreviewTabFor } from './preview-active-tab'
@@ -1809,7 +2925,13 @@ index ef311637fa..a6285e9a7a 100644
  
  /** Marks a live browser pane so a gesture can find the one holding focus. */
  export const PREVIEW_BROWSER_ATTR = 'data-preview-browser'
-@@ -23,10 +24,14 @@ export interface PreviewNavHandle {
+ 
++/** Marks a document pane (a file, not a web page) whose own search Ctrl+F can open. */
++export const PREVIEW_DOCUMENT_ATTR = 'data-preview-document'
++
+ export interface PreviewNavHandle {
+   back: () => void
+   forward: () => void
    reload: () => void
  }
  
@@ -1826,7 +2948,7 @@ index ef311637fa..a6285e9a7a 100644
    handles.set(tabId, handle)
  
    return () => {
-@@ -48,13 +53,37 @@ export function activePreviewNav(owner?: PreviewOwner): PreviewNavHandle | null
+@@ -48,13 +59,77 @@ export function activePreviewNav(owner?: PreviewOwner): PreviewNavHandle | null
  
  /** Run `command` on the browser pane holding DOM focus. False = focus is
   *  elsewhere in the app, so the caller falls back to the app-level meaning. */
@@ -1848,8 +2970,48 @@ index ef311637fa..a6285e9a7a 100644
 +}
  
 -  return Boolean(nav)
++const documentFinds = new Map<string, PreviewFindHandle>()
++
++/** Register a document pane's search; returns an idempotent remove. */
++export function registerPreviewDocumentFind(tabId: string, find: PreviewFindHandle): () => void {
++  documentFinds.set(tabId, find)
++
++  return () => {
++    if (documentFinds.get(tabId) === find) {
++      documentFinds.delete(tabId)
++    }
++  }
++}
++
++/** The preview tab showing in the pane the user last clicked or focused. A click on document text
++ *  leaves keyboard focus on <body>, so this is the only record of where they are (⌘W uses the
++ *  same record, `$activeTreeGroup`, for the same reason). */
++export function previewTabOfActivePane(): null | string {
++  const tree = $layoutTree.get()
++  const groupId = $activeTreeGroup.get()
++  const pane = tree && groupId ? findGroup(tree, groupId)?.active : undefined
++
++  return pane?.startsWith(`${PREVIEW_TILE_PREFIX}:`) ? pane.slice(PREVIEW_TILE_PREFIX.length + 1) : null
++}
++
++/** The search Ctrl+F should open: the Browser or document pane holding keyboard focus, or, with
++ *  focus on <body> after a click on plain text, the pane clicked last. Null = chat search. */
 +export function focusedPreviewFind(): PreviewFindHandle | null {
-+  const find = focusedPreviewNav()?.find
++  const active = document.activeElement
++  let find: PreviewFindHandle | undefined
++
++  if (active && active !== document.body) {
++    const host = active.closest(`[${PREVIEW_DOCUMENT_ATTR}]`)
++    find =
++      focusedPreviewNav()?.find ??
++      (host && !isElementInHiddenPane(host)
++        ? documentFinds.get(host.getAttribute(PREVIEW_DOCUMENT_ATTR) || '')
++        : undefined)
++  } else {
++    const tabId = previewTabOfActivePane()
++    find = tabId ? (handles.get(tabId)?.find ?? documentFinds.get(tabId)) : undefined
++  }
++
 +  return find?.available() ? find : null
 +}
 +
@@ -1868,19 +3030,29 @@ index ef311637fa..a6285e9a7a 100644
 +  return true
  }
 diff --git a/apps/desktop/src/app/chat/right-rail/preview-pane.tsx b/apps/desktop/src/app/chat/right-rail/preview-pane.tsx
-index 5fcb02d728..4535019485 100644
+index 5fcb02d728..9c1d39aadb 100644
 --- a/apps/desktop/src/app/chat/right-rail/preview-pane.tsx
 +++ b/apps/desktop/src/app/chat/right-rail/preview-pane.tsx
-@@ -83,6 +83,8 @@ import { previewConsoleState } from './preview-console-store'
+@@ -83,9 +83,17 @@ import { previewConsoleState } from './preview-console-store'
  import { runPreviewGuestScript, usePreviewDriveChannels, withPreviewDeadline } from './preview-drive-channels'
  import { LocalFilePreview, PreviewEmptyState, PreviewModeSwitcher } from './preview-file'
  import { usePreviewFileWatch, usePreviewReloads, useRemoteHtmlPreviewData } from './preview-file-watch'
 +import { usePreviewFind } from './preview-find'
-+import { PreviewFindBar } from './preview-find-bar'
++import { PreviewDocumentFindBar, PreviewFindBar } from './preview-find-bar'
++import { findDocumentRoot } from './preview-find-document'
  import { usePreviewGuestOffscreen } from './preview-guest-offscreen'
  import { type PreviewInputEvent } from './preview-input'
- import { PREVIEW_BROWSER_ATTR, registerPreviewNav } from './preview-nav'
-@@ -98,6 +100,8 @@ type PreviewWebview = HTMLElement &
+-import { PREVIEW_BROWSER_ATTR, registerPreviewNav } from './preview-nav'
++import {
++  PREVIEW_BROWSER_ATTR,
++  PREVIEW_DOCUMENT_ATTR,
++  registerPreviewDocumentFind,
++  registerPreviewNav
++} from './preview-nav'
+ import { registerPreviewPageReader } from './preview-reader'
+ import { watchPreviewDocumentLifecycle } from './preview-script-runner'
+ import { RealProfileConsentDialog } from './real-profile-consent-dialog'
+@@ -98,6 +106,8 @@ type PreviewWebview = HTMLElement &
      copy?: () => void
      cut?: () => void
      executeJavaScript?: (code: string) => Promise<unknown>
@@ -1889,15 +3061,27 @@ index 5fcb02d728..4535019485 100644
      getTitle?: () => string
      getURL?: () => string
      getWebContentsId?: () => number
-@@ -516,6 +520,7 @@ export function PreviewPane({
+@@ -516,6 +526,19 @@ export function PreviewPane({
    const webSurface = webPreviewSurface(isWebPreview, isRemoteHtml)
    const usesBrowserIframe = webSurface === 'iframe'
    const usesWebview = webSurface === 'webview'
-+  const find = usePreviewFind(webviewRef, usesWebview && target.kind === 'url', tabId)
++  // Ctrl+F: a web page or HTML file uses Chromium's find in its webview; a document (rendered
++  // Markdown) has its own search over the pane's content.
++  const find = usePreviewFind(webviewRef, usesWebview, tabId)
++  const searchesDocument = !isWebPreview && Boolean(tabId)
++  const documentFind = usePreviewFind(previewContentRef, searchesDocument, tabId, () =>
++    Boolean(findDocumentRoot(previewContentRef.current))
++  )
++
++  useEffect(() => {
++    if (searchesDocument && tabId) {
++      return registerPreviewDocumentFind(tabId, documentFind.handle)
++    }
++  }, [documentFind.handle, searchesDocument, tabId])
  
    const remoteHtml = useRemoteHtmlPreviewData(target, isRemoteHtml, sessionId)
    const reloads = usePreviewReloads(setLoadError, isRemoteHtml, isRemoteHtmlTarget, isWebPreview, navigationRef, remoteHtml.reload, target.url, webviewRef)
-@@ -910,7 +915,7 @@ export function PreviewPane({
+@@ -910,7 +933,7 @@ export function PreviewPane({
    // note), Escape keeps its native meaning for that control and does not
    // also navigate.
    const onPaneKeyDown = useCallback((event: React.KeyboardEvent<HTMLElement>) => {
@@ -1906,7 +3090,7 @@ index 5fcb02d728..4535019485 100644
        return
      }
  
-@@ -933,8 +938,13 @@ export function PreviewPane({
+@@ -933,8 +956,13 @@ export function PreviewPane({
        return
      }
  
@@ -1916,13 +3100,21 @@ index 5fcb02d728..4535019485 100644
 +      back: goBack,
 +      forward: goForward,
 +      reload: reloadPreview,
-+      find: target.kind === 'url' ? find.handle : undefined
++      find: find.handle
 +    })
-+  }, [find.handle, goBack, goForward, reloadPreview, tabId, target.kind, usesWebview])
++  }, [find.handle, goBack, goForward, reloadPreview, tabId, usesWebview])
  
    // Publish the PAGE reader for this tab (the read_preview tool): extract the
    // rendered page's title + visible text from the webview. innerText (not
-@@ -1487,33 +1497,46 @@ export function PreviewPane({
+@@ -1442,6 +1470,7 @@ export function PreviewPane({
+         }
+       }}
+       {...(usesWebview && tabId ? { [PREVIEW_BROWSER_ATTR]: tabId } : {})}
++      {...(searchesDocument && tabId ? { [PREVIEW_DOCUMENT_ATTR]: tabId } : {})}
+     >
+       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+         {!embedded && (
+@@ -1487,33 +1516,46 @@ export function PreviewPane({
          {usesBrowserIframe && !isBlankPage && <PreviewBrowserFrameHint target={target} />}
  
          {webSurface && (
@@ -1996,6 +3188,22 @@ index 5fcb02d728..4535019485 100644
          )}
  
          {/* First-open real-profile consent offer — Browser tabs only (URL
+@@ -1532,6 +1574,15 @@ export function PreviewPane({
+             ref={hostRef}
+           />
+           {isRemoteHtml && <RemoteHtmlBody html={remoteHtml} title={target.label || copy.fallbackTitle} />}
++          {documentFind.open ? (
++            // Docks at the pane's top right, where the Browser and chat search boxes sit.
++            <PreviewDocumentFindBar
++              commandsRef={documentFind.commandsRef}
++              containerRef={previewContentRef}
++              focusRequest={documentFind.focusRequest}
++              onClose={documentFind.handle.close}
++            />
++          ) : null}
+           {!isWebPreview && (
+             <PreviewDocumentBody
+               autoReloadKey={reloads.localAutoReloadKey}
 diff --git a/apps/desktop/src/app/hooks/use-keybinds.ts b/apps/desktop/src/app/hooks/use-keybinds.ts
 index 79c0badd3f..6e45720263 100644
 --- a/apps/desktop/src/app/hooks/use-keybinds.ts

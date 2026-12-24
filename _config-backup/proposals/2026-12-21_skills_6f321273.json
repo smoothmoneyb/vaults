@@ -1,0 +1,20 @@
+{
+  "id": "6f321273",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(1 ops: patch) on hermes-agent",
+  "origin": "background_review",
+  "created_at": 1797914205.3912292,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/providers-and-models.md",
+        "old_string": "Multiple credentials per provider pool and rotate automatically (`hermes auth`).",
+        "new_string": "Multiple credentials per provider pool and rotate automatically (`hermes auth`).\n\n### A newly released model is missing from the picker\n\nThe picker reads `$HERMES_HOME/provider_models_cache.json` (one row per provider, 1h TTL, then served stale while a background refresh runs), so a model released today can lag even when the provider already serves it. Work in this order:\n\n1. **Find where the provider gets its list.** API-key providers list from the vendor's `/v1/models`. CLI-backed plugin providers (e.g. `claude-subscription-directsdk*`) build it from the CLI's live picker (`discover_models` in the plugin's `directsdk_setup.py`); the plugin's pinned table only adds metadata and never hides a model the CLI announces, so an unknown model shows as \"unpinned\" but works.\n2. **For the Claude subscription plugin, check the Claude Code version first.** New Claude models need a minimum Claude Code version (the changelog at code.claude.com/docs/en/changelog and the model-config page say which). Compare `claude --version` with `npm view @anthropic-ai/claude-code version`, then run `claude update`. It updated cleanly while a Hermes session was running on that CLI.\n3. **Verify against the CLI directly before touching Hermes**: pipe `{\"type\":\"control_request\",\"request_id\":\"p\",\"request\":{\"subtype\":\"initialize\"}}` into `claude -p --model sonnet --input-format stream-json --output-format stream-json --verbose --tools \"\" --setting-sources \"\" --strict-mcp-config --mcp-config '{\"mcpServers\":{}}' --disable-slash-commands --no-session-persistence` and read `response.response.models[]` (`value`, `resolvedModel`, `displayName`) from the `control_response` line. This uses no tokens (no request goes to the model), and it is the same request the plugin makes.\n4. **Drop the stale cache row** instead of waiting out the TTL: back up `provider_models_cache.json`, then delete only that provider's key with stdlib Python (`json.load` → `pop(provider)` → `json.dump`). Run Hermes's Python with `-I` so it ignores the current folder, and use `hermes_cli.models.clear_provider_models_cache(provider)` only from an interpreter that can import Hermes (the bundled `tools/python-*` one cannot). The next picker open fetches the list again.\n5. **Ask the user to reopen the picker, or restart the Desktop app** if it still lags, because the running app may hold its own copy of the list. Then tell them what to expect: the model may show \"unpinned\" until a plugin update, and per-model settings such as effort may reset.\n\nAvoid broad `grep` over `models_dev_cache.json` (a single-line JSON file of several MB). It floods the output. Search `provider_models_cache.json`, or parse the file and print only the matching keys."
+      }
+    ]
+  }
+}

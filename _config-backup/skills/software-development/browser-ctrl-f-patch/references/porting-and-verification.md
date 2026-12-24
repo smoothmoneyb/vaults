@@ -9,6 +9,8 @@ export PATH='/c/Users/Hermes/AppData/Local/hermes/tools/node-26.12.1-win32-x64:/
 export TMPDIR='C:/Users/Hermes/AppData/Local/hermes/cache/scratch' TEMP="$TMPDIR" TMP="$TMPDIR"
 export HERMES_HOME='C:/Users/Hermes/Projects/hermes-browser-find-data' HERMES_RUNTIME_DIR='C:/Users/Hermes/Projects/hermes-browser-find-data/tools'
 export HERMES_E2E_PYTHON='C:/Users/Hermes/Projects/hermes-browser-find-data/installs/b3416aacfe8f3180/environments/5abb56484ef14b5b8ccd5417eac7a33d/venv/Scripts/python.exe'  # v1.0.8 engine
+# e2e sandboxes must live outside %LOCALAPPDATA%\hermes (TMP above is inside it): see SKILL.md Pitfalls
+export HERMES_E2E_CORE_ROOT='C:/Users/Hermes/Projects/hermes-browser-find-data/e2e-sandboxes'
 cd C:/Users/Hermes/Projects/hermes-ctrl-f
 ```
 
@@ -27,7 +29,7 @@ alone. Then update `HERMES_E2E_PYTHON` above and `PY` in the test launcher.
 ## Port onto a new release `vX`
 
 ```bash
-R=C:/Users/Hermes/Projects/hermes-browser-find   # shared repo: fetching is safe while others use it
+R=C:/Users/Hermes/Projects/hermes-ctrl-f
 git -C $R fetch --depth=1 --no-tags origin tag vX   # a plain fetch fails: "pack has N unresolved deltas"
 cd C:/Users/Hermes/Projects/hermes-ctrl-f
 git switch -c browser-find-vX vX
@@ -43,15 +45,17 @@ Keep upstream's code, re-add ours. Then check the find box still matches chat se
 ## Verify (from `apps/desktop`)
 
 ```bash
-pnpm exec vitest run --project ui --project ui-node --project electron --maxWorkers=3 src/app/chat/right-rail/preview-find-in-page.test.tsx src/app/chat/right-rail/preview-pane.test.tsx src/app/chat/right-rail/preview-nav.test.ts src/app/hooks/use-keybinds-find-in-page.test.tsx src/components/find-bar.test.tsx electron/preview-find-shortcuts.test.ts electron/preload-preview-find-shortcuts.test.ts electron/preview-guest-escape.test.ts electron/preview-guest-offscreen.test.ts electron/find-in-page.test.ts
+pnpm exec vitest run --project ui --project ui-node --project electron --maxWorkers=3 src/app/chat/right-rail/preview-find-document.test.tsx src/app/chat/right-rail/preview-find-in-page.test.tsx src/app/chat/right-rail/preview-pane.test.tsx src/app/chat/right-rail/preview-nav.test.ts src/app/hooks/use-keybinds-find-in-page.test.tsx src/components/find-bar.test.tsx electron/preview-find-shortcuts.test.ts electron/preload-preview-find-shortcuts.test.ts electron/preview-guest-escape.test.ts electron/preview-guest-offscreen.test.ts electron/find-in-page.test.ts
 pnpm run typecheck
 pnpm exec oxlint <changed files>
 pnpm exec oxfmt --check <our new/changed files>
 pnpm run build                                    # the e2e and the test copy run this build
-pnpm exec playwright test -c e2e/core/playwright.config.ts e2e/core/browser-find.spec.ts --reporter=list
+pnpm exec playwright test -c e2e/core/playwright.config.ts e2e/core/browser-find.spec.ts e2e/core/document-find.spec.ts --reporter=list --workers=1
 ```
 
-At v1.0.8: 198 unit tests pass; the e2e passes in about 1.5 minutes (v1.0.3: 192). `main.ts`, `preview-pane.tsx`, `use-keybinds.ts` and `global.d.ts` are not
+At v1.0.8 with document search: 213 unit tests pass; the two e2e tests take about 2.5
+minutes together (Browser only: 198 tests; v1.0.3: 192). Note `.test.ts` files run in a
+node project without a DOM; anything needing `document` must be `.test.tsx`. `main.ts`, `preview-pane.tsx`, `use-keybinds.ts` and `global.d.ts` are not
 formatter-clean upstream: never reformat them whole. To check we added no new formatting
 noise there, format a copy of the upstream version and of ours and compare the counts of
 changed lines. Rebuild and rerun the e2e after any formatter pass, so the installed code

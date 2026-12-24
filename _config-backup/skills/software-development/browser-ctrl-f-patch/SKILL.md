@@ -1,7 +1,7 @@
 ---
 name: browser-ctrl-f-patch
 description: "Use when Browser Ctrl+F breaks or changes. Fix and reapply."
-version: 1.2.0
+version: 1.3.0
 author: Brian (written with Claude, 2026-12-15)
 platforms: [windows]
 metadata:
@@ -13,10 +13,13 @@ metadata:
 
 # Browser Ctrl+F patch
 
-Brian's personal change to Hermes Desktop: **Ctrl+F (find in page) inside the embedded
-Browser pane**. It is not in official Hermes. It searches the web page with Chromium's
-native find (live match count, Enter/Shift+Enter, arrows, Ctrl+G/Ctrl+Shift+G); chat
-search stays separate.
+Brian's personal change to Hermes Desktop: **Ctrl+F (find in page) inside the preview
+pane** (the right-hand panel). It is not in official Hermes. Web pages and HTML files are
+searched with Chromium's native find; rendered Markdown with our own document search
+(`preview-find-document.ts`). Both use one chat-style box (live match count,
+Enter/Shift+Enter, arrows, Ctrl+G/Ctrl+Shift+G); chat search stays separate. Planned next,
+one file type at a time: code/plain text (virtualized `SourceView`, needs a text-based
+search), then maybe PDFs.
 
 ## How Brian wants this handled (always)
 
@@ -62,18 +65,19 @@ installs one, so closing or reopening Hermes is safe.
 |---|---|
 | Everyday Hermes source | `C:\Users\Hermes\AppData\Local\hermes\hermes-agent`. Installed means it is on branch `local/browser-ctrl-f`: exactly one commit on top of the release. |
 | What starts it | Brian's usual Hermes shortcuts (desktop, Start menu, taskbar) all target `...\apps\desktop\release\win-unpacked\Hermes.exe`, which the install rebuilds in place. There is no separate shortcut. |
-| Ctrl+F copy (all changes and tests happen here) | `C:\Users\Hermes\Projects\hermes-ctrl-f`: a git worktree of the shared repo below, one branch per release (`browser-find-v1.0.8`), with its own `node_modules` and build. |
-| Shared repo, other project | `C:\Users\Hermes\Projects\hermes-browser-find` (branch `feat/browser-find-in-page`, the original dev history). The inline-annotations project tests against its build: never build, switch branches or run e2e there. Fetching tags and moving branch labels is safe. |
+| Ctrl+F copy (all changes and tests happen here) | `C:\Users\Hermes\Projects\hermes-ctrl-f`: a standalone git repo, one branch per release (`browser-find-v1.0.8`; the original dev history is `feat/browser-find-in-page`), with its own `node_modules` and build. The inline-annotations project tests against this build too: before rebuilding or switching branches, check that no other chat is running its tests, and after a port tell Brian its tests need a rerun. |
 | Install commit | Branch `install/browser-ctrl-f`: the whole feature as one commit on the release. The patch is made from it. |
 | Patch and install/undo scripts | Backup copies (the nightly backup only reaches the skill folder): `assets/browser-find-in-page.patch` (earlier releases in `assets/previous/`), `scripts/Install-Browser-CtrlF.cmd`, `scripts/Remove-Browser-CtrlF.cmd`. Working copies: `C:\Users\Hermes\Projects\hermes-browser-find-data\install\` (earlier patches in `previous\`). |
 | Install shortcut | Desktop "Install Browser Ctrl+F into Hermes" -> `Install-Browser-CtrlF.cmd` |
 | Test copy (isolated, no AI) | Desktop "Hermes TEST - Browser Ctrl+F" -> `...\hermes-browser-find-data\Launch-Test-Hermes-Browser-Find.cmd`. Its `REPO` and `PY` lines point at the Ctrl+F copy and its test engine; update both after a port. |
 
-**Current patch: v1.0.8 (`a6a705983d`), install commit `133c74ef69` (branch
-`install/browser-ctrl-f`; the v1.0.3 one is kept as `install/browser-ctrl-f-v1.0.3`, its patch
-in `assets/previous/`). Installed in Brian's everyday app on 2026-12-21 (Update now, then
-the install shortcut); the installer recreates the commit there under its own id.** Update
-this line after every port and install.
+**Current patch: v1.0.8 (`a6a705983d`) with document search, install commit `d7b36bed62`
+(branch `install/browser-ctrl-f`; dev history on `browser-find-v1.0.8`, tip `1a1827b4e2`).
+Earlier install commits are kept as `install/browser-ctrl-f-v1.0.8-browser` (`133c74ef69`,
+Browser only) and `install/browser-ctrl-f-v1.0.3`; their patches are in `previous\`. As of
+2026-12-21 the document-search patch is in the install folder and the test copy, waiting for
+Brian to try it; his everyday app still runs the Browser-only build until he reruns the
+install shortcut.** Update this line after every port and install.
 
 Is it installed? `git -C C:/Users/Hermes/AppData/Local/hermes/hermes-agent branch
 --show-current` prints `local/browser-ctrl-f`. After a port, copy the working patch and
@@ -82,9 +86,11 @@ both scripts into this skill (scripts byte-exact: `.cmd` must keep CRLF); compar
 Files the patch touches (all under `apps/desktop/`): `electron/main.ts`,
 `electron/preload.ts`, `electron/preview-find-shortcuts.ts` (new), `src/global.d.ts`,
 `src/app/hooks/use-keybinds.ts`, and in `src/app/chat/right-rail/`: `preview-nav.ts`,
-`preview-pane.tsx`, `preview-find.ts` (new), `preview-find-bar.tsx` (new). Tests:
-`preview-find-in-page.test.tsx`, `electron/preview-find-shortcuts.test.ts`,
-`electron/preload-preview-find-shortcuts.test.ts`, `e2e/core/browser-find.spec.ts`.
+`preview-pane.tsx`, `preview-find.ts` (new), `preview-find-bar.tsx` (new),
+`preview-find-document.ts` (new), `preview-find.css` (new). Tests:
+`preview-find-in-page.test.tsx`, `preview-find-document.test.tsx`,
+`electron/preview-find-shortcuts.test.ts`, `electron/preload-preview-find-shortcuts.test.ts`,
+`e2e/core/browser-find.spec.ts`, `e2e/core/document-find.spec.ts`.
 
 ## Change it, or reapply after an update
 
@@ -147,6 +153,18 @@ nightly release-tag download switches itself off (it runs only on `local/browser
   the page id to the bridge once the page attaches.
 - Known and harmless: if you clicked on a word, the count can start at 2 (Chromium
   searches from the click).
+- HTML files show in the Browser's webview, so they use the same native search (the
+  search must not be limited to URL tabs).
+- Markdown: matches are painted with the CSS Custom Highlight API (`::highlight()` in
+  `preview-find.css`), never by wrapping text, so React's DOM is untouched. Case-insensitive;
+  whitespace runs match one space; a match may cross inline formatting but never two blocks
+  or two code lines; hidden text is skipped, but `display:contents` wrappers are searched
+  (`checkVisibility()` wrongly calls them hidden). Current match orange, others yellow.
+- A click on document text leaves keyboard focus on `<body>`, so Ctrl+F, Ctrl+G and Escape
+  go to the pane clicked last (`$activeTreeGroup`, the record Ctrl+W uses); with chat
+  clicked last, Ctrl+F still opens chat search.
+- The Markdown search recounts when the file changes on disk (keeping your place), waits
+  through the refresh's loader, and closes when the view switches to Source, Edit or Diff.
 
 ## Pitfalls (Windows)
 
@@ -192,9 +210,23 @@ nightly release-tag download switches itself off (it runs only on `local/browser
   without that, an agent shell's settings leak in and write into the everyday install.
 - Batch files must keep CRLF line endings (cmd mis-jumps `goto` labels with LF); the
   patch tool writes LF, so re-convert after editing one.
-- An e2e that times out before the Browser opens (app stuck on "Loading the desktop app"
-  or "Could not load chats") is a sandbox boot stall, likely on a new test engine's first
-  start: rerun once before debugging. `HERMES_E2E_CORE_KEEP=1` keeps a failed run's sandbox.
+- **Keep e2e sandboxes outside Brian's real Hermes folder.** The harness puts them in
+  `os.tmpdir()`, and our `TMP` is Hermes's scratch folder, inside
+  `%LOCALAPPDATA%\hermes`. A sandbox there gets "Could not load chats" and "Chat
+  unavailable: profile_mismatch", and the harness warns that it can reach the real
+  install's profiles. Always set `HERMES_E2E_CORE_ROOT` (see the reference).
+- With a working sandbox backend, Browser tabs show "Stay signed in to your sites" at no
+  fixed moment, covering the app. `browser-find.spec.ts` answers it with
+  `page.addLocatorHandler`; do the same in any new Browser e2e.
+- An e2e that still times out before the Browser opens ("Loading the desktop app") is a
+  boot stall, likely on a new test engine's first start: rerun once before debugging.
+  `HERMES_E2E_CORE_KEEP=1` keeps a failed run's sandbox.
+- Commits in the Ctrl+F copy need an identity: `git -c user.name='Hermes Agent' -c
+  user.email='hermes@localhost' commit ...` (what every install commit uses). Don't set one
+  globally.
+- To open a file preview in an e2e, script a reply linking the file
+  (`[notes.md](C:/.../notes.md)`) and click the card's "Open preview". An open file's
+  button then reads "Hide", so the next "Open preview" is the only one left.
 - The e2e drives the page with Electron `sendInputEvent`. Real keyboard use is still worth
   a manual check by Brian after a port.
 

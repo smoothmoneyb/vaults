@@ -1,0 +1,2134 @@
+From 133c74ef699e6833f75f83d0a477b8900b003ae8 Mon Sep 17 00:00:00 2001
+From: Hermes Agent <hermes@localhost>
+Date: Wed, 16 Dec 2026 02:30:59 -0500
+Subject: [PATCH] feat(desktop): Ctrl/Cmd+F find-in-page for the embedded
+ Browser
+
+Searches the Browser pane's web page with Chromium's native find
+(findInPage / found-in-page / stopFindInPage), separate from chat search.
+
+- The find bar looks exactly like Hermes's chat search box and appears in
+  the same spot when the Browser is the rightmost pane; its fixed-width
+  counter keeps it still as counts change. Live match count,
+  Enter/Shift+Enter, arrows, Ctrl/Cmd+G stepping.
+- Shortcut keys reach the page through a guest before-input-event bridge
+  that follows the user's (rebound or cleared) find bindings.
+- An open search claims keys only while focus is inside its own Browser
+  pane; Escape in chat or the address bar keeps its normal meaning.
+- Closes on top-level navigation; retries a query issued before the page
+  is ready; publishes the page id once it attaches.
+- Tests: renderer (incl. parity with the chat find bar), preload/main
+  bridge, and a real-app Playwright e2e (counts, keys, look, position).
+---
+ apps/desktop/e2e/core/browser-find.spec.ts    | 201 ++++++++
+ apps/desktop/electron/main.ts                 |  26 +-
+ .../preload-preview-find-shortcuts.test.ts    |  35 ++
+ apps/desktop/electron/preload.ts              |   9 +
+ .../electron/preview-find-shortcuts.test.ts   | 437 ++++++++++++++++++
+ .../electron/preview-find-shortcuts.ts        | 282 +++++++++++
+ .../app/chat/right-rail/preview-find-bar.tsx  | 194 ++++++++
+ .../right-rail/preview-find-in-page.test.tsx  | 331 +++++++++++++
+ .../src/app/chat/right-rail/preview-find.ts   | 147 ++++++
+ .../src/app/chat/right-rail/preview-nav.ts    |  39 +-
+ .../src/app/chat/right-rail/preview-pane.tsx  |  83 ++--
+ apps/desktop/src/app/hooks/use-keybinds.ts    |  72 ++-
+ apps/desktop/src/global.d.ts                  |   9 +
+ 13 files changed, 1815 insertions(+), 50 deletions(-)
+ create mode 100644 apps/desktop/e2e/core/browser-find.spec.ts
+ create mode 100644 apps/desktop/electron/preload-preview-find-shortcuts.test.ts
+ create mode 100644 apps/desktop/electron/preview-find-shortcuts.test.ts
+ create mode 100644 apps/desktop/electron/preview-find-shortcuts.ts
+ create mode 100644 apps/desktop/src/app/chat/right-rail/preview-find-bar.tsx
+ create mode 100644 apps/desktop/src/app/chat/right-rail/preview-find-in-page.test.tsx
+ create mode 100644 apps/desktop/src/app/chat/right-rail/preview-find.ts
+
+diff --git a/apps/desktop/e2e/core/browser-find.spec.ts b/apps/desktop/e2e/core/browser-find.spec.ts
+new file mode 100644
+index 0000000000..6a53634d92
+--- /dev/null
++++ b/apps/desktop/e2e/core/browser-find.spec.ts
+@@ -0,0 +1,201 @@
++import { createServer } from 'node:http'
++import * as path from 'node:path'
++
++import { type ElectronApplication, expect, type Locator, test } from '@playwright/test'
++import type { KeyboardInputEvent } from 'electron'
++
++import {
++  composer,
++  coreAppEnv,
++  createCoreSandbox,
++  launchCoreApp,
++  waitForInteractive,
++  writeProviderHome
++} from './harness'
++import { startScriptedProvider } from './provider'
++
++// What a find bar looks like after the real stylesheets apply (the redesign restyles
++// [data-slot='find-bar']), minus where it sits and how wide its query field is.
++const findBarLook = (bar: Locator) =>
++  bar.evaluate(element => {
++    const css = (node: Element | null, fixedWidth: boolean) => {
++      if (!node) {
++        return null
++      }
++      const style = getComputedStyle(node)
++
++      return {
++        border: style.borderTopColor,
++        color: style.color,
++        font: `${style.fontSize} ${style.fontWeight} ${style.fontFamily}`,
++        height: style.height,
++        radius: style.borderTopLeftRadius,
++        shadow: style.boxShadow,
++        ...(fixedWidth ? { width: style.width } : {})
++      }
++    }
++
++    return {
++      bar: { ...css(element, false), background: getComputedStyle(element).backgroundColor },
++      // Buttons without background: the pointer may still hover one in a single bar.
++      buttons: Array.from(element.querySelectorAll('button'), button => css(button, true)),
++      count: css(element.querySelector('[aria-live]'), true),
++      input: css(element.querySelector('input'), false)
++    }
++  })
++
++// Real Electron shell, renderer, preload bridge and webview. The local model
++// fixture only allows the empty application to boot; this test sends no prompt.
++test('finds and steps matches from inside a real browser page without taking over chat search', async () => {
++  const box = createCoreSandbox('browser-find')
++  const provider = await startScriptedProvider()
++  const fixture = createServer((_request, response) => {
++    response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
++    response.end(
++      '<!doctype html><html><head><title>Browser find fixture</title></head><body style="padding:32px;background:#fff;color:#111"><p>needle alpha</p><p>needle beta</p><p>ordinary page content</p><p>' +
++        'marker '.repeat(12) +
++        '</p></body></html>'
++    )
++  })
++  await new Promise<void>(resolve => fixture.listen(0, '127.0.0.1', resolve))
++  const address = fixture.address()
++  if (!address || typeof address === 'string') {
++    throw new Error('fixture did not bind a TCP port')
++  }
++  const url = `http://127.0.0.1:${address.port}/`
++  writeProviderHome(box.hermesHome, provider.url)
++  let application: ElectronApplication | undefined
++  try {
++    const { app, page } = await launchCoreApp(
++      coreAppEnv(box, {
++        // The one-gateway-per-host record lives under Path.home(), which on Windows follows
++        // USERPROFILE rather than the sandbox HOME. Without this, a developer's live gateway
++        // makes the sandbox gateway stand down ("already serves profile 'default'") and boot stalls.
++        HERMES_GATEWAY_LOCK_DIR: path.join(box.root, 'locks')
++      })
++    )
++    application = app
++    await waitForInteractive(app, page)
++    await page.keyboard.press('Control+Shift+l')
++    const addressInput = page.getByRole('textbox', { name: 'Address' })
++    await expect(addressInput).toBeVisible()
++    await addressInput.fill(url)
++    await addressInput.press('Enter')
++    const guestElement = page.locator('[data-preview-browser] webview').filter({ visible: true })
++    await expect(guestElement).toBeVisible()
++    let guestId = 0
++    await expect
++      .poll(async () => {
++        guestId = await guestElement.evaluate(element => {
++          try {
++            return (element as unknown as { getWebContentsId: () => number }).getWebContentsId()
++          } catch {
++            return 0
++          }
++        })
++        return app.evaluate(({ webContents }, id) => webContents.fromId(id)?.getURL(), guestId)
++      })
++      .toBe(url)
++    await expect
++      .poll(() => app.evaluate(({ webContents }, id) => webContents.fromId(id)?.isLoading(), guestId))
++      .toBe(false)
++
++    const guestKey = async (keyCode: string, modifiers: NonNullable<KeyboardInputEvent['modifiers']> = []) => {
++      await app.evaluate(
++        ({ webContents }, input) => {
++          const guest = webContents.fromId(input.guestId)
++          if (!guest) {
++            throw new Error('preview guest disappeared')
++          }
++          guest.sendInputEvent({ type: 'keyDown', keyCode: input.keyCode, modifiers: input.modifiers })
++          guest.sendInputEvent({ type: 'keyUp', keyCode: input.keyCode, modifiers: input.modifiers })
++        },
++        { guestId, keyCode, modifiers }
++      )
++    }
++    // Click into the page like a user would, on blank space: a click places the caret and Chromium
++    // (like Chrome) starts a find from it, so a click inside the first "needle" legitimately makes the
++    // first hit 2/2. OS foreground focus is not asserted: on a developer's desktop another window may
++    // hold it, so keys go straight to the page's webContents, where a real in-page keypress lands.
++    const clickIntoPage = async () => {
++      const box = await guestElement.boundingBox()
++      if (!box) {
++        throw new Error('webview has no layout box')
++      }
++      await guestElement.click({ position: { x: box.width - 24, y: box.height - 24 } })
++    }
++    const browser = page.locator('[data-preview-browser]').filter({ visible: true })
++    const browserBar = browser.locator('[role="search"]')
++    // Each expected value differs from the one before it, so a stale counter can never pass.
++    const counter = browser.getByText(/^\d+\/\d+$/)
++    await clickIntoPage()
++    await guestKey('F', ['control'])
++    const search = page.getByRole('searchbox', { name: 'Find in page' })
++    await expect(search).toBeFocused()
++    await search.fill('needle')
++    await expect(counter).toHaveText('1/2')
++    await search.press('Enter')
++    await expect(counter).toHaveText('2/2')
++    await search.press('Shift+Enter')
++    await expect(counter).toHaveText('1/2')
++    await browser.getByRole('button', { name: 'Next match' }).click()
++    await expect(counter).toHaveText('2/2')
++    await search.fill('term-not-present')
++    await expect(counter).toHaveText('0/0')
++    await search.fill('needle')
++    await expect(counter).toHaveText('1/2')
++    const browserBox = await browserBar.boundingBox()
++    const browserLook = await findBarLook(browserBar)
++    await page.screenshot({ path: test.info().outputPath('browser-find-working.png') })
++
++    // Keys pressed inside the page while the bar is open. No re-click here: a click moves the caret,
++    // and Chromium resumes a find from the caret, which is browser behaviour rather than this feature.
++    await guestKey('G', ['control'])
++    await expect(counter).toHaveText('2/2')
++    await guestKey('G', ['control', 'shift'])
++    await expect(counter).toHaveText('1/2')
++
++    // The box keeps its exact size and place as the count widens ("1/12" -> "10/12"): no jiggle.
++    await search.fill('marker')
++    await expect(counter).toHaveText('1/12')
++    const shortCount = await browserBar.boundingBox()
++    for (let match = 2; match <= 10; match++) {
++      await search.press('Enter')
++      await expect(counter).toHaveText(`${match}/12`)
++    }
++    expect(await browserBar.boundingBox()).toEqual(shortCount)
++
++    await guestKey('Escape')
++    await expect(search).toHaveCount(0)
++    expect(await app.evaluate(({ webContents }, id) => webContents.fromId(id)?.getURL(), guestId)).toBe(url)
++    await composer(page).click()
++    await page.keyboard.press('Control+f')
++    const chatBar = page.locator('[data-slot="find-bar"]')
++    await expect(chatBar).toBeVisible()
++    // With the Browser as the rightmost pane, chat search appears exactly where Browser search did.
++    await chatBar.getByRole('searchbox').fill('needle')
++    await expect(chatBar.getByText(/^\d+\/\d+$/)).toBeVisible()
++    const chatBox = await chatBar.boundingBox()
++    await page.screenshot({ path: test.info().outputPath('chat-find.png') })
++    const pane = await browser.locator('[data-slot="preview-browser-bar"]').locator('..').boundingBox()
++    if (!chatBox || !browserBox || !pane) {
++      throw new Error('a find bar or the browser toolbar has no layout box')
++    }
++    const viewport = await page.evaluate(() => window.innerWidth)
++    const detail = `chat ${JSON.stringify(chatBox)} vs browser ${JSON.stringify(browserBox)}; pane ${JSON.stringify(pane)}; window width ${viewport}`
++    // Same top, height and right edge (within a pixel); same width unless the pane is too narrow to
++    // keep back/forward/reload visible, where the Browser box gives up exactly the 7.5rem they need.
++    expect(Math.abs(chatBox.y - browserBox.y), detail).toBeLessThanOrEqual(1)
++    expect(Math.abs(chatBox.height - browserBox.height), detail).toBeLessThanOrEqual(1)
++    expect(Math.abs(chatBox.x + chatBox.width - (browserBox.x + browserBox.width)), detail).toBeLessThanOrEqual(1)
++    expect(Math.abs(Math.min(chatBox.width, pane.width - 120) - browserBox.width), detail).toBeLessThanOrEqual(1)
++    expect(browserLook).toEqual(await findBarLook(chatBar))
++    await page.keyboard.press('Escape')
++    await expect(chatBar).toHaveCount(0)
++  } finally {
++    await application?.close().catch(() => undefined)
++    await provider.close()
++    await new Promise<void>((resolve, reject) => fixture.close(error => (error ? reject(error) : resolve())))
++    box.cleanup()
++  }
++})
+diff --git a/apps/desktop/electron/main.ts b/apps/desktop/electron/main.ts
+index 6d5a5d32e9..8dda79125b 100644
+--- a/apps/desktop/electron/main.ts
++++ b/apps/desktop/electron/main.ts
+@@ -281,12 +281,7 @@ import {
+ } from './external-terminal'
+ import { f12ShortcutDecision, toF12KeyboardEventPayload } from './f12-shortcut'
+ import { resolveLaunchFacts, sshGatewayAttachEnabled } from './feature-flags'
+-import {
+-  installFindShortcut,
+-  installFoundInPageForwarder,
+-  performFindAfterIndexingStarted,
+-  stopFind
+-} from './find-in-page'
++import { installFoundInPageForwarder, performFindAfterIndexingStarted, stopFind } from './find-in-page'
+ import { createFirstRunSetupGate, type LocalSetupKind } from './first-run-setup-gate'
+ import { registerFsIpc } from './fs-ipc'
+ import { directoryExists, fileExists, isGitCheckout } from './fs-probes'
+@@ -473,6 +468,7 @@ import { attachPresenceSource, sendToEveryWindow } from './presence'
+ import { capturePreviewContents } from './preview-capture'
+ import { installPreviewFileScope } from './preview-file-scope'
+ import { onPreviewWatchOwnerDestroyed, sendPreviewFileChangedToOwner } from './preview-file-watch'
++import { registerPreviewFindShortcuts } from './preview-find-shortcuts'
+ import { previewGuestInputAction } from './preview-guest-escape'
+ import { registerPreviewGuestIpc } from './preview-guest-ipc'
+ import { commandFocusedGuest } from './preview-guest-offscreen'
+@@ -4540,6 +4536,13 @@ const appEntry = () => ({
+   rendererIndexes: [path.join(APP_ROOT, 'dist', 'index.html'), path.join(resolveWebDist(), 'index.html')]
+ })
+ 
++const previewFindShortcuts = registerPreviewFindShortcuts(ipcMain, app, {
++  getOwner: sender => BrowserWindow.fromWebContents(sender),
++  getGuest: id => electronWebContents.fromId(id) ?? undefined,
++  entry: appEntry,
++  isMac: process.platform === 'darwin'
++})
++
+ function resolvePrimaryRenderer(bootRenderer?: { index: string; missing: string[] } | null) {
+   return bootRenderer !== undefined ? bootRenderer : DEV_SERVER ? null : resolveRendererIndexWithMissing()
+ }
+@@ -11254,14 +11257,11 @@ function wireCommonWindowHandlers(win, { zoom = true }: { zoom?: boolean } = {})
+     focusedWebContents: () => electronWebContents.getFocusedWebContents()
+   })
+ 
+-  // Claim Ctrl/Cmd+F in the main process — on Pop!_OS / GNOME-based Linux
+-  // distros the Ctrl+F keydown does not reach the renderer's `view.findInPage`
+-  // binding (#81727). Routing it through `before-input-event` forwards the
+-  // intent at the earliest observable point. macOS / Windows keep the
+-  // renderer's own rebindable keybind, so the hook is Linux-only: installing
+-  // it elsewhere would make Ctrl/Cmd+F un-rebindable and double-open.
++  // Linux needs native host interception (#81727), but the renderer's live
++  // effective bindings still own which chord opens Find (including unbind
++  // and capture). Other platforms keep the ordinary renderer dispatcher.
+   if (process.platform === 'linux') {
+-    installFindShortcut(win)
++    previewFindShortcuts.installHostShortcut(win)
+   }
+ 
+   if (zoom) {
+diff --git a/apps/desktop/electron/preload-preview-find-shortcuts.test.ts b/apps/desktop/electron/preload-preview-find-shortcuts.test.ts
+new file mode 100644
+index 0000000000..b08d9eee0a
+--- /dev/null
++++ b/apps/desktop/electron/preload-preview-find-shortcuts.test.ts
+@@ -0,0 +1,35 @@
++import { EventEmitter } from 'node:events'
++
++import { expect, it, vi } from 'vitest'
++
++const electron = vi.hoisted(() => ({
++  exposeInMainWorld: vi.fn(),
++  send: vi.fn(),
++  sendSync: vi.fn(() => ({}))
++}))
++const ipc = Object.assign(new EventEmitter(), { send: electron.send, sendSync: electron.sendSync })
++vi.mock('electron', () => ({
++  contextBridge: { exposeInMainWorld: electron.exposeInMainWorld },
++  ipcRenderer: ipc,
++  webFrame: {},
++  webUtils: {}
++}))
++
++it('exposes the narrow per-window shortcut preferences and owner-specific request subscription', async () => {
++  await import('./preload')
++  const bridge = electron.exposeInMainWorld.mock.calls.find(([name]) => name === 'hermesDesktop')![1]
++  expect(bridge.setPreviewFindShortcuts).toBeTypeOf('function')
++  const state = { bindings: [{ combo: 'mod+f', action: 'open' }], activeGuestId: 12, capturing: false }
++  bridge.setPreviewFindShortcuts(state)
++  expect(electron.send).toHaveBeenCalledExactlyOnceWith('hermes:preview-find-shortcuts', state)
++
++  const receive = vi.fn()
++  const dispose = bridge.onPreviewFindShortcut(receive)
++  const request = { guestId: 12, action: 'open' }
++  ipc.emit('hermes:preview-find-shortcut', { sender: 'never exposed' }, request)
++  expect(receive).toHaveBeenCalledExactlyOnceWith(request)
++  dispose()
++  ipc.emit('hermes:preview-find-shortcut', {}, request)
++  expect(receive).toHaveBeenCalledOnce()
++  expect(ipc.listenerCount('hermes:preview-find-shortcut')).toBe(0)
++})
+diff --git a/apps/desktop/electron/preload.ts b/apps/desktop/electron/preload.ts
+index 052b180214..f58c43a565 100644
+--- a/apps/desktop/electron/preload.ts
++++ b/apps/desktop/electron/preload.ts
+@@ -5,6 +5,7 @@ import { unwrapCloudSignInIpc } from '../../shared/src/cloud-signin-ipc'
+ import type { DesktopDefaultProfileChange, DesktopProfileRoute } from './desktop-profile'
+ import type { GatewayServiceBridge, GatewayServiceStatus } from './gateway-service-types'
+ import type { HudModifierApi, HudModifierStatus } from './hud-modifier-types'
++import type { PreviewFindShortcutRequest, PreviewFindShortcutState } from './preview-find-shortcuts'
+ import { customWindowControlsEnabled } from './window-controls'
+ 
+ // Which translucency the OS can back. Asked synchronously because the renderer
+@@ -852,6 +853,14 @@ contextBridge.exposeInMainWorld('hermesDesktop', {
+   // `onFoundInPage` returns the unsubscribe fn; the renderer wires it via
+   // `initFindInPageListener` in store/find-in-page.ts and tears it down
+   // when the FindBar unmounts.
++  setPreviewFindShortcuts: (state: PreviewFindShortcutState) =>
++    ipcRenderer.send('hermes:preview-find-shortcuts', state),
++  onPreviewFindShortcut: (callback: (request: PreviewFindShortcutRequest) => void) => {
++    const listener = (_event: Electron.IpcRendererEvent, request: PreviewFindShortcutRequest) => callback(request)
++    ipcRenderer.on('hermes:preview-find-shortcut', listener)
++
++    return () => ipcRenderer.removeListener('hermes:preview-find-shortcut', listener)
++  },
+   findInPage: (query, options) => ipcRenderer.invoke('hermes:find-in-page', query, options),
+   stopFindInPage: () => ipcRenderer.invoke('hermes:stop-find-in-page'),
+   onFoundInPage: callback => {
+diff --git a/apps/desktop/electron/preview-find-shortcuts.test.ts b/apps/desktop/electron/preview-find-shortcuts.test.ts
+new file mode 100644
+index 0000000000..c66e3dcc69
+--- /dev/null
++++ b/apps/desktop/electron/preview-find-shortcuts.test.ts
+@@ -0,0 +1,437 @@
++import { EventEmitter } from 'node:events'
++
++import type { App, BrowserWindow, Input, IpcMain, IpcMainEvent, Session, WebContents } from 'electron'
++import { describe, expect, it, vi } from 'vitest'
++
++import * as previewFind from './preview-find-shortcuts'
++import { notePreviewGuestHidden } from './preview-guest-offscreen'
++import { applyPreviewGuestAttachPrefs, PREVIEW_GUEST_PARTITION } from './preview-guest-throttle'
++
++let nextId = 1
++
++function fixture(isMac = false) {
++  const hosts = new Map<WebContents, BrowserWindow>()
++  const guests = new Map<number, WebContents>()
++  const router = previewFind.createPreviewFindShortcuts({
++    getOwner: sender => hosts.get(sender) ?? null,
++    getGuest: id => guests.get(id),
++    entry: () => ({ devServer: 'http://localhost:5174', rendererIndexes: [] }),
++    isMac
++  })
++
++  function window() {
++    const host = Object.assign(new EventEmitter(), {
++      id: nextId++,
++      mainFrame: { url: 'http://localhost:5174/#/chat' },
++      getType: () => 'window',
++      isDestroyed: vi.fn(() => false),
++      send: vi.fn()
++    }) as unknown as WebContents
++    const owner = {
++      webContents: host,
++      isDestroyed: vi.fn(() => false),
++      isFullScreen: vi.fn(() => false)
++    } as unknown as BrowserWindow
++    hosts.set(host, owner)
++
++    const session = {
++      setPermissionRequestHandler: vi.fn(),
++      setPermissionCheckHandler: vi.fn()
++    } as unknown as Session
++    applyPreviewGuestAttachPrefs({}, PREVIEW_GUEST_PARTITION, '/preload.js', () => session)
++    const guest = Object.assign(new EventEmitter(), {
++      id: nextId++,
++      hostWebContents: host,
++      session,
++      getType: () => 'webview',
++      isDestroyed: vi.fn(() => false)
++    }) as unknown as WebContents
++    guests.set(guest.id, guest)
++    const event = { sender: host, senderFrame: host.mainFrame } as IpcMainEvent
++
++    return { host, owner, guest, event }
++  }
++
++  function press(guest: WebContents, input: Partial<Input> = {}) {
++    const event = { preventDefault: vi.fn() }
++    const claimed = router.handleGuestInput(guest, event, {
++      type: 'keyDown',
++      key: 'f',
++      code: 'KeyF',
++      control: true,
++      meta: false,
++      alt: false,
++      shift: false,
++      isAutoRepeat: false,
++      isComposing: false,
++      location: 0,
++      modifiers: [],
++      ...input
++    })
++
++    return { event, claimed }
++  }
++
++  return { router, window, press, hosts, guests }
++}
++
++describe('preview guest find shortcuts', () => {
++  it('sends the recognized action and originating guest only to its embedding window', () => {
++    const { router, window, press } = fixture()
++    const first = window()
++    const second = window()
++    router.sync(first.event, { bindings: [{ combo: 'mod+f', action: 'open' }], activeGuestId: null, capturing: false })
++    router.sync(second.event, { bindings: [{ combo: 'mod+f', action: 'open' }], activeGuestId: null, capturing: false })
++
++    const { event, claimed } = press(second.guest)
++
++    expect(claimed).toBe(true)
++    expect(event.preventDefault).toHaveBeenCalledOnce()
++    expect(second.host.send).toHaveBeenCalledExactlyOnceWith('hermes:preview-find-shortcut', {
++      guestId: second.guest.id,
++      action: 'open'
++    })
++    expect(first.host.send).not.toHaveBeenCalled()
++  })
++
++  it('claims only an exact non-composing keydown and respects a live rebind or unbind', () => {
++    const { router, window, press } = fixture()
++    const { guest, host, event } = window()
++    router.sync(event, { bindings: [{ combo: 'mod+f', action: 'open' }], activeGuestId: null, capturing: false })
++
++    for (const input of [
++      { type: 'keyUp' },
++      { isAutoRepeat: true },
++      { isComposing: true },
++      { alt: true },
++      { shift: true },
++      { control: false, meta: true },
++      { control: false },
++      { key: 'Process', code: 'KeyF' }
++    ]) {
++      const result = press(guest, input)
++      expect(result.claimed, JSON.stringify(input)).toBe(false)
++      expect(result.event.preventDefault).not.toHaveBeenCalled()
++    }
++    expect(host.send).not.toHaveBeenCalled()
++
++    router.sync(event, {
++      bindings: [{ combo: 'mod+alt+shift+f3', action: 'open' }],
++      activeGuestId: null,
++      capturing: false
++    })
++    expect(press(guest).claimed).toBe(false)
++    expect(press(guest, { key: 'F3', code: 'F3', alt: true, shift: true }).claimed).toBe(true)
++    router.sync(event, { bindings: [], activeGuestId: null, capturing: false })
++    expect(press(guest, { key: 'F3', code: 'F3', alt: true, shift: true }).claimed).toBe(false)
++  })
++
++  it('accepts preferences only from the live embedding window main frame on the app origin', () => {
++    const mutations = [
++      (f: ReturnType<ReturnType<typeof fixture>['window']>) => ({
++        ...f.event,
++        senderFrame: { url: f.host.mainFrame.url }
++      }),
++      (f: ReturnType<ReturnType<typeof fixture>['window']>) => {
++        vi.mocked(f.owner.isDestroyed).mockReturnValue(true)
++        return f.event
++      },
++      (f: ReturnType<ReturnType<typeof fixture>['window']>) => {
++        vi.mocked(f.host.isDestroyed).mockReturnValue(true)
++        return f.event
++      },
++      (f: ReturnType<ReturnType<typeof fixture>['window']>) => {
++        Object.assign(f.owner, { webContents: {} })
++        return f.event
++      },
++      (f: ReturnType<ReturnType<typeof fixture>['window']>) => {
++        Object.assign(f.host.mainFrame, { url: 'https://evil.example/' })
++        return f.event
++      }
++    ]
++    for (const mutate of mutations) {
++      const { router, window, press } = fixture()
++      const f = window()
++      router.sync(mutate(f) as IpcMainEvent, {
++        bindings: [{ combo: 'mod+f', action: 'open' }],
++        activeGuestId: null,
++        capturing: false
++      })
++      expect(press(f.guest).claimed).toBe(false)
++      expect(f.host.send).not.toHaveBeenCalled()
++    }
++  })
++
++  it('rechecks preview session, guest visibility and live owner identity for every key', () => {
++    const mutations = [
++      (f: ReturnType<ReturnType<typeof fixture>['window']>) => notePreviewGuestHidden(f.host, f.guest, true),
++      (f: ReturnType<ReturnType<typeof fixture>['window']>) => Object.assign(f.guest, { session: {} }),
++      (f: ReturnType<ReturnType<typeof fixture>['window']>) => Object.assign(f.guest, { hostWebContents: undefined }),
++      (f: ReturnType<ReturnType<typeof fixture>['window']>) => Object.assign(f.guest, { getType: () => 'window' }),
++      (f: ReturnType<ReturnType<typeof fixture>['window']>) => vi.mocked(f.guest.isDestroyed).mockReturnValue(true),
++      (f: ReturnType<ReturnType<typeof fixture>['window']>) => vi.mocked(f.host.isDestroyed).mockReturnValue(true),
++      (f: ReturnType<ReturnType<typeof fixture>['window']>) => vi.mocked(f.owner.isDestroyed).mockReturnValue(true),
++      (f: ReturnType<ReturnType<typeof fixture>['window']>) => Object.assign(f.owner, { webContents: {} }),
++      (f: ReturnType<ReturnType<typeof fixture>['window']>) =>
++        Object.assign(f.host.mainFrame, { url: 'https://evil.example/' })
++    ]
++    for (const mutate of mutations) {
++      const { router, window, press } = fixture()
++      const f = window()
++      router.sync(f.event, { bindings: [{ combo: 'mod+f', action: 'open' }], activeGuestId: null, capturing: false })
++      mutate(f)
++      const result = press(f.guest)
++      expect(result.claimed).toBe(false)
++      expect(result.event.preventDefault).not.toHaveBeenCalled()
++      expect(f.host.send).not.toHaveBeenCalled()
++    }
++  })
++
++  it('rejects malformed shortcut state without coercing or replacing the last valid preferences', () => {
++    const { router, window, press } = fixture()
++    const f = window()
++    const bindings = [{ combo: 'mod+f', action: 'open' }]
++    router.sync(f.event, { bindings, activeGuestId: null, capturing: false })
++    for (const payload of [
++      { bindings: [{ combo: 'mod+q', action: 'open' }], activeGuestId: '2' },
++      null,
++      {},
++      [],
++      { bindings: 'mod+q', activeGuestId: null },
++      { bindings: [null], activeGuestId: null },
++      { bindings: [{ combo: 'mod+q', action: 'close' }], activeGuestId: null },
++      { bindings: [{ combo: 'MOD+Q', action: 'open' }], activeGuestId: null },
++      { bindings: [{ combo: 'mod++q', action: 'open' }], activeGuestId: null },
++      { bindings: [{ combo: 'mod+q', action: 'open' }], activeGuestId: -1 },
++      { bindings: [{ combo: 'mod+q', action: 'open' }], activeGuestId: 1.5 },
++      { bindings: Array.from({ length: 65 }, () => ({ combo: 'mod+q', action: 'open' })), activeGuestId: null }
++    ]) {
++      router.sync(f.event, payload && typeof payload === 'object' ? { capturing: false, ...payload } : payload)
++      expect(press(f.guest).claimed).toBe(true)
++      expect(press(f.guest, { key: 'q', code: 'KeyQ' }).claimed).toBe(false)
++    }
++    // Keep a projection, not a caller-mutable object.
++    bindings[0]!.combo = 'mod+q'
++    expect(press(f.guest).claimed).toBe(true)
++  })
++
++  it('steps and closes only the active guest search, with no implicit shortcuts during capture', () => {
++    const { router, window, press } = fixture()
++    const f = window()
++    const other = window()
++    const bindings = [
++      { combo: 'mod+f', action: 'open' },
++      { combo: 'f3', action: 'next' },
++      { combo: 'shift+f3', action: 'previous' }
++    ]
++    router.sync(f.event, { bindings, activeGuestId: null, capturing: false })
++    expect(press(f.guest, { key: 'F3', control: false }).claimed).toBe(false)
++    expect(press(f.guest, { key: 'g' }).claimed).toBe(false)
++    expect(press(f.guest, { key: 'Escape', control: false }).claimed).toBe(false)
++
++    router.sync(f.event, { bindings, activeGuestId: f.guest.id, capturing: false })
++    for (const [input, action] of [
++      [{ key: 'F3', control: false }, 'next'],
++      [{ key: 'F3', control: false, shift: true }, 'previous'],
++      [{ key: 'g' }, 'next'],
++      [{ key: 'G', shift: true }, 'previous'],
++      [{ key: 'Escape', control: false }, 'close']
++    ] as const) {
++      vi.mocked(f.host.send).mockClear()
++      expect(press(f.guest, input).claimed).toBe(true)
++      expect(f.host.send).toHaveBeenCalledExactlyOnceWith('hermes:preview-find-shortcut', {
++        guestId: f.guest.id,
++        action
++      })
++    }
++    for (const input of [
++      { key: 'Enter', control: false },
++      { key: 'Escape', control: false, shift: true },
++      { key: 'g', alt: true },
++      { key: 'Escape' }
++    ]) {
++      expect(press(f.guest, input).claimed).toBe(false)
++    }
++
++    vi.mocked(f.owner.isFullScreen).mockReturnValue(true)
++    expect(press(f.guest, { key: 'Escape', control: false }).claimed).toBe(false)
++    vi.mocked(f.owner.isFullScreen).mockReturnValue(false)
++
++    router.sync(f.event, { bindings, activeGuestId: other.guest.id, capturing: false })
++    expect(press(f.guest, { key: 'g' }).claimed).toBe(false)
++    expect(press(other.guest, { key: 'g' }).claimed).toBe(false)
++
++    router.sync(f.event, { bindings: [], activeGuestId: f.guest.id, capturing: true })
++    for (const input of [{}, { key: 'g' }, { key: 'Escape', control: false }]) {
++      expect(press(f.guest, input).claimed).toBe(false)
++    }
++  })
++
++  it('never routes a stale or replacement guest identity', () => {
++    const { router, window, press, guests } = fixture()
++    const f = window()
++    router.sync(f.event, {
++      bindings: [{ combo: 'mod+f', action: 'open' }],
++      activeGuestId: f.guest.id,
++      capturing: false
++    })
++    guests.delete(f.guest.id)
++    expect(press(f.guest).claimed).toBe(false)
++    guests.set(f.guest.id, {} as WebContents)
++    expect(press(f.guest).claimed).toBe(false)
++    guests.set(f.guest.id, f.guest)
++    expect(press(f.guest).claimed).toBe(true)
++  })
++
++  it('matches renderer-style punctuation, physical digits and named keys after rebinding', () => {
++    const { router, window, press } = fixture()
++    const f = window()
++    for (const [combo, input] of [
++      ['mod+shift+/', { key: '?', code: 'Slash', shift: true }],
++      ['mod+1', { key: '&', code: 'Digit1' }],
++      ['mod+left', { key: 'ArrowLeft', code: 'ArrowLeft' }],
++      ['mod+space', { key: ' ', code: 'Space' }],
++      ['mod+f', { key: 'ф', code: 'KeyF' }]
++    ] as const) {
++      router.sync(f.event, { bindings: [{ combo, action: 'open' }], activeGuestId: null, capturing: false })
++      expect(press(f.guest, input).claimed, combo).toBe(true)
++    }
++
++    const mac = fixture(true)
++    const m = mac.window()
++    mac.router.sync(m.event, { bindings: [{ combo: 'mod+f', action: 'open' }], activeGuestId: null, capturing: false })
++    expect(mac.press(m.guest, { meta: true, control: false }).claimed).toBe(true)
++    expect(mac.press(m.guest, { control: true, meta: false }).claimed).toBe(false)
++    mac.router.sync(m.event, { bindings: [{ combo: 'ctrl+f', action: 'open' }], activeGuestId: null, capturing: false })
++    expect(mac.press(m.guest, { control: true, meta: false }).claimed).toBe(true)
++  })
++
++  it('drops a renderer document preferences on navigation, crash or destruction without stacking listeners', () => {
++    const { router, window, press } = fixture()
++    const f = window()
++    const state = { bindings: [{ combo: 'mod+f', action: 'open' }], activeGuestId: null, capturing: false }
++    for (const lifecycle of ['did-navigate', 'render-process-gone', 'destroyed']) {
++      router.sync(f.event, state)
++      router.sync(f.event, state)
++      expect(press(f.guest).claimed).toBe(true)
++      f.host.emit(lifecycle)
++      expect(press(f.guest).claimed).toBe(false)
++    }
++    expect(f.host.listenerCount('did-navigate')).toBe(0)
++    expect(f.host.listenerCount('render-process-gone')).toBe(0)
++  })
++
++  it('uses the same live open bindings for the Linux host interception instead of hardcoded Ctrl+F', () => {
++    const { router, window } = fixture()
++    const f = window()
++    const install = (router as typeof router & { installHostShortcut?: (owner: BrowserWindow) => () => void })
++      .installHostShortcut
++    expect(install).toBeTypeOf('function')
++    const dispose = install!(f.owner)
++    const press = (key = 'f', extra: Partial<Input> = {}) => {
++      const event = { preventDefault: vi.fn() }
++      f.host.emit('before-input-event', event, { type: 'keyDown', key, control: true, ...extra })
++      return event.preventDefault
++    }
++    expect(press()).not.toHaveBeenCalled()
++    router.sync(f.event, { bindings: [{ combo: 'mod+f', action: 'open' }], activeGuestId: null, capturing: false })
++    expect(press()).toHaveBeenCalledOnce()
++    expect(f.host.send).toHaveBeenCalledExactlyOnceWith('hermes:open-find-bar')
++    router.sync(f.event, { bindings: [{ combo: 'mod+q', action: 'open' }], activeGuestId: null, capturing: false })
++    expect(press()).not.toHaveBeenCalled()
++    expect(press('q')).toHaveBeenCalledOnce()
++    expect(press('q', { type: 'keyUp' })).not.toHaveBeenCalled()
++    expect(press('q', { alt: true })).not.toHaveBeenCalled()
++    router.sync(f.event, { bindings: [], activeGuestId: f.guest.id, capturing: true })
++    expect(press('q')).not.toHaveBeenCalled()
++    router.sync(f.event, {
++      bindings: [{ combo: 'mod+q', action: 'next' }],
++      activeGuestId: f.guest.id,
++      capturing: false
++    })
++    expect(press('q')).not.toHaveBeenCalled()
++    dispose()
++    expect(f.host.listenerCount('before-input-event')).toBe(0)
++  })
++
++  it('wires preference IPC to native guest before-input events without observing app keys', () => {
++    const { window, guests, hosts } = fixture()
++    const f = window()
++    const ipc = new EventEmitter()
++    const app = new EventEmitter()
++    const register = (
++      previewFind as typeof previewFind & {
++        registerPreviewFindShortcuts?: (
++          ipc: IpcMain,
++          app: App,
++          deps: Parameters<typeof previewFind.createPreviewFindShortcuts>[0]
++        ) => unknown
++      }
++    ).registerPreviewFindShortcuts
++    expect(register).toBeTypeOf('function')
++    register!(ipc as unknown as IpcMain, app as unknown as App, {
++      getOwner: sender => hosts.get(sender) ?? null,
++      getGuest: id => guests.get(id),
++      entry: () => ({ devServer: 'http://localhost:5174', rendererIndexes: [] }),
++      isMac: false
++    })
++    ipc.emit('hermes:preview-find-shortcuts', f.event, {
++      bindings: [{ combo: 'mod+f', action: 'open' }],
++      activeGuestId: null,
++      capturing: false
++    })
++    app.emit('web-contents-created', {}, f.host)
++    expect(f.host.listenerCount('before-input-event')).toBe(0)
++    app.emit('web-contents-created', {}, f.guest)
++    const event = { preventDefault: vi.fn() }
++    f.guest.emit('before-input-event', event, { type: 'keyDown', key: 'f', code: 'KeyF', control: true })
++    expect(event.preventDefault).toHaveBeenCalledOnce()
++    expect(f.host.send).toHaveBeenCalledExactlyOnceWith('hermes:preview-find-shortcut', {
++      guestId: f.guest.id,
++      action: 'open'
++    })
++  })
++
++  it('leaves fullscreen Escape exclusively to the exit hatch even when rebound to open Find', () => {
++    const { router, window, press } = fixture()
++    const f = window()
++    vi.mocked(f.owner.isFullScreen).mockReturnValue(true)
++    router.sync(f.event, { bindings: [{ combo: 'escape', action: 'open' }], activeGuestId: null, capturing: false })
++    const result = press(f.guest, { key: 'Escape', control: false })
++    expect(result.claimed).toBe(false)
++    expect(result.event.preventDefault).not.toHaveBeenCalled()
++    expect(f.host.send).not.toHaveBeenCalled()
++  })
++
++  it('does not read native identity properties after a guest is destroyed', () => {
++    const { router, window, press } = fixture()
++    const f = window()
++    router.sync(f.event, { bindings: [{ combo: 'mod+f', action: 'open' }], activeGuestId: null, capturing: false })
++    vi.mocked(f.guest.isDestroyed).mockReturnValue(true)
++    Object.defineProperty(f.guest, 'hostWebContents', {
++      get: () => {
++        throw new Error('Object has been destroyed')
++      }
++    })
++    expect(() => press(f.guest)).not.toThrow()
++    expect(press(f.guest).claimed).toBe(false)
++  })
++
++  it('uses an explicit capture flag to suspend both bound and implicit guest and host shortcuts', () => {
++    const { router, window, press } = fixture()
++    const f = window()
++    const bindings = [{ combo: 'mod+f', action: 'open' }]
++    router.sync(f.event, { bindings, activeGuestId: f.guest.id, capturing: true })
++    for (const input of [{}, { key: 'g' }, { key: 'G', shift: true }, { key: 'Escape', control: false }]) {
++      expect(press(f.guest, input).claimed).toBe(false)
++    }
++    const dispose = router.installHostShortcut(f.owner)
++    const event = { preventDefault: vi.fn() }
++    f.host.emit('before-input-event', event, { type: 'keyDown', key: 'f', code: 'KeyF', control: true })
++    expect(event.preventDefault).not.toHaveBeenCalled()
++    dispose()
++    router.sync(f.event, { bindings: [], activeGuestId: f.guest.id, capturing: false })
++    expect(press(f.guest, { key: 'g' }).claimed).toBe(true)
++    expect(press(f.guest, { key: 'Escape', control: false }).claimed).toBe(true)
++  })
++})
+diff --git a/apps/desktop/electron/preview-find-shortcuts.ts b/apps/desktop/electron/preview-find-shortcuts.ts
+new file mode 100644
+index 0000000000..374dcd790e
+--- /dev/null
++++ b/apps/desktop/electron/preview-find-shortcuts.ts
+@@ -0,0 +1,282 @@
++import type { App, BrowserWindow, Input, IpcMain, IpcMainEvent, WebContents } from 'electron'
++
++import { type AppEntry, isAppEntryUrl } from './app-entry-navigation'
++import { isPreviewGuestHidden } from './preview-guest-offscreen'
++import { isPreviewGuestSession } from './preview-guest-throttle'
++
++interface PreviewFindShortcutDeps {
++  getOwner: (sender: WebContents) => BrowserWindow | null
++  getGuest: (id: number) => WebContents | undefined
++  entry: () => AppEntry
++  isMac: boolean
++}
++
++export interface PreviewFindShortcutState {
++  bindings: Array<{ combo: string; action: 'open' | 'next' | 'previous' }>
++  activeGuestId: number | null
++  capturing: boolean
++}
++
++export interface PreviewFindShortcutRequest {
++  guestId: number
++  action: 'open' | 'next' | 'previous' | 'close'
++}
++
++const COMBO_PATTERN =
++  /^(?:mod\+)?(?:ctrl\+)?(?:alt\+)?(?:shift\+)?(?:[a-z0-9`\\[\],=\-.';/]|f\d{1,2}|space|enter|escape|backspace|delete|capslock|tab|pageup|pagedown|up|down|left|right)$/
++
++// Same base tokens as renderer comboFromEvent; no renderer imports in main.
++const CODE_TO_KEY: Record<string, string> = {
++  Backquote: '`',
++  Backslash: '\\',
++  BracketLeft: '[',
++  BracketRight: ']',
++  Comma: ',',
++  Equal: '=',
++  Minus: '-',
++  Period: '.',
++  Quote: "'",
++  Semicolon: ';',
++  Slash: '/',
++  Space: 'space',
++  Enter: 'enter',
++  Escape: 'escape',
++  Backspace: 'backspace',
++  Delete: 'delete',
++  CapsLock: 'capslock',
++  Tab: 'tab',
++  PageUp: 'pageup',
++  PageDown: 'pagedown',
++  ArrowUp: 'up',
++  ArrowDown: 'down',
++  ArrowLeft: 'left',
++  ArrowRight: 'right'
++}
++const PUNCTUATION = new Set(Object.values(CODE_TO_KEY).filter(key => key.length === 1))
++
++function inputCombo(input: Input, isMac: boolean): string | null {
++  if (
++    input.type !== 'keyDown' ||
++    input.isAutoRepeat ||
++    input.isComposing ||
++    ['Process', 'Control', 'Meta', 'Alt', 'Shift'].includes(input.key) ||
++    (!isMac && input.meta)
++  ) {
++    return null
++  }
++
++  let base: string | undefined
++
++  if (/^[a-z]$/i.test(input.key) || (!input.shift && PUNCTUATION.has(input.key))) {
++    base = input.key.toLowerCase()
++  } else if (CODE_TO_KEY[input.key] || /^F\d{1,2}$/.test(input.key)) {
++    base = CODE_TO_KEY[input.key] ?? input.key.toLowerCase()
++  } else if (/^(?:Key[A-Z]|Digit[0-9]|Numpad[0-9]|F\d{1,2})$/.test(input.code)) {
++    base = input.code.replace(/^(?:Key|Digit|Numpad)/, '').toLowerCase()
++  } else {
++    base = CODE_TO_KEY[input.code]
++  }
++
++  if (!base) {
++    return null
++  }
++
++  const parts: string[] = []
++
++  if (isMac ? input.meta : input.control) {
++    parts.push('mod')
++  }
++  if (isMac && input.control) {
++    parts.push('ctrl')
++  }
++  if (input.alt) {
++    parts.push('alt')
++  }
++  if (input.shift) {
++    parts.push('shift')
++  }
++  parts.push(base)
++
++  return parts.join('+')
++}
++
++function parseState(payload: unknown): PreviewFindShortcutState | null {
++  if (
++    !payload ||
++    typeof payload !== 'object' ||
++    !('bindings' in payload) ||
++    !('activeGuestId' in payload) ||
++    !('capturing' in payload) ||
++    typeof payload.capturing !== 'boolean'
++  ) {
++    return null
++  }
++
++  if (
++    !Array.isArray(payload.bindings) ||
++    payload.bindings.length > 64 ||
++    (payload.activeGuestId !== null &&
++      (typeof payload.activeGuestId !== 'number' ||
++        !Number.isSafeInteger(payload.activeGuestId) ||
++        payload.activeGuestId <= 0))
++  ) {
++    return null
++  }
++
++  const bindings: PreviewFindShortcutState['bindings'] = []
++
++  for (const binding of payload.bindings) {
++    if (
++      !binding ||
++      typeof binding !== 'object' ||
++      typeof binding.combo !== 'string' ||
++      !COMBO_PATTERN.test(binding.combo) ||
++      !['open', 'next', 'previous'].includes(binding.action)
++    ) {
++      return null
++    }
++
++    bindings.push({ combo: binding.combo, action: binding.action })
++  }
++
++  return { bindings, activeGuestId: payload.activeGuestId, capturing: payload.capturing }
++}
++
++export function createPreviewFindShortcuts(deps: PreviewFindShortcutDeps) {
++  const states = new WeakMap<WebContents, PreviewFindShortcutState>()
++  const watched = new WeakSet<WebContents>()
++
++  function ownerFor(host: WebContents) {
++    if (host.isDestroyed() || host.getType() !== 'window') {
++      return null
++    }
++
++    const owner = deps.getOwner(host)
++
++    return owner &&
++      !owner.isDestroyed() &&
++      owner.webContents === host &&
++      isAppEntryUrl(host.mainFrame.url, deps.entry())
++      ? owner
++      : null
++  }
++
++  return {
++    installHostShortcut(owner: BrowserWindow): () => void {
++      const host = owner.webContents
++      const handler = (event: { preventDefault(): void }, input: Input) => {
++        const combo = inputCombo(input, deps.isMac)
++        const state = states.get(host)
++        const binding = state?.bindings.find(binding => binding.combo === combo)
++
++        if (!ownerFor(host) || state?.capturing || binding?.action !== 'open') {
++          return
++        }
++
++        event.preventDefault()
++        host.send('hermes:open-find-bar')
++      }
++
++      host.on('before-input-event', handler)
++
++      return () => {
++        host.off('before-input-event', handler)
++      }
++    },
++    sync(event: IpcMainEvent, payload: unknown): void {
++      const state = parseState(payload)
++
++      if (!state || !ownerFor(event.sender) || event.senderFrame !== event.sender.mainFrame) {
++        return
++      }
++
++      states.set(event.sender, state)
++
++      if (!watched.has(event.sender)) {
++        const host = event.sender
++        const clear = () => {
++          states.delete(host)
++        }
++        watched.add(host)
++        host.on('did-navigate', clear)
++        host.on('render-process-gone', clear)
++        host.once('destroyed', () => {
++          clear()
++          host.off('did-navigate', clear)
++          host.off('render-process-gone', clear)
++          watched.delete(host)
++        })
++      }
++    },
++    handleGuestInput(guest: WebContents, event: { preventDefault(): void }, input: Input): boolean {
++      const combo = inputCombo(input, deps.isMac)
++
++      if (!combo || guest.isDestroyed()) {
++        return false
++      }
++
++      const host = guest.hostWebContents
++      const owner = host && ownerFor(host)
++
++      if (
++        !host ||
++        !owner ||
++        deps.getGuest(guest.id) !== guest ||
++        guest.getType() !== 'webview' ||
++        !isPreviewGuestSession(guest.session) ||
++        isPreviewGuestHidden(guest)
++      ) {
++        return false
++      }
++
++      const state = states.get(host)
++
++      if (!state || state.capturing) {
++        return false
++      }
++
++      // Fullscreen Escape belongs to the existing guaranteed exit hatch,
++      // including when Escape itself has been rebound as a find action.
++      if (combo === 'escape' && owner.isFullScreen()) {
++        return false
++      }
++
++      const active = state.activeGuestId === guest.id
++      let action: 'open' | 'next' | 'previous' | 'close' | undefined
++
++      if (active && combo === 'escape') {
++        action = 'close'
++      } else if (active && (combo === 'mod+g' || combo === 'mod+shift+g')) {
++        action = combo === 'mod+g' ? 'next' : 'previous'
++      } else {
++        action = state.bindings.find(binding => binding.combo === combo)?.action
++      }
++
++      if (!action || (action !== 'open' && !active)) {
++        return false
++      }
++
++      event.preventDefault()
++      host.send('hermes:preview-find-shortcut', { guestId: guest.id, action })
++
++      return true
++    }
++  }
++}
++
++/** Guest keydowns never bubble into the host renderer's shortcut dispatcher. */
++export function registerPreviewFindShortcuts(
++  ipc: Pick<IpcMain, 'on'>,
++  app: Pick<App, 'on'>,
++  deps: PreviewFindShortcutDeps
++) {
++  const shortcuts = createPreviewFindShortcuts(deps)
++  ipc.on('hermes:preview-find-shortcuts', shortcuts.sync)
++  app.on('web-contents-created', (_event, guest) => {
++    if (guest.getType() === 'webview') {
++      guest.on('before-input-event', (event, input) => shortcuts.handleGuestInput(guest, event, input))
++    }
++  })
++
++  return shortcuts
++}
+diff --git a/apps/desktop/src/app/chat/right-rail/preview-find-bar.tsx b/apps/desktop/src/app/chat/right-rail/preview-find-bar.tsx
+new file mode 100644
+index 0000000000..1f0de2623d
+--- /dev/null
++++ b/apps/desktop/src/app/chat/right-rail/preview-find-bar.tsx
+@@ -0,0 +1,194 @@
++import { type RefObject, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
++
++import { Tip } from '@/components/ui/tooltip'
++import { useI18n } from '@/i18n'
++import { formatMatchLabel } from '@/lib/find-in-page'
++
++import type { PreviewFindCommands, PreviewFindWebview } from './preview-find'
++
++export function PreviewFindBar({
++  commandsRef,
++  focusRequest,
++  onClose,
++  onGuestReady,
++  webviewRef
++}: {
++  commandsRef: RefObject<PreviewFindCommands | null>
++  focusRequest: number
++  onClose: (restoreFocus?: boolean) => void
++  onGuestReady: () => void
++  webviewRef: RefObject<PreviewFindWebview | null>
++}) {
++  const { t } = useI18n()
++  const inputRef = useRef<HTMLInputElement>(null)
++  const requestRef = useRef<number | null>(null)
++  const [query, setQuery] = useState('')
++  const queryRef = useRef('')
++  const [matches, setMatches] = useState({ activeMatchOrdinal: 0, count: 0 })
++  const waitingForReady = useRef(false)
++  const [pending, setPending] = useState(false)
++
++  useEffect(() => {
++    inputRef.current?.focus({ preventScroll: true })
++    inputRef.current?.select()
++  }, [focusRequest])
++
++  const search = useCallback(
++    (value: string, findNext: boolean, forward: boolean) => {
++      requestRef.current = null
++      waitingForReady.current = false
++      setPending(Boolean(value))
++      try {
++        if (value) {
++          requestRef.current = webviewRef.current?.findInPage?.(value, { findNext, forward }) ?? null
++        } else {
++          webviewRef.current?.stopFindInPage?.('clearSelection')
++        }
++      } catch {
++        // Electron refuses calls before dom-ready or after removal. Retry only
++        // at the next ready edge, never in a timer or a background loop.
++        waitingForReady.current = Boolean(value)
++      }
++    },
++    [webviewRef]
++  )
++
++  const step = useCallback(
++    (forward: boolean) => {
++      if (queryRef.current) {
++        search(queryRef.current, requestRef.current === null, forward)
++      }
++    },
++    [search]
++  )
++
++  useImperativeHandle(commandsRef, () => ({ step }), [step])
++
++  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- teardown invalidates a native request id, not a reactive state mirror
++  useEffect(() => {
++    const guest = webviewRef.current
++    const onResult = (event: Event) => {
++      const { result } = event as Event & { result: { requestId: number; activeMatchOrdinal: number; matches: number } }
++      if (result.requestId === requestRef.current) {
++        setPending(false)
++        setMatches({ activeMatchOrdinal: result.activeMatchOrdinal, count: result.matches })
++      }
++    }
++    const onNavigate = (event: Event) => {
++      if ((event as Event & { isMainFrame?: boolean }).isMainFrame !== false) {
++        onClose()
++      }
++    }
++    const onReady = () => {
++      onGuestReady()
++
++      if (waitingForReady.current) {
++        search(queryRef.current, true, true)
++      }
++    }
++    guest?.addEventListener('found-in-page', onResult)
++    guest?.addEventListener('did-start-navigation', onNavigate)
++    guest?.addEventListener('did-navigate-in-page', onNavigate)
++    guest?.addEventListener('dom-ready', onReady)
++
++    return () => {
++      requestRef.current = null
++      guest?.removeEventListener('found-in-page', onResult)
++      guest?.removeEventListener('did-start-navigation', onNavigate)
++      guest?.removeEventListener('did-navigate-in-page', onNavigate)
++      guest?.removeEventListener('dom-ready', onReady)
++      try {
++        guest?.stopFindInPage?.('clearSelection')
++      } catch {
++        // The native guest can already be destroyed during pane teardown.
++      }
++    }
++  }, [onClose, onGuestReady, search, webviewRef])
++
++  return (
++    <div
++      // A copy of Hermes's chat search box (components/find-bar.tsx), placed where that box
++      // appears when the Browser is the rightmost pane, so switching between them shows no change.
++      // Its data-slot also gives it the redesign's find-bar styling (portal-shell.css: surface,
++      // hairline, radius, shadow, button hover). Only placement differs: it belongs to this pane,
++      // not the window. Measured in the e2e test, the toolbar starts within a hairline of chat's
++      // top and the pane ends 6px plus a hairline short of the window's right edge, so top 0 /
++      // right-2.25 land within a pixel of the chat box. The inline top beats the redesign rule
++      // that parks [data-slot='find-bar'] under the chat column's bar.
++      // The max width keeps back/forward/reload uncovered in a narrow pane: only the query field
++      // shrinks, never the buttons.
++      // The chat box inherits body text (styles.css: --dt-foreground, --dt-font-sans, the UA's 400);
++      // this one would inherit the pane's muted ink and the workspace's medium weight, so it resets
++      // them. 400 is literal: the redesign maps Tailwind's font-normal to 500 (tokens/type.css).
++      className="pointer-events-auto absolute right-2.25 z-40 flex max-w-[calc(100%-7.5rem)] items-center gap-2 rounded-lg border border-(--ui-stroke-tertiary) bg-(--ui-surface-background) px-2 py-1.5 font-(family-name:--dt-font-sans) font-[400] text-(--dt-foreground) shadow-md [&>button]:shrink-0"
++      data-slot="find-bar"
++      role="search"
++      style={{ top: 0 }}
++    >
++      <input
++        aria-label={t.keybinds.actions['view.findInPage'] ?? 'Find in page'}
++        autoComplete="off"
++        className="h-6 w-40 min-w-0 shrink bg-transparent text-xs text-(--ui-text-primary) placeholder:text-(--ui-text-tertiary) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
++        data-preview-find-input=""
++        onChange={event => {
++          const value = event.target.value
++          queryRef.current = value
++          setQuery(value)
++          setMatches({ activeMatchOrdinal: 0, count: 0 })
++          search(value, true, true)
++        }}
++        placeholder={t.keybinds.actions['view.findInPage'] ?? 'Find in page'}
++        ref={inputRef}
++        type="search"
++        value={query}
++      />
++      {query && (
++        // Fixed-width, centred slot: the box keeps its width as the count changes (no jiggle).
++        <span
++          aria-busy={pending}
++          aria-live="polite"
++          className="min-w-[3rem] text-center text-[0.6875rem] text-(--ui-text-tertiary)"
++        >
++          {pending ? '…' : formatMatchLabel(query, matches.activeMatchOrdinal, matches.count)}
++        </span>
++      )}
++
++      <Tip label={t.findInPage.previous}>
++        <button
++          aria-label={t.findInPage.previous}
++          className="flex h-7 w-7 items-center justify-center rounded text-(--ui-text-secondary) hover:bg-(--ui-control-hover-background)"
++          onClick={() => step(false)}
++          type="button"
++        >
++          <svg height="14" viewBox="0 0 16 16" width="14">
++            <path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" strokeWidth="1.5" />
++          </svg>
++        </button>
++      </Tip>
++
++      <Tip label={t.findInPage.next}>
++        <button
++          aria-label={t.findInPage.next}
++          className="flex h-7 w-7 items-center justify-center rounded text-(--ui-text-secondary) hover:bg-(--ui-control-hover-background)"
++          onClick={() => step(true)}
++          type="button"
++        >
++          <svg height="14" viewBox="0 0 16 16" width="14">
++            <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
++          </svg>
++        </button>
++      </Tip>
++
++      <button
++        aria-label={t.common.close}
++        className="flex h-7 w-7 items-center justify-center rounded text-(--ui-text-secondary) hover:bg-(--ui-control-hover-background)"
++        onClick={() => onClose(true)}
++        type="button"
++      >
++        <svg height="12" viewBox="0 0 12 12" width="12">
++          <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" strokeWidth="1.5" />
++        </svg>
++      </button>
++    </div>
++  )
++}
+diff --git a/apps/desktop/src/app/chat/right-rail/preview-find-in-page.test.tsx b/apps/desktop/src/app/chat/right-rail/preview-find-in-page.test.tsx
+new file mode 100644
+index 0000000000..a4a630d398
+--- /dev/null
++++ b/apps/desktop/src/app/chat/right-rail/preview-find-in-page.test.tsx
+@@ -0,0 +1,331 @@
++import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
++import { MemoryRouter } from 'react-router'
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
++
++import { useKeybinds } from '@/app/hooks/use-keybinds'
++import { FindBar } from '@/components/find-bar'
++import { $findInPage, closeFindBar } from '@/store/find-in-page'
++import { resetBinding, setBinding } from '@/store/keybinds'
++import { $selectedStoredSessionId } from '@/store/session'
++
++import { PreviewPane } from './preview-pane'
++
++vi.mock('./real-profile-consent-dialog', () => ({ RealProfileConsentDialog: () => null }))
++
++const originalDesktop = window.hermesDesktop
++const document = window.document
++const target = { kind: 'url', label: 'Preview', source: 'https://example.com', url: 'https://example.com' } as const
++
++beforeEach(() => {
++  window.hermesDesktop = {} as Window['hermesDesktop']
++  setBinding('view.findInPage', ['mod+f'])
++})
++
++afterEach(() => {
++  cleanup()
++  window.hermesDesktop = originalDesktop
++  closeFindBar()
++  $selectedStoredSessionId.set(null)
++  resetBinding('view.findInPage')
++})
++
++function setup(open = true) {
++  const rendered = render(
++    <MemoryRouter>
++      <PreviewPane tabId="url:find-test" target={target} />
++      <KeybindHarness />
++    </MemoryRouter>
++  )
++  const webview = rendered.container.querySelector('webview')!
++  const findInPage = vi.fn(() => 17)
++  const stopFindInPage = vi.fn()
++  Object.assign(webview, { findInPage, getWebContentsId: () => 71, stopFindInPage })
++  const address = screen.getByRole('textbox', { name: 'Address' })
++  act(() => address.focus())
++  if (open) {
++    fireEvent.keyDown(address, { key: 'f', ctrlKey: true })
++  }
++
++  return { ...rendered, address, findInPage, stopFindInPage, webview }
++}
++
++describe('Browser find in page', () => {
++  it('opens and focuses the browser search input without opening chat find', () => {
++    const { findInPage } = setup()
++    const query = screen.getByRole('searchbox', { name: 'Find in page' })
++    expect(query).toBe(document.activeElement)
++    expect($findInPage.get().active).toBe(false)
++    fireEvent.change(query, { target: { value: 'needle' } })
++    expect(findInPage).toHaveBeenCalledWith('needle', { findNext: true, forward: true })
++  })
++
++  it('displays only matching native result events, never the request identifier as a count', () => {
++    const { webview } = setup()
++    fireEvent.change(screen.getByRole('searchbox', { name: 'Find in page' }), { target: { value: 'needle' } })
++    expect(screen.queryByText('1/1')).toBeNull()
++    act(() => {
++      webview.dispatchEvent(
++        Object.assign(new Event('found-in-page'), {
++          result: { activeMatchOrdinal: 1, matches: 2, requestId: 17 }
++        })
++      )
++    })
++    expect(screen.getByText('1/2')).toBeTruthy()
++    act(() => {
++      webview.dispatchEvent(
++        Object.assign(new Event('found-in-page'), {
++          result: { activeMatchOrdinal: 9, matches: 99, requestId: 16 }
++        })
++      )
++    })
++    expect(screen.queryByText('9/99')).toBeNull()
++  })
++
++  it('closes with its button and clears the native selection', () => {
++    const { stopFindInPage } = setup()
++    fireEvent.change(screen.getByRole('searchbox', { name: 'Find in page' }), { target: { value: 'needle' } })
++    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
++    expect(screen.queryByRole('searchbox', { name: 'Find in page' })).toBeNull()
++    expect(stopFindInPage).toHaveBeenCalledWith('clearSelection')
++  })
++
++  it('steps the current search forward and backward with Enter', () => {
++    const { findInPage } = setup()
++    const query = screen.getByRole('searchbox', { name: 'Find in page' })
++    fireEvent.change(query, { target: { value: 'needle' } })
++    fireEvent.keyDown(query, { key: 'Enter' })
++    expect(findInPage).toHaveBeenLastCalledWith('needle', { findNext: false, forward: true })
++    fireEvent.keyDown(query, { key: 'Enter', shiftKey: true })
++    expect(findInPage).toHaveBeenLastCalledWith('needle', { findNext: false, forward: false })
++  })
++
++  it.each([
++    ['Next match', true],
++    ['Previous match', false]
++  ] as const)('steps using the %s button', (name, forward) => {
++    const { findInPage } = setup()
++    fireEvent.change(screen.getByRole('searchbox', { name: 'Find in page' }), { target: { value: 'needle' } })
++    fireEvent.click(screen.getByRole('button', { name }))
++    expect(findInPage).toHaveBeenLastCalledWith('needle', { findNext: false, forward })
++  })
++
++  it.each(['did-start-navigation', 'did-navigate-in-page'])('clears search on a top-level %s', type => {
++    const { stopFindInPage, webview } = setup()
++    fireEvent.change(screen.getByRole('searchbox', { name: 'Find in page' }), { target: { value: 'needle' } })
++    void act(() => webview.dispatchEvent(Object.assign(new Event(type), { isMainFrame: true })))
++    expect(screen.queryByRole('searchbox', { name: 'Find in page' })).toBeNull()
++    expect(stopFindInPage).toHaveBeenCalledWith('clearSelection')
++  })
++  it('waits for a not-yet-attached guest and retries the current query on dom-ready', () => {
++    const { findInPage, webview } = setup()
++    const failures: unknown[] = []
++    const onError = (event: ErrorEvent) => {
++      failures.push(event.error)
++      event.preventDefault()
++    }
++    window.addEventListener('error', onError)
++    findInPage.mockImplementationOnce(() => {
++      throw new Error('The WebView must be attached to the DOM and the dom-ready event emitted')
++    })
++    try {
++      fireEvent.change(screen.getByRole('searchbox', { name: 'Find in page' }), { target: { value: 'needle' } })
++      expect(failures).toEqual([])
++      void act(() => webview.dispatchEvent(new Event('dom-ready')))
++      expect(findInPage).toHaveBeenCalledTimes(2)
++      expect(findInPage).toHaveBeenLastCalledWith('needle', { findNext: true, forward: true })
++    } finally {
++      window.removeEventListener('error', onError)
++    }
++  })
++  it('Escape closes only search and does not navigate the browser back', () => {
++    const { webview, stopFindInPage } = setup()
++    const goBack = vi.fn()
++    Object.assign(webview, { canGoBack: () => true, goBack })
++    fireEvent.keyDown(screen.getByRole('searchbox', { name: 'Find in page' }), { key: 'Escape' })
++    expect(screen.queryByRole('searchbox', { name: 'Find in page' })).toBeNull()
++    expect(stopFindInPage).toHaveBeenCalledWith('clearSelection')
++    expect(goBack).not.toHaveBeenCalled()
++  })
++
++  it('repeat Ctrl+F preserves and selects the query after focus returns to the address', () => {
++    const { address } = setup()
++    const query = screen.getByRole('searchbox', { name: 'Find in page' }) as HTMLInputElement
++    fireEvent.change(query, { target: { value: 'needle' } })
++    act(() => address.focus())
++    fireEvent.keyDown(address, { key: 'f', ctrlKey: true })
++    expect(query).toBe(document.activeElement)
++    expect(query.value).toBe('needle')
++    expect(query.selectionStart).toBe(0)
++    expect(query.selectionEnd).toBe(6)
++  })
++
++  it('honors a rebound find shortcut in browser chrome', () => {
++    const { address } = setup(false)
++    act(() => setBinding('view.findInPage', ['mod+alt+f']))
++    fireEvent.keyDown(address, { key: 'f', ctrlKey: true })
++    expect(screen.queryByRole('searchbox', { name: 'Find in page' })).toBeNull()
++    fireEvent.keyDown(address, { key: 'f', ctrlKey: true, altKey: true })
++    expect(screen.getByRole('searchbox', { name: 'Find in page' })).toBe(document.activeElement)
++  })
++
++  it('opens the exact browser requested by the native guest shortcut bridge', () => {
++    let requested: ((payload: { guestId: number; action: 'open' }) => void) | undefined
++    const sync = vi.fn()
++    window.hermesDesktop = {
++      onPreviewFindShortcut: (callback: typeof requested) => {
++        requested = callback
++        return vi.fn()
++      },
++      setPreviewFindShortcuts: sync
++    } as unknown as Window['hermesDesktop']
++    setup(false)
++    expect(requested).toBeTypeOf('function')
++    expect(sync).toHaveBeenCalledWith(
++      expect.objectContaining({ bindings: expect.arrayContaining([{ combo: 'mod+f', action: 'open' }]) })
++    )
++    act(() => requested!({ guestId: 999, action: 'open' }))
++    expect(screen.queryByRole('searchbox', { name: 'Find in page' })).toBeNull()
++    act(() => requested!({ guestId: 71, action: 'open' }))
++    expect(screen.getByRole('searchbox', { name: 'Find in page' })).toBe(document.activeElement)
++    expect($findInPage.get().active).toBe(false)
++  })
++
++  it('docks the search box on the Browser toolbar row, where chat search also appears, not over the page', () => {
++    const { container } = setup()
++    const bar = screen.getByRole('searchbox', { name: 'Find in page' }).closest('[role="search"]')!
++    const toolbar = container.querySelector('[data-slot="preview-browser-bar"]')!
++    expect(bar.parentElement).toBe(toolbar.parentElement)
++    // Not inside the page area (the webview's host and its content container).
++    expect(container.querySelector('webview')!.parentElement!.parentElement!.contains(bar)).toBe(false)
++  })
++
++  // The Browser box deliberately copies Hermes's own chat search box (no edits to that file).
++  // If an upstream update restyles chat search, this fails, so the copy can't silently drift.
++  it("looks exactly like Hermes's chat search box", () => {
++    const { webview } = setup()
++    fireEvent.change(screen.getByRole('searchbox', { name: 'Find in page' }), { target: { value: 'needle' } })
++    act(() => {
++      webview.dispatchEvent(
++        Object.assign(new Event('found-in-page'), { result: { activeMatchOrdinal: 1, matches: 2, requestId: 17 } })
++      )
++    })
++    const browserBar = screen.getByRole('searchbox', { name: 'Find in page' }).closest('[role="search"]')!
++    $findInPage.set({ active: true, focusRequest: 0, matchCount: 2, matchOrdinal: 1, query: 'needle' })
++    const chatBar = render(
++      <MemoryRouter>
++        <FindBar />
++      </MemoryRouter>
++    ).container.querySelector('[data-slot="find-bar"]')!
++
++    const classes = (element: Element | null | undefined) =>
++      (element?.getAttribute('class') ?? '').split(/\s+/).filter(Boolean)
++    // Same slot, so the redesign's find-bar styling (portal-shell.css) applies to both.
++    expect(browserBar.getAttribute('data-slot')).toBe(chatBar.getAttribute('data-slot'))
++    // Only where the box sits may differ: the chat box is fixed to the window, ours to its pane.
++    const placement =
++      /^(fixed|absolute|relative|pointer-events-|right-|top-|z-|max-w-|\[&>button\]:shrink-0|\[-webkit-app-region)/
++    expect(classes(browserBar)).toEqual(expect.arrayContaining(classes(chatBar).filter(name => !placement.test(name))))
++    // The chat input's look, plus only the shrink that keeps a narrow pane's buttons visible.
++    expect(classes(browserBar.querySelector('input'))).toEqual(
++      expect.arrayContaining(classes(chatBar.querySelector('input')))
++    )
++    expect(classes(browserBar.querySelector('input')).length).toBe(classes(chatBar.querySelector('input')).length + 2)
++    // The match count: same size, color and fixed-width slot (the slot is what stops the box jiggling).
++    expect(browserBar.querySelector('[aria-live]')?.getAttribute('class')).toBe(
++      chatBar.querySelector('[aria-live]')?.getAttribute('class')
++    )
++    expect(classes(browserBar.querySelector('[aria-live]'))).toEqual(
++      expect.arrayContaining(['min-w-[3rem]', 'text-center'])
++    )
++
++    for (const name of ['Previous match', 'Next match', 'Close']) {
++      const ours = browserBar.querySelector(`button[aria-label="${name}"]`)
++      const theirs = chatBar.querySelector(`button[aria-label="${name}"]`)
++      expect(theirs).not.toBeNull()
++      expect(ours?.getAttribute('class')).toBe(theirs?.getAttribute('class'))
++      expect(ours?.innerHTML).toBe(theirs?.innerHTML)
++    }
++  })
++
++  it('Ctrl+G inside the search box steps to the next match instead of opening Review', () => {
++    const { findInPage } = setup()
++    const query = screen.getByRole('searchbox', { name: 'Find in page' })
++    fireEvent.change(query, { target: { value: 'needle' } })
++    fireEvent.keyDown(query, { key: 'g', ctrlKey: true })
++    expect(findInPage).toHaveBeenLastCalledWith('needle', { findNext: false, forward: true })
++  })
++
++  describe('keys typed outside the Browser pane keep their normal meaning', () => {
++    function chatField() {
++      const field = document.createElement('textarea')
++      field.setAttribute('aria-label', 'Chat outside the browser')
++      document.body.appendChild(field)
++      act(() => field.focus())
++
++      return field
++    }
++
++    it('Escape in chat leaves browser search open and focus in chat', () => {
++      setup()
++      const field = chatField()
++      try {
++        fireEvent.keyDown(field, { key: 'Escape' })
++        expect(screen.queryByRole('searchbox', { name: 'Find in page' })).not.toBeNull()
++        expect(document.activeElement).toBe(field)
++      } finally {
++        field.remove()
++      }
++    })
++
++    it('Ctrl+G in chat does not step the browser search', () => {
++      const { findInPage } = setup()
++      fireEvent.change(screen.getByRole('searchbox', { name: 'Find in page' }), { target: { value: 'needle' } })
++      const field = chatField()
++      try {
++        fireEvent.keyDown(field, { key: 'g', ctrlKey: true })
++        expect(findInPage).not.toHaveBeenCalledWith('needle', { findNext: false, forward: true })
++      } finally {
++        field.remove()
++      }
++    })
++  })
++
++  it("Escape in the browser's address bar keeps its own meaning and leaves search open", () => {
++    const { address } = setup()
++    act(() => address.focus())
++    fireEvent.keyDown(address, { key: 'Escape' })
++    expect(screen.queryByRole('searchbox', { name: 'Find in page' })).not.toBeNull()
++  })
++
++  it('tells the page-shortcut bridge which page is searching once a still-loading page becomes ready', () => {
++    const sync = vi.fn()
++    window.hermesDesktop = {
++      onPreviewFindShortcut: () => vi.fn(),
++      setPreviewFindShortcuts: sync
++    } as unknown as Window['hermesDesktop']
++    const { address, webview } = setup(false)
++    let attached = false
++    Object.assign(webview, {
++      getWebContentsId: () => {
++        if (!attached) {
++          throw new Error('The WebView must be attached to the DOM and the dom-ready event emitted')
++        }
++
++        return 71
++      }
++    })
++    fireEvent.keyDown(address, { key: 'f', ctrlKey: true })
++    expect(screen.getByRole('searchbox', { name: 'Find in page' })).toBeTruthy()
++    expect(sync).toHaveBeenLastCalledWith(expect.objectContaining({ activeGuestId: null }))
++    attached = true
++    act(() => {
++      webview.dispatchEvent(new Event('dom-ready'))
++    })
++    expect(sync).toHaveBeenLastCalledWith(expect.objectContaining({ activeGuestId: 71 }))
++  })
++})
++
++function KeybindHarness() {
++  useKeybinds({} as never)
++  return null
++}
+diff --git a/apps/desktop/src/app/chat/right-rail/preview-find.ts b/apps/desktop/src/app/chat/right-rail/preview-find.ts
+new file mode 100644
+index 0000000000..137d7c905f
+--- /dev/null
++++ b/apps/desktop/src/app/chat/right-rail/preview-find.ts
+@@ -0,0 +1,147 @@
++import { useStore } from '@nanostores/react'
++import { atom } from 'nanostores'
++import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
++
++import { isElementInHiddenPane, usePaneVisible } from '@/components/pane-shell/pane-visibility'
++import { $parkedTreePanes } from '@/components/pane-shell/tree/parked-panes'
++import { findBarKeyAction } from '@/lib/find-in-page'
++import { isEditableTarget } from '@/lib/keybinds/combo'
++import { $findInPage, closeFindBar } from '@/store/find-in-page'
++import { PREVIEW_TILE_PREFIX } from '@/store/preview-explicit'
++
++import { PREVIEW_BROWSER_ATTR } from './preview-nav'
++
++export interface PreviewFindWebview extends HTMLElement {
++  findInPage?: (query: string, options: { findNext: boolean; forward: boolean }) => number
++  getWebContentsId?: () => number
++  stopFindInPage?: (action: 'clearSelection') => void
++}
++
++export interface PreviewFindCommands {
++  step: (forward: boolean) => void
++}
++
++export interface PreviewFindHandle {
++  available: () => boolean
++  close: (restoreFocus?: boolean) => void
++  guestId: () => number | null
++  open: () => void
++  /** True when `target` sits inside this search's own Browser pane (its page, address bar, or search bar). */
++  owns: (target: EventTarget | null) => boolean
++  step: (forward: boolean) => void
++  /** Re-publish the page id once the page is ready: a search opened while the page was still
++   *  loading has no id yet, and without it Escape / Ctrl+G pressed inside the page go unclaimed. */
++  syncGuestId: () => void
++}
++
++// Search has one keyboard owner per window; counts/query remain local to its bar.
++export const $activePreviewFind = atom<PreviewFindHandle | null>(null)
++export const $previewFindGuestId = atom<number | null>(null)
++
++export function usePreviewFind(webviewRef: RefObject<PreviewFindWebview | null>, enabled: boolean, tabId?: string) {
++  const visible = usePaneVisible()
++  const parked = useStore($parkedTreePanes).has(`${PREVIEW_TILE_PREFIX}:${tabId}`)
++  const availableRef = useRef(false)
++  availableRef.current = enabled && visible && !parked
++  const commandsRef = useRef<PreviewFindCommands | null>(null)
++  const [open, setOpen] = useState(false)
++  const [focusRequest, setFocusRequest] = useState(0)
++  const handle = useMemo<PreviewFindHandle>(() => {
++    const current: PreviewFindHandle = {
++      available: () =>
++        Boolean(availableRef.current && webviewRef.current?.isConnected && !isElementInHiddenPane(webviewRef.current)),
++      close: (restoreFocus = false) => {
++        if ($activePreviewFind.get() === current) {
++          $activePreviewFind.set(null)
++          $previewFindGuestId.set(null)
++        }
++        setOpen(false)
++        if (restoreFocus && current.available()) {
++          webviewRef.current?.focus()
++        }
++      },
++      guestId: () => {
++        try {
++          return webviewRef.current?.getWebContentsId?.() ?? null
++        } catch {
++          // A guest has no native id until it attaches.
++          return null
++        }
++      },
++      open: () => {
++        if (!current.available()) {
++          return
++        }
++        const previous = $activePreviewFind.get()
++        if (previous !== current) {
++          previous?.close()
++        }
++        closeFindBar()
++        $activePreviewFind.set(current)
++        $previewFindGuestId.set(current.guestId())
++        setOpen(true)
++        setFocusRequest(value => value + 1)
++      },
++      owns: target => {
++        const pane = webviewRef.current?.closest(`[${PREVIEW_BROWSER_ATTR}]`)
++
++        return Boolean(pane && target instanceof Node && pane.contains(target))
++      },
++      step: forward => commandsRef.current?.step(forward),
++      syncGuestId: () => {
++        if ($activePreviewFind.get() === current) {
++          $previewFindGuestId.set(current.guestId())
++        }
++      }
++    }
++    return current
++  }, [webviewRef])
++
++  useEffect(() => {
++    if (!enabled || !visible || parked) {
++      handle.close()
++    }
++  }, [enabled, handle, parked, visible])
++
++  useEffect(() => {
++    const stop = $findInPage.listen(state => {
++      if (state.active) {
++        handle.close()
++      }
++    })
++    return () => {
++      stop()
++      handle.close()
++    }
++  }, [handle])
++
++  return { commandsRef, focusRequest, handle, open }
++}
++
++/** Called by the single app dispatcher, not a competing window listener. */
++export function handlePreviewFindKey(event: KeyboardEvent): boolean {
++  const owner = $activePreviewFind.get()
++
++  // An open search owns its keys only while focus is inside its own Browser pane. Escape or
++  // Ctrl+G typed in chat, or anywhere else in the app, keeps its normal meaning.
++  if (!owner?.available() || !owner.owns(event.target)) {
++    return false
++  }
++
++  const inInput = event.target instanceof Element && event.target.matches('[data-preview-find-input]')
++  const action = findBarKeyAction(event, { inInput })
++
++  // Escape in another text field of the pane (the address bar: "undo what I typed") stays that field's.
++  if (!action || (action === 'close' && !inInput && isEditableTarget(event.target))) {
++    return false
++  }
++
++  event.preventDefault()
++  event.stopPropagation()
++  if (action === 'close') {
++    owner.close(true)
++  } else {
++    owner.step(action === 'next')
++  }
++  return true
++}
+diff --git a/apps/desktop/src/app/chat/right-rail/preview-nav.ts b/apps/desktop/src/app/chat/right-rail/preview-nav.ts
+index ef311637fa..a6285e9a7a 100644
+--- a/apps/desktop/src/app/chat/right-rail/preview-nav.ts
++++ b/apps/desktop/src/app/chat/right-rail/preview-nav.ts
+@@ -13,6 +13,7 @@ import { isElementInHiddenPane } from '@/components/pane-shell/pane-visibility'
+ import type { PreviewOwner } from '@/store/preview-ownership'
+ 
+ import { activePreviewTabFor } from './preview-active-tab'
++import type { PreviewFindHandle } from './preview-find'
+ 
+ /** Marks a live browser pane so a gesture can find the one holding focus. */
+ export const PREVIEW_BROWSER_ATTR = 'data-preview-browser'
+@@ -23,10 +24,14 @@ export interface PreviewNavHandle {
+   reload: () => void
+ }
+ 
+-const handles = new Map<string, PreviewNavHandle>()
++interface PreviewBrowserHandle extends PreviewNavHandle {
++  find?: PreviewFindHandle
++}
++
++const handles = new Map<string, PreviewBrowserHandle>()
+ 
+ /** Register a live browser pane's commands; returns an idempotent remove. */
+-export function registerPreviewNav(tabId: string, handle: PreviewNavHandle): () => void {
++export function registerPreviewNav(tabId: string, handle: PreviewBrowserHandle): () => void {
+   handles.set(tabId, handle)
+ 
+   return () => {
+@@ -48,13 +53,37 @@ export function activePreviewNav(owner?: PreviewOwner): PreviewNavHandle | null
+ 
+ /** Run `command` on the browser pane holding DOM focus. False = focus is
+  *  elsewhere in the app, so the caller falls back to the app-level meaning. */
+-export function commandFocusedPreview(command: keyof PreviewNavHandle): boolean {
++export function commandFocusedPreview(command: 'back' | 'forward' | 'reload'): boolean {
++  const nav = focusedPreviewNav()
++  nav?.[command]()
++  return Boolean(nav)
++}
++
++function focusedPreviewNav(): PreviewBrowserHandle | undefined {
+   const host = document.activeElement?.closest(`[${PREVIEW_BROWSER_ATTR}]`)
+ 
+   const nav =
+     host && !isElementInHiddenPane(host) ? handles.get(host.getAttribute(PREVIEW_BROWSER_ATTR) || '') : undefined
+ 
+-  nav?.[command]()
++  return nav
++}
+ 
+-  return Boolean(nav)
++export function focusedPreviewFind(): PreviewFindHandle | null {
++  const find = focusedPreviewNav()?.find
++  return find?.available() ? find : null
++}
++
++export function commandPreviewGuestFind(guestId: number, action: 'open' | 'next' | 'previous' | 'close'): boolean {
++  const find = [...handles.values()].find(handle => handle.find?.guestId() === guestId)?.find
++  if (!find?.available()) {
++    return false
++  }
++  if (action === 'open') {
++    find.open()
++  } else if (action === 'close') {
++    find.close(true)
++  } else {
++    find.step(action === 'next')
++  }
++  return true
+ }
+diff --git a/apps/desktop/src/app/chat/right-rail/preview-pane.tsx b/apps/desktop/src/app/chat/right-rail/preview-pane.tsx
+index 5fcb02d728..4535019485 100644
+--- a/apps/desktop/src/app/chat/right-rail/preview-pane.tsx
++++ b/apps/desktop/src/app/chat/right-rail/preview-pane.tsx
+@@ -83,6 +83,8 @@ import { previewConsoleState } from './preview-console-store'
+ import { runPreviewGuestScript, usePreviewDriveChannels, withPreviewDeadline } from './preview-drive-channels'
+ import { LocalFilePreview, PreviewEmptyState, PreviewModeSwitcher } from './preview-file'
+ import { usePreviewFileWatch, usePreviewReloads, useRemoteHtmlPreviewData } from './preview-file-watch'
++import { usePreviewFind } from './preview-find'
++import { PreviewFindBar } from './preview-find-bar'
+ import { usePreviewGuestOffscreen } from './preview-guest-offscreen'
+ import { type PreviewInputEvent } from './preview-input'
+ import { PREVIEW_BROWSER_ATTR, registerPreviewNav } from './preview-nav'
+@@ -98,6 +100,8 @@ type PreviewWebview = HTMLElement &
+     copy?: () => void
+     cut?: () => void
+     executeJavaScript?: (code: string) => Promise<unknown>
++    findInPage?: (query: string, options: { findNext: boolean; forward: boolean }) => number
++    stopFindInPage?: (action: 'clearSelection') => void
+     getTitle?: () => string
+     getURL?: () => string
+     getWebContentsId?: () => number
+@@ -516,6 +520,7 @@ export function PreviewPane({
+   const webSurface = webPreviewSurface(isWebPreview, isRemoteHtml)
+   const usesBrowserIframe = webSurface === 'iframe'
+   const usesWebview = webSurface === 'webview'
++  const find = usePreviewFind(webviewRef, usesWebview && target.kind === 'url', tabId)
+ 
+   const remoteHtml = useRemoteHtmlPreviewData(target, isRemoteHtml, sessionId)
+   const reloads = usePreviewReloads(setLoadError, isRemoteHtml, isRemoteHtmlTarget, isWebPreview, navigationRef, remoteHtml.reload, target.url, webviewRef)
+@@ -910,7 +915,7 @@ export function PreviewPane({
+   // note), Escape keeps its native meaning for that control and does not
+   // also navigate.
+   const onPaneKeyDown = useCallback((event: React.KeyboardEvent<HTMLElement>) => {
+-    if (event.key !== 'Escape') {
++    if (event.defaultPrevented || event.key !== 'Escape') {
+       return
+     }
+ 
+@@ -933,8 +938,13 @@ export function PreviewPane({
+       return
+     }
+ 
+-    return registerPreviewNav(tabId, { back: goBack, forward: goForward, reload: reloadPreview })
+-  }, [goBack, goForward, reloadPreview, tabId, usesWebview])
++    return registerPreviewNav(tabId, {
++      back: goBack,
++      forward: goForward,
++      reload: reloadPreview,
++      find: target.kind === 'url' ? find.handle : undefined
++    })
++  }, [find.handle, goBack, goForward, reloadPreview, tabId, target.kind, usesWebview])
+ 
+   // Publish the PAGE reader for this tab (the read_preview tool): extract the
+   // rendered page's title + visible text from the webview. innerText (not
+@@ -1487,33 +1497,46 @@ export function PreviewPane({
+         {usesBrowserIframe && !isBlankPage && <PreviewBrowserFrameHint target={target} />}
+ 
+         {webSurface && (
+-          <PreviewBrowserToolbar
+-            annotateMode={annotate.mode}
+-            canGoBack={history.back}
+-            canGoForward={history.forward}
+-            commentCount={annotate.stack.pins.length}
+-            consoleOpen={consoleOpen}
+-            devToolsOpen={devtoolsOpen}
+-            loading={loading}
+-            onBack={goBack}
+-            onClose={onClose}
+-            onFlushComments={() => void flushComments()}
+-            onForward={goForward}
+-            onNavigate={navigateTo}
+-            onOpenExternal={externalOpenerFor(currentUrl)}
+-            onPopIn={isBrowserWindow() ? () => window.close() : undefined}
+-            onPopOut={
+-              target.kind !== 'url' || isBrowserWindow() || !tabId || !canOpenBrowserWindow()
+-                ? undefined
+-                : () => popOutBrowserTab(tabId)
+-            }
+-            onReload={reloadPreview}
+-            onToggleAnnotate={toggleAnnotate}
+-            onToggleConsole={() => consoleState.setOpen(open => !open)}
+-            onToggleDevTools={toggleDevTools}
+-            tabId={tabId}
+-            url={currentUrl}
+-          />
++          // The page search docks on this toolbar row (where chat search also appears), so it
++          // never covers page text and the page never shifts when it opens.
++          <div className="relative shrink-0">
++            <PreviewBrowserToolbar
++              annotateMode={annotate.mode}
++              canGoBack={history.back}
++              canGoForward={history.forward}
++              commentCount={annotate.stack.pins.length}
++              consoleOpen={consoleOpen}
++              devToolsOpen={devtoolsOpen}
++              loading={loading}
++              onBack={goBack}
++              onClose={onClose}
++              onFlushComments={() => void flushComments()}
++              onForward={goForward}
++              onNavigate={navigateTo}
++              onOpenExternal={externalOpenerFor(currentUrl)}
++              onPopIn={isBrowserWindow() ? () => window.close() : undefined}
++              onPopOut={
++                target.kind !== 'url' || isBrowserWindow() || !tabId || !canOpenBrowserWindow()
++                  ? undefined
++                  : () => popOutBrowserTab(tabId)
++              }
++              onReload={reloadPreview}
++              onToggleAnnotate={toggleAnnotate}
++              onToggleConsole={() => consoleState.setOpen(open => !open)}
++              onToggleDevTools={toggleDevTools}
++              tabId={tabId}
++              url={currentUrl}
++            />
++            {find.open ? (
++              <PreviewFindBar
++                commandsRef={find.commandsRef}
++                focusRequest={find.focusRequest}
++                onClose={find.handle.close}
++                onGuestReady={find.handle.syncGuestId}
++                webviewRef={webviewRef}
++              />
++            ) : null}
++          </div>
+         )}
+ 
+         {/* First-open real-profile consent offer — Browser tabs only (URL
+diff --git a/apps/desktop/src/app/hooks/use-keybinds.ts b/apps/desktop/src/app/hooks/use-keybinds.ts
+index 79c0badd3f..6e45720263 100644
+--- a/apps/desktop/src/app/hooks/use-keybinds.ts
++++ b/apps/desktop/src/app/hooks/use-keybinds.ts
+@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
+ import { useLocation, useNavigate } from 'react-router'
+ 
+ import { closeActiveTab } from '@/app/chat/close-tab'
++import { $activePreviewFind, $previewFindGuestId, handlePreviewFindKey } from '@/app/chat/right-rail/preview-find'
++import { commandPreviewGuestFind, focusedPreviewFind } from '@/app/chat/right-rail/preview-nav'
+ import { hudTargetSessionId } from '@/app/hud/handoff'
+ import { toggleDeveloperToolPanel } from '@/app/redesign/developer-tool-panel'
+ import { setTerminalTakeover } from '@/app/right-sidebar/store'
+@@ -523,6 +525,14 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
+     'view.closeTab': () => void closeActiveTab((id, owner) => promoteSessionToMain(id, navigate, owner)),
+     'view.reopenTab': reopenLastClosedTile,
+     'view.findInPage': () => {
++      const browser = focusedPreviewFind()
++
++      if (browser) {
++        browser.open()
++
++        return
++      }
++
+       const view = appViewForPath(location.pathname)
+ 
+       // Settings owns ⌘F: focus the page's own search when it has one, else
+@@ -546,8 +556,22 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
+     // registry handlers cover a user-assigned dedicated chord: stepping is a
+     // no-op unless the bar is open with a query, so a bound key can't search
+     // invisibly.
+-    'view.findNext': findNextMatch,
+-    'view.findPrevious': findPreviousMatch,
++    'view.findNext': () => {
++      const browser = focusedPreviewFind()
++      if (browser) {
++        browser.step(true)
++      } else {
++        findNextMatch()
++      }
++    },
++    'view.findPrevious': () => {
++      const browser = focusedPreviewFind()
++      if (browser) {
++        browser.step(false)
++      } else {
++        findPreviousMatch()
++      }
++    },
+ 
+     'appearance.toggleMode': () => setMode(resolvedMode === 'dark' ? 'light' : 'dark'),
+ 
+@@ -624,6 +648,46 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
+     })
+   }, [])
+ 
++  useEffect(() => {
++    const actions: Record<string, 'open' | 'next' | 'previous'> = {
++      'view.findInPage': 'open',
++      'view.findNext': 'next',
++      'view.findPrevious': 'previous'
++    }
++    const sync = () => {
++      const capturing = $capture.get() !== null
++      const bindings: Array<{ combo: string; action: 'open' | 'next' | 'previous' }> = []
++      if (!capturing) {
++        for (const combo of $comboIndex.get().keys()) {
++          const first = offeredActionsFor(combo)?.[0]
++          if (first && actions[first]) {
++            bindings.push({ combo, action: actions[first] })
++          }
++        }
++      }
++      const state = { bindings, activeGuestId: $previewFindGuestId.get(), capturing }
++      window.hermesDesktop?.setPreviewFindShortcuts?.(state)
++    }
++    const stops = [$comboIndex.subscribe(sync), $capture.subscribe(sync), $previewFindGuestId.subscribe(sync)]
++    const stopRequests = window.hermesDesktop?.onPreviewFindShortcut?.(({ guestId, action }) => {
++      if ($capture.get() === null) {
++        commandPreviewGuestFind(guestId, action)
++      }
++    })
++    return () => {
++      for (const stop of stops) {
++        stop()
++      }
++      stopRequests?.()
++      window.hermesDesktop?.setPreviewFindShortcuts?.({ bindings: [], activeGuestId: null, capturing: true })
++    }
++  }, [])
++
++  useEffect(() => {
++    void location.pathname
++    return () => $activePreviewFind.get()?.close()
++  }, [location.pathname])
++
+   useEffect(() => {
+     const stopF12Shortcut = window.hermesDesktop?.onF12Shortcut?.(input => {
+       const target = document.activeElement ?? document.body ?? document.documentElement
+@@ -754,6 +818,10 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
+         return
+       }
+ 
++      if (handlePreviewFindKey(event)) {
++        return
++      }
++
+       const combo = comboFromEvent(event)
+ 
+       if (!combo) {
+diff --git a/apps/desktop/src/global.d.ts b/apps/desktop/src/global.d.ts
+index d7cb064a96..81eb743031 100644
+--- a/apps/desktop/src/global.d.ts
++++ b/apps/desktop/src/global.d.ts
+@@ -917,6 +917,15 @@ declare global {
+       // searches that window (not the primary). `onFoundInPage` returns the
+       // unsubscribe fn; the renderer wires it via `initFindInPageListener`
+       // in store/find-in-page.ts and tears it down when the FindBar unmounts.
++      /** Effective find actions for this window; capture suspends bound and implicit find shortcuts. */
++      setPreviewFindShortcuts?: (state: {
++        bindings: Array<{ combo: string; action: 'open' | 'next' | 'previous' }>
++        activeGuestId: number | null
++        capturing: boolean
++      }) => void
++      onPreviewFindShortcut?: (
++        callback: (request: { guestId: number; action: 'open' | 'next' | 'previous' | 'close' }) => void
++      ) => () => void
+       findInPage: (query: string, options?: { forward?: boolean; findNext?: boolean }) => Promise<{ count: number }>
+       stopFindInPage: () => Promise<void>
+       onFoundInPage: (callback: (result: { activeMatchOrdinal: number; count: number }) => void) => () => void
+
+base-commit: a6a705983d77be85fa50121eb5f7768f4f6c321d
+-- 
+2.56.1.windows.1
+

@@ -1,0 +1,18 @@
+{
+  "id": "7fb4fe6d",
+  "subsystem": "memory",
+  "action": "batch",
+  "summary": "apply 1 op(s) to memory: - add: web.search_backend is openai-native by Brian's choice (kept deliberately): native search on OpenAI models, automa",
+  "origin": "background_review",
+  "created_at": 1797924263.4014654,
+  "payload": {
+    "action": "batch",
+    "target": "memory",
+    "operations": [
+      {
+        "action": "add",
+        "content": "web.search_backend is openai-native by Brian's choice (kept deliberately): native search on OpenAI models, automatic keyless rescue on others. Claude subscription models come from plugin claude-subscription-directsdk-experimental via the Claude Code CLI; see skill hermes-models-and-backends."
+      }
+    ]
+  }
+}
