@@ -1,0 +1,45 @@
+{
+  "id": "98be825a",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(5 ops: patch, patch, patch, patch, patch) on browser-ctrl-f-patch",
+  "origin": "background_review",
+  "created_at": 1798102402.96765,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "| Everyday Hermes source | `C:\\Users\\Hermes\\AppData\\Local\\hermes\\hermes-agent`. Installed means it is on branch `local/browser-ctrl-f`: exactly one commit on top of the release. |",
+        "new_string": "| Everyday Hermes source | `C:\\Users\\Hermes\\AppData\\Local\\hermes\\hermes-agent`. The installer puts one commit on top of the release on `local/browser-ctrl-f`. Check the actual revision below. |"
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "Browser only) and `install/browser-ctrl-f-v1.0.3`; their patches are in `previous\\`. As of\n2026-12-21 the document-search patch is in the install folder and the test copy, waiting for\nBrian to try it; his everyday app still runs the Browser-only build until he reruns the\ninstall shortcut.** Update this line after every port and install.\n\nIs it installed? `git -C C:/Users/Hermes/AppData/Local/hermes/hermes-agent branch\n--show-current` prints `local/browser-ctrl-f`. After a port, copy the working patch and\nboth scripts into this skill (scripts byte-exact: `.cmd` must keep CRLF); compare hashes.",
+        "new_string": "Browser only) and `install/browser-ctrl-f-v1.0.3`; their patches are in `previous\\`.**\n\n### Identify the installed revision before advising on updates\n\n1. In the everyday checkout, run `git status --short --branch` and `git log -1 --format='%h %s'`. On `local/browser-ctrl-f`, check `git describe --tags --exact-match HEAD~1` for the release base. The branch name alone covers multiple patch versions.\n2. For a clean checkout, compare `git rev-parse 'HEAD^{tree}'` there with `git rev-parse 'install/browser-ctrl-f^{tree}'` in the dev copy. Compare trees, not commit IDs: applying the patch can produce a different commit with identical files. If they differ, inspect `git diff --name-status HEAD~1 HEAD -- apps/desktop` in the patched checkout before recommending a reinstall.\n3. Distinguish source from the running executable. To confirm document search, test Ctrl+F on rendered Markdown as well as a web page in the everyday app, not just the test copy. If only source was checked, say so; don't infer a running build from the branch or save a pending-install status here."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "8. Copy the final patch and scripts into this skill, update \"Current patch base\", and\n   update the setup page (`C:\\vaults\\ai\\entities\\my-second-brain-architecture.md`) if the\n   install state changed.",
+        "new_string": "8. Copy the final patch and scripts into this skill (keep `.cmd` files byte-exact with CRLF), compare hashes and update **Current patch** with the release and build references. Update the setup page (`C:\\vaults\\ai\\entities\\my-second-brain-architecture.md`) if the install state changed."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "file_path": "references/porting-and-verification.md",
+        "old_string": "```bash\nexport PATH='/c/Users/Hermes/AppData/Local/hermes/tools/node-26.12.1-win32-x64:/c/Users/Hermes/AppData/Local/hermes/tools/pnpm-12.15.0-win32-x64:'\"$PATH\"\nexport TMPDIR='C:/Users/Hermes/AppData/Local/hermes/cache/scratch' TEMP=\"$TMPDIR\" TMP=\"$TMPDIR\"",
+        "new_string": "Run the setup **and** the intended command in one Bash subshell `( ... )`. Clear inherited Hermes variables by name before choosing the test home, so a test can't inherit the active chat's routing. Set `TMPDIR` on its own line: Bash expands `$TMPDIR` in a combined `export` before assigning the new value.\n\n```bash\nfor k in ${!HERMES@}; do unset \"$k\"; done\nexport PATH='/c/Users/Hermes/AppData/Local/hermes/tools/node-26.12.1-win32-x64:/c/Users/Hermes/AppData/Local/hermes/tools/pnpm-12.15.0-win32-x64:'\"$PATH\"\nexport TMPDIR='C:/Users/Hermes/AppData/Local/hermes/cache/scratch'\nexport TEMP=\"$TMPDIR\" TMP=\"$TMPDIR\""
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "file_path": "references/porting-and-verification.md",
+        "old_string": "Agent shells carry ~40 `HERMES_*` settings from the chat (session ids, `HERMES_HOME` = the\nreal install). Run builds, engines and tests in a subshell that drops them first:\n`( unset $(env | grep -o '^HERMES[A-Z_]*'); export <the lines above>; ... )`.",
+        "new_string": "For a focused check in the shared dev copy, first compare the release base and run `git diff --exit-code <release-tag> HEAD -- <relevant-paths>` to identify any local differences. From `apps/desktop`, use `pnpm exec vitest run --project ui --project ui-node --maxWorkers=1 --no-file-parallelism --reporter=verbose <test-files> -t '<test-name-pattern>'` to isolate a behavior and see which cases ran. Include `--project electron` for Electron tests. A filtered run is diagnostic; keep the full verification below for a port or install."
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "eaa6ad26",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(3 ops: patch, patch, patch) on hermes-agent",
+  "origin": "background_review",
+  "created_at": 1798102368.8424113,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "| A desktop app UI element (pane, widget, ⌘K command, page) | `references/desktop-plugins.md` + `templates/plugin.js` |",
+        "new_string": "| Desktop UI changes, inline chat controls, plugin vs. core patch | `references/desktop-plugins.md` (start with the feasibility checks); `templates/plugin.js` when building |"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "## Quick Start\n\n```bash\n# Install (shell installer — bootstraps PM, Python, dependencies, and the launcher)",
+        "new_string": "## Desktop customization decisions for Brian\n\n- Evaluate the requested interaction in the existing app, not just a workaround. Check native behavior, then a plugin, then the smallest missing core hook before recommending a full patch. Explain what survives a release update, what needs retesting and what needs reapplying. Distinguish tested behavior from an integration proposal.\n- For response comparisons, keep a per-turn **‹ n / m ›** selector in the main chat. Preserve both same-prompt retries and edited prompts. Switching an earlier choice reveals its own follow-ups; ordinary Send continues the displayed path without a separate confirmation. Signatures suffice for human identification; use stored identities for routing.\n- Keep browsing separate from regeneration: switching saved paths must not rerun actions. A no-tool trial is fine, but preserve useful read-only work such as web search in the intended design. Check both prior side effects and what the new attempt can execute.\n\n## Quick Start\n\n```bash\n# Install (shell installer — bootstraps PM, Python, dependencies, and the launcher)"
+      },
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "file_path": "references/desktop-plugins.md",
+        "old_string": "- You want to surface data you compute (via gateway RPC) inside the app.\n\n## Prerequisites",
+        "new_string": "- You want to surface data you compute (via gateway RPC) inside the app.\n- You need to distinguish a native control, a plugin extension point and a core change.\n\n## Feasibility checks for inline chat and session controls\n\n1. **Trace the installed behavior before proposing a change.** Check `hermes --version` and `git status --short --branch` in the source checkout. Use `search_files` under `apps/desktop/src` for `BranchPickerPrimitive|branchGroupId|applyBranchVisibility`, then `applyReloadOptimistic|applyRewindOptimistic|submitRewindPrompt|prompt\\.submit`. Follow Refresh, Restore and Edit separately. A renderer can keep hidden alternatives while the gateway rewinds the active history. Verify what Send targets, not just which bubble is visible.\n2. **Match the placement and the action separately.** Check the SDK guide above against `src/sdk/index.ts` and the actual render site. Compare a directive inside message text, an experimental `ctx.post_card` from an authorized agent plugin (a queued row with a model-visible reference), and `CHAT_OVERLAY_AREA` over a chat. Test exact placement: none of these by itself proves a per-message toolbar hook. For private positioning, inspect Brian's Inline Annotations selection adapter as a precedent; isolate any dependence on page markup and disable the control if its anchor is ambiguous. Compare update cost against `_prepare_checkout_for_update` in `hermes_cli/update_cmd.py`: a stable release checkout can displace local source changes while a separately installed plugin may only need compatibility fixes.\n3. **Test the history boundary.** For alternative answers, fork immediately *before* the target prompt, then submit the original or edited prompt once in the child. Inspect `session.branch` in `api/canonical-protocol.ts` and its tests for `through_message_id`. Resolve a saved row, not a bubble count: one bubble can fold several tool rows. Handle a first prompt as an empty history explicitly; omitting a boundary can copy the whole chat. Refuse ambiguous or compacted targets rather than guessing.\n4. **Prove storage separately from navigation.** With a disposable `HERMES_HOME` set before imports, verify `db.scope.profile_dir` points there. Adapt `tests/gateway/test_session_mutation_branch_boundary.py`: seed distinct follow-ups, branch with `session.mutate` and the current revision and generation, then branch again inside a child. Compare `tests.fixtures.storage_read.conversation` for each path before and after closing and reopening storage. This checks model-facing replay, not a live model request or plugin integration.\n5. **Test the handoff in Desktop.** Try `host.openSession(storedId, { intent: 'in-place', awaitHydration: true })` on the owning route. Check the focused owner, stored ID and bound runtime before allowing Send; history can paint before the runtime is ready. Exercise rapid switching followed by immediate Enter, scroll position, drafts, restart and recovery with the plugin disabled. Verify the destination and next input history independently of the UI. Test a safe retry policy against both permitted reads and blocked writes using harmless fixtures; a conversation branch does not undo external changes.\n\n## Prerequisites"
+      }
+    ]
+  }
+}

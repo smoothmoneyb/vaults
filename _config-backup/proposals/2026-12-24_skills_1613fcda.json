@@ -1,0 +1,26 @@
+{
+  "id": "1613fcda",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(2 ops: patch, patch) on hermes-agent",
+  "origin": "background_review",
+  "created_at": 1798099490.1856353,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "new_string": "| A desktop app UI element (pane, widget, ⌘K command, page), chat branching, or response/model comparison | `references/desktop-plugins.md` + `templates/plugin.js` |",
+        "old_string": "| A desktop app UI element (pane, widget, ⌘K command, page) | `references/desktop-plugins.md` + `templates/plugin.js` |"
+      },
+      {
+        "action": "patch",
+        "file_path": "references/desktop-plugins.md",
+        "name": "hermes-agent",
+        "new_string": "## Conversation branches and response comparison\n\nFor requests to preserve regenerated or edited answers, compare models, or browse\nalternative responses, inspect the installed source before proposing a new\ntranscript store or a maintained Hermes fork. Existing branch support usually\nsupplies the data model and mutation path.\n\n1. Check for **Branch in new chat** and the `session.branch`,\n   `session.branch_stored`, and `session.branch_whole` RPCs. A message-level\n   branch copies history through the selected durable row into a linked child\n   while leaving the parent untouched. Read the current schemas in\n   `apps/shared/src/gateway-contract.openrpc.json` and follow Desktop's\n   `use-session-actions` branch flow for navigation and owner routing; do not\n   casually reimplement its multi-profile/multi-connection handling.\n2. Offer the no-code workflow when it fits: branch the original response, switch\n   models in the child, then Restore or Edit the prompt there. Repeat from the\n   parent for more alternatives. Restore/Edit soft-archives abandoned rows\n   rather than physically erasing them, and JSON session exports include those\n   rows; describe them as hidden from live context, not permanently deleted.\n3. Prefer genuine branches for new comparison features over reconstructing\n   alternatives from archived rewind rows — parent and fork metadata provide\n   reliable grouping, while archived rows are chiefly recovery data. Keep\n   **viewing an alternative** separate from **continuing that branch**, so\n   browsing cannot silently change the context of the user's next message.\n4. Match the implementation to the UI. A plugin can prototype a separate\n   comparison pane/page or palette workflow with `host.request`,\n   `host.openSession`, and `host.composer`. Before promising per-message\n   controls, check the current SDK for a message-action contribution area; if\n   none exists, put inline response navigation or **Regenerate/Edit in branch**\n   in core rather than patching transcript DOM, which breaks when markup moves.\n5. Warn when a comparison run can use tools: conversation branches share the\n   working directory and do not isolate filesystem or external side effects.\n\n## Two shells\n",
+        "old_string": "## Two shells\n"
+      }
+    ]
+  }
+}

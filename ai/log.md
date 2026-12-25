@@ -500,3 +500,7 @@ sources: []
 
 ## [2026-12-22] update | Setup map: context-window overrides removed
 - Claude subscription plugin 0.5.7 lists Opus 5.6 and Sonnet 5.6 at 1M, so the config.yaml model_overrides entry and its Models line are gone.
+
+## [2026-12-24] update | Setup map reflects Ctrl+F skill and Claude provider updates
+
+- Updated only `entities/my-second-brain-architecture.md` and this `log.md`: synchronized diagram and text with browser-ctrl-f-patch v1.3.0 and Claude Subscription DirectSDK v0.5.10; checked installed code for Claude model discovery, context entries and background Claude Code updates. Configured Claude roles remain on 5.5; Inline Annotations changes were already documented. No settings or approvals changed; commit left to Nightly backup.
