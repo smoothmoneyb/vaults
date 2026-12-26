@@ -1,0 +1,40 @@
+{
+  "id": "c06faf2b",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(4 ops: patch, patch, patch, patch) on browser-ctrl-f-patch",
+  "origin": "background_review",
+  "created_at": 1798173935.515798,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "old_string": "The inline-annotations project tests against this build too: before rebuilding or switching branches, check that no other chat is running its tests, and after a port tell Brian its tests need a rerun.",
+        "new_string": "Treat this as a shared Desktop test build. Before rebuilding or switching branches, check for active plugin test runs as well as Ctrl+F runs. After a port, flag both `hermes-inline-comments` and `hermes-response-variants` for retesting against the new build and matching test engine; a passing Ctrl+F suite does not exercise their chat or sidebar integration."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "file_path": "references/porting-and-verification.md",
+        "old_string": "`( unset $(env | grep -o '^HERMES[A-Z_]*'); export <the lines above>; ... )`.",
+        "new_string": "`( for k in ${!HERMES@}; do unset \"$k\"; done; <run the export lines above>; ... )`.\nEnumerate variable names directly rather than parsing environment values; that also clears names containing digits without printing credentials."
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "file_path": "references/porting-and-verification.md",
+        "old_string": "After e2e runs, stop the stray Electron instances, their cache folder, and the Start menu\n`Electron.lnk` that steals the everyday Hermes's taskbar name and icon (SKILL.md, Pitfalls):",
+        "new_string": "Before launch, record existing dev processes and the Start menu `Electron.lnk` target, if present. After the run, close the test app, let its harness stop the sandbox gateway and verify the run’s sandbox was removed. Retry a locked directory only after its owner exits and only within that run’s verified sandbox. Never remove a shared Electron cache. For any remaining taskbar conflict (SKILL.md, Pitfalls), use the following **inspection** and check ownership against the pre-run baseline before taking action:"
+      },
+      {
+        "action": "patch",
+        "name": "browser-ctrl-f-patch",
+        "file_path": "references/porting-and-verification.md",
+        "old_string": "for m in mains:\n    for q in m.children(recursive=True)+[m]:\n        try: q.kill()\n        except Exception: pass\nprint(\"stopped\", len(mains))'\nrm -rf /c/Users/Hermes/AppData/Roaming/Electron\npowershell.exe -NoProfile -Command \"\\$l = Join-Path \\$env:APPDATA 'Microsoft\\Windows\\Start Menu\\Programs\\Electron.lnk'; if ((Test-Path \\$l) -and ((New-Object -ComObject WScript.Shell).CreateShortcut(\\$l).TargetPath -like '*\\Projects\\hermes-*')) { Remove-Item \\$l }\"",
+        "new_string": "for m in mains: print(m.pid, m.info[\"exe\"])'\npowershell.exe -NoProfile -Command \"\\$l = Join-Path \\$env:APPDATA 'Microsoft\\Windows\\Start Menu\\Programs\\Electron.lnk'; if (Test-Path \\$l) { (New-Object -ComObject WScript.Shell).CreateShortcut(\\$l).TargetPath }\""
+      }
+    ]
+  }
+}

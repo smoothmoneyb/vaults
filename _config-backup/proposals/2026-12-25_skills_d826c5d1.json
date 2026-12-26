@@ -1,0 +1,20 @@
+{
+  "id": "d826c5d1",
+  "subsystem": "skills",
+  "action": "batch",
+  "summary": "batch(1 ops: patch) on hermes-agent",
+  "origin": "background_review",
+  "created_at": 1798186412.7879136,
+  "payload": {
+    "action": "batch",
+    "operations": [
+      {
+        "action": "patch",
+        "name": "hermes-agent",
+        "old_string": "| A desktop app UI element (pane, widget, ⌘K command, page) | `references/desktop-plugins.md` + `templates/plugin.js` |",
+        "replacement": "| Desktop UI plugins, native chat controls, session navigation or testing | `references/desktop-plugins.md` (including session tests) + `templates/plugin.js` |",
+        "new_string": "| Desktop UI plugins, native chat controls, session navigation or testing | `references/desktop-plugins.md` (including session tests) + `templates/plugin.js` |"
+      }
+    ]
+  }
+}

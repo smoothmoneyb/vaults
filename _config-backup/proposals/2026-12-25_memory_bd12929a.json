@@ -1,0 +1,18 @@
+{
+  "id": "bd12929a",
+  "subsystem": "memory",
+  "action": "batch",
+  "summary": "apply 1 op(s) to memory: - add: Brian's Claude and ChatGPT model access here is subscription-backed, distinct from OpenRouter billing. This is no",
+  "origin": "background_review",
+  "created_at": 1798193848.3764617,
+  "payload": {
+    "action": "batch",
+    "target": "memory",
+    "operations": [
+      {
+        "action": "add",
+        "content": "Brian's Claude and ChatGPT model access here is subscription-backed, distinct from OpenRouter billing. This is not standing authorization to spend credits."
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "d6deb797",
+  "subsystem": "memory",
+  "action": "batch",
+  "summary": "apply 1 op(s) to user profile: - add: I sometimes switch models and resend the same prompt to compare their answers.",
+  "origin": "background_review",
+  "created_at": 1798193848.365719,
+  "payload": {
+    "action": "batch",
+    "target": "user",
+    "operations": [
+      {
+        "action": "add",
+        "content": "I sometimes switch models and resend the same prompt to compare their answers."
+      }
+    ]
+  }
+}
